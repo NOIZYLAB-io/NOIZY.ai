@@ -2,22 +2,41 @@
   "name": "heaven",
   "version": "1.0.0",
   "description": "NOIZY.AI Galaxy — Where Sound is the Soul of Everything",
+  "type": "module",
   "main": "worker.js",
   "scripts": {
-    "deploy": "wrangler deploy",
     "dev": "wrangler dev",
-    "tail": "wrangler tail"
+    "deploy": "wrangler deploy",
+    "deploy:staging": "wrangler deploy --env staging",
+    "deploy:production": "wrangler deploy --env production",
+    "tail": "wrangler tail",
+    "tail:staging": "wrangler tail --env staging",
+    "types": "wrangler types",
+    "lint": "echo 'Add linting when needed'",
+    "test": "echo 'Add tests when needed'",
+    "migrate": "node scripts/migrate.js",
+    "setup": "bash scripts/setup-resources.sh",
+    "secrets": "node scripts/setup-secrets.js"
   },
   "keywords": [
     "noizy",
     "cloudflare",
     "workers",
     "voice-ai",
-    "gorunfree"
+    "gorunfree",
+    "ai",
+    "durable-objects",
+    "d1",
+    "kv",
+    "r2",
+    "vectorize"
   ],
   "author": "Rob Plowman <rp@fishmusicinc.com>",
   "license": "UNLICENSED",
   "devDependencies": {
     "wrangler": "^3.0.0"
+  },
+  "engines": {
+    "node": ">=18.0.0"
   }
 }

@@ -16,24 +16,82 @@
 
 name = "heaven"
 compatibility_date = "2024-12-01"
-main = "apps/portal/worker.js"
+main = "worker.js"
+node_compat = true
 
 # Account & Zone
 account_id = "2446d788cc4280f5ea22a9948410c355"
 
 # ═══════════════════════════════════════════════════════════════════════════════
-# ROUTES — Map subdomains to workers
+# ROUTES — Map all domains/subdomains to HEAVEN
 # ═══════════════════════════════════════════════════════════════════════════════
 
 routes = [
+  # Main domains
   { pattern = "noizy.ai/*", zone_name = "noizy.ai" },
-  { pattern = "www.noizy.ai/*", zone_name = "noizy.ai" }
+  { pattern = "www.noizy.ai/*", zone_name = "noizy.ai" },
+
+  # Product subdomains
+  { pattern = "vox.noizy.ai/*", zone_name = "noizy.ai" },
+  { pattern = "books.noizy.ai/*", zone_name = "noizy.ai" },
+  { pattern = "lab.noizy.ai/*", zone_name = "noizy.ai" },
+  { pattern = "codemaster.noizy.ai/*", zone_name = "noizy.ai" },
+  { pattern = "lifeluv.noizy.ai/*", zone_name = "noizy.ai" },
+
+  # Infrastructure subdomains
+  { pattern = "api.noizy.ai/*", zone_name = "noizy.ai" },
+  { pattern = "admin.noizy.ai/*", zone_name = "noizy.ai" },
+  { pattern = "ws.noizy.ai/*", zone_name = "noizy.ai" },
+  { pattern = "cdn.noizy.ai/*", zone_name = "noizy.ai" },
+  { pattern = "mcp.noizy.ai/*", zone_name = "noizy.ai" },
+
+  # External domains
+  { pattern = "noizylab.ca/*", zone_name = "noizylab.ca" },
+  { pattern = "www.noizylab.ca/*", zone_name = "noizylab.ca" }
 ]
 
 # ═══════════════════════════════════════════════════════════════════════════════
-# D1 DATABASES
+# D1 DATABASES (10 Total)
 # ═══════════════════════════════════════════════════════════════════════════════
 
+# --- Core Data ---
+[[d1_databases]]
+binding = "DB_USERS"
+database_name = "noizy-users"
+database_id = "REPLACE_WITH_USERS_DB_ID"
+# Create with: wrangler d1 create noizy-users
+
+[[d1_databases]]
+binding = "DB_SESSIONS"
+database_name = "noizy-sessions"
+database_id = "REPLACE_WITH_SESSIONS_DB_ID"
+# Create with: wrangler d1 create noizy-sessions
+
+[[d1_databases]]
+binding = "DB_MEMORY"
+database_name = "agent-memory"
+database_id = "7b813205-fd12-4a23-84a6-ce83bc49ec70"
+
+# --- Business Data ---
+[[d1_databases]]
+binding = "DB_PRODUCTS"
+database_name = "noizy-products"
+database_id = "REPLACE_WITH_PRODUCTS_DB_ID"
+# Create with: wrangler d1 create noizy-products
+
+[[d1_databases]]
+binding = "DB_ORDERS"
+database_name = "noizy-orders"
+database_id = "REPLACE_WITH_ORDERS_DB_ID"
+# Create with: wrangler d1 create noizy-orders
+
+[[d1_databases]]
+binding = "DB_PAYMENTS"
+database_name = "noizy-payments"
+database_id = "REPLACE_WITH_PAYMENTS_DB_ID"
+# Create with: wrangler d1 create noizy-payments
+
+# --- Domain-Specific Data ---
 [[d1_databases]]
 binding = "DB_REPAIRS"
 database_name = "noizylab-repairs"
@@ -45,14 +103,37 @@ database_name = "aquarium-archive"
 database_id = "e6f98279-656b-4f7a-979d-9197821193f5"
 
 [[d1_databases]]
-binding = "DB_MEMORY"
-database_name = "agent-memory"
-database_id = "7b813205-fd12-4a23-84a6-ce83bc49ec70"
+binding = "DB_CONTENT"
+database_name = "noizy-content"
+database_id = "REPLACE_WITH_CONTENT_DB_ID"
+# Create with: wrangler d1 create noizy-content
+
+[[d1_databases]]
+binding = "DB_ANALYTICS"
+database_name = "noizy-analytics"
+database_id = "REPLACE_WITH_ANALYTICS_DB_ID"
+# Create with: wrangler d1 create noizy-analytics
 
 # ═══════════════════════════════════════════════════════════════════════════════
-# KV NAMESPACES
+# KV NAMESPACES (20 Total)
 # ═══════════════════════════════════════════════════════════════════════════════
 
+# --- Session & Auth ---
+[[kv_namespaces]]
+binding = "KV_SESSIONS"
+id = "36120a47f04d409a89817d071f56b51d"
+
+[[kv_namespaces]]
+binding = "KV_AUTH_TOKENS"
+id = "REPLACE_WITH_AUTH_TOKENS_KV_ID"
+# Create with: wrangler kv:namespace create AUTH_TOKENS
+
+[[kv_namespaces]]
+binding = "KV_REFRESH_TOKENS"
+id = "REPLACE_WITH_REFRESH_TOKENS_KV_ID"
+# Create with: wrangler kv:namespace create REFRESH_TOKENS
+
+# --- Business Data ---
 [[kv_namespaces]]
 binding = "KV_SIGNUPS"
 id = "392c1bf429114148999824a9f9e15169"
@@ -66,35 +147,341 @@ binding = "KV_GUILD"
 id = "8a15ed31fea8462da7c92a8237d6f854"
 
 [[kv_namespaces]]
-binding = "KV_SESSIONS"
-id = "36120a47f04d409a89817d071f56b51d"
-
-[[kv_namespaces]]
 binding = "KV_SUBMISSIONS"
 id = "6e888a017ebe4ba78ed7497c4929439b"
+
+[[kv_namespaces]]
+binding = "KV_PRICING"
+id = "REPLACE_WITH_PRICING_KV_ID"
+# Create with: wrangler kv:namespace create PRICING
+
+[[kv_namespaces]]
+binding = "KV_INVENTORY"
+id = "REPLACE_WITH_INVENTORY_KV_ID"
+# Create with: wrangler kv:namespace create INVENTORY
+
+# --- Caching ---
+[[kv_namespaces]]
+binding = "KV_CACHE"
+id = "REPLACE_WITH_CACHE_KV_ID"
+# Create with: wrangler kv:namespace create CACHE
+
+[[kv_namespaces]]
+binding = "KV_API_CACHE"
+id = "REPLACE_WITH_API_CACHE_KV_ID"
+# Create with: wrangler kv:namespace create API_CACHE
+
+# --- Rate Limiting ---
+[[kv_namespaces]]
+binding = "KV_RATE_LIMITS"
+id = "REPLACE_WITH_RATE_LIMITS_KV_ID"
+# Create with: wrangler kv:namespace create RATE_LIMITS
+
+[[kv_namespaces]]
+binding = "KV_BLOCKED_IPS"
+id = "REPLACE_WITH_BLOCKED_IPS_KV_ID"
+# Create with: wrangler kv:namespace create BLOCKED_IPS
+
+# --- Feature Flags & Config ---
+[[kv_namespaces]]
+binding = "KV_FEATURE_FLAGS"
+id = "REPLACE_WITH_FEATURE_FLAGS_KV_ID"
+# Create with: wrangler kv:namespace create FEATURE_FLAGS
+
+[[kv_namespaces]]
+binding = "KV_CONFIG"
+id = "REPLACE_WITH_CONFIG_KV_ID"
+# Create with: wrangler kv:namespace create CONFIG
+
+# --- AI & Memory ---
+[[kv_namespaces]]
+binding = "KV_AI_CONTEXT"
+id = "REPLACE_WITH_AI_CONTEXT_KV_ID"
+# Create with: wrangler kv:namespace create AI_CONTEXT
+
+[[kv_namespaces]]
+binding = "KV_MEMCELLS"
+id = "REPLACE_WITH_MEMCELLS_KV_ID"
+# Create with: wrangler kv:namespace create MEMCELLS
+
+# --- Notifications & Queues ---
+[[kv_namespaces]]
+binding = "KV_NOTIFICATIONS"
+id = "REPLACE_WITH_NOTIFICATIONS_KV_ID"
+# Create with: wrangler kv:namespace create NOTIFICATIONS
+
+[[kv_namespaces]]
+binding = "KV_WEBHOOKS"
+id = "REPLACE_WITH_WEBHOOKS_KV_ID"
+# Create with: wrangler kv:namespace create WEBHOOKS
+
+# --- Analytics & Metrics ---
+[[kv_namespaces]]
+binding = "KV_METRICS"
+id = "REPLACE_WITH_METRICS_KV_ID"
+# Create with: wrangler kv:namespace create METRICS
+
+# ═══════════════════════════════════════════════════════════════════════════════
+# R2 BUCKETS (2 Total)
+# ═══════════════════════════════════════════════════════════════════════════════
+
+[[r2_buckets]]
+binding = "R2_MEDIA"
+bucket_name = "noizy-media"
+# Create with: wrangler r2 bucket create noizy-media
+# Stores: audio files, images, voice models, album art
+
+[[r2_buckets]]
+binding = "R2_BACKUPS"
+bucket_name = "noizy-backups"
+# Create with: wrangler r2 bucket create noizy-backups
+# Stores: database exports, config backups, audit logs
+
+# ═══════════════════════════════════════════════════════════════════════════════
+# VECTORIZE INDEXES (2 Total) - Semantic Search
+# ═══════════════════════════════════════════════════════════════════════════════
+
+[[vectorize]]
+binding = "VECTORIZE_CONTENT"
+index_name = "noizy-content-embeddings"
+# Create with: wrangler vectorize create noizy-content-embeddings --dimensions=1536 --metric=cosine
+# For: searching books, audio content, knowledge base
+
+[[vectorize]]
+binding = "VECTORIZE_MEMORY"
+index_name = "noizy-memory-embeddings"
+# Create with: wrangler vectorize create noizy-memory-embeddings --dimensions=1536 --metric=cosine
+# For: agent memory, conversation history, learning
+
+# ═══════════════════════════════════════════════════════════════════════════════
+# DURABLE OBJECTS (3 Total) - Stateful Coordination
+# ═══════════════════════════════════════════════════════════════════════════════
+
+[[durable_objects.bindings]]
+name = "DO_SESSION"
+class_name = "SessionManager"
+# Manages: user sessions, presence, real-time state
+
+[[durable_objects.bindings]]
+name = "DO_RATE_LIMITER"
+class_name = "RateLimiter"
+# Manages: distributed rate limiting, abuse prevention
+
+[[durable_objects.bindings]]
+name = "DO_REALTIME"
+class_name = "RealtimeHub"
+# Manages: WebSocket connections, pub/sub, live updates
+
+[[durable_objects.migrations]]
+tag = "v1"
+new_classes = ["SessionManager", "RateLimiter", "RealtimeHub"]
+
+# ═══════════════════════════════════════════════════════════════════════════════
+# QUEUES - Async Processing
+# ═══════════════════════════════════════════════════════════════════════════════
+
+[[queues.producers]]
+binding = "QUEUE_EMAIL"
+queue = "noizy-email-queue"
+# For: transactional emails, newsletters, notifications
+
+[[queues.producers]]
+binding = "QUEUE_ANALYTICS"
+queue = "noizy-analytics-queue"
+# For: event tracking, metrics aggregation
+
+[[queues.producers]]
+binding = "QUEUE_WEBHOOKS"
+queue = "noizy-webhook-queue"
+# For: outbound webhook delivery
+
+[[queues.consumers]]
+queue = "noizy-email-queue"
+max_batch_size = 10
+max_batch_timeout = 30
+
+[[queues.consumers]]
+queue = "noizy-analytics-queue"
+max_batch_size = 100
+max_batch_timeout = 60
+
+[[queues.consumers]]
+queue = "noizy-webhook-queue"
+max_batch_size = 10
+max_batch_timeout = 5
+
+# ═══════════════════════════════════════════════════════════════════════════════
+# WORKERS AI - LLM & Audio Processing
+# ═══════════════════════════════════════════════════════════════════════════════
+
+[ai]
+binding = "AI"
+# Models available:
+# - @cf/meta/llama-3.1-70b-instruct (main LLM)
+# - @cf/openai/whisper (speech-to-text)
+# - @cf/baai/bge-large-en-v1.5 (embeddings)
+
+# ═══════════════════════════════════════════════════════════════════════════════
+# HYPERDRIVE - Database Acceleration
+# ═══════════════════════════════════════════════════════════════════════════════
+
+# [[hyperdrive]]
+# binding = "HYPERDRIVE_PG"
+# id = "REPLACE_WITH_HYPERDRIVE_ID"
+# For: external PostgreSQL connections (if needed)
+
+# ═══════════════════════════════════════════════════════════════════════════════
+# BROWSER RENDERING (for screenshots, PDFs)
+# ═══════════════════════════════════════════════════════════════════════════════
+
+[browser]
+binding = "BROWSER"
 
 # ═══════════════════════════════════════════════════════════════════════════════
 # ENVIRONMENT VARIABLES
 # ═══════════════════════════════════════════════════════════════════════════════
 
 [vars]
+# Core
 ENVIRONMENT = "production"
 GALAXY = "NOIZY.AI"
 GORUNFREE = "true"
+VERSION = "1.0.0"
+
+# Domains
+DOMAIN_PORTAL = "noizy.ai"
+DOMAIN_VOX = "vox.noizy.ai"
+DOMAIN_BOOKS = "books.noizy.ai"
+DOMAIN_LAB = "noizylab.ca"
+DOMAIN_CODEMASTER = "codemaster.noizy.ai"
+DOMAIN_LIFELUV = "lifeluv.noizy.ai"
+
+# Cloudflare Zone
+CF_ZONE_ID = "d801959518bee8d71333263a16b32afd"
+
+# Business
+ARTIST_SPLIT = "0.75"
+PLATFORM_SPLIT = "0.25"
+REPAIR_PRICE = "89"
+
+# Feature Flags
+ENABLE_AI_CHAT = "true"
+ENABLE_VOICE_INPUT = "true"
+ENABLE_PAYMENTS = "false"
+ENABLE_ANALYTICS = "true"
 
 # ═══════════════════════════════════════════════════════════════════════════════
-# ENVIRONMENT CONFIGS
+# SECRETS (set via wrangler secret put)
+# ═══════════════════════════════════════════════════════════════════════════════
+# CF_API_TOKEN - Cloudflare API token
+# STRIPE_SECRET_KEY - Stripe payments
+# STRIPE_WEBHOOK_SECRET - Stripe webhook verification
+# TWILIO_ACCOUNT_SID - SMS sending
+# TWILIO_AUTH_TOKEN - SMS auth
+# TWILIO_PHONE_NUMBER - SMS from number
+# SLACK_WEBHOOK_URL - Slack notifications
+# JWT_SECRET - Token signing
+# ENCRYPTION_KEY - Data encryption
+# MCP_SECRET - MCP server auth
+
+# ═══════════════════════════════════════════════════════════════════════════════
+# ENVIRONMENT: PRODUCTION
 # ═══════════════════════════════════════════════════════════════════════════════
 
 [env.production]
 name = "heaven"
 routes = [
   { pattern = "noizy.ai/*", zone_name = "noizy.ai" },
-  { pattern = "www.noizy.ai/*", zone_name = "noizy.ai" }
+  { pattern = "www.noizy.ai/*", zone_name = "noizy.ai" },
+  { pattern = "vox.noizy.ai/*", zone_name = "noizy.ai" },
+  { pattern = "books.noizy.ai/*", zone_name = "noizy.ai" },
+  { pattern = "lab.noizy.ai/*", zone_name = "noizy.ai" },
+  { pattern = "codemaster.noizy.ai/*", zone_name = "noizy.ai" },
+  { pattern = "lifeluv.noizy.ai/*", zone_name = "noizy.ai" },
+  { pattern = "api.noizy.ai/*", zone_name = "noizy.ai" },
+  { pattern = "admin.noizy.ai/*", zone_name = "noizy.ai" },
+  { pattern = "ws.noizy.ai/*", zone_name = "noizy.ai" },
+  { pattern = "mcp.noizy.ai/*", zone_name = "noizy.ai" },
+  { pattern = "noizylab.ca/*", zone_name = "noizylab.ca" }
 ]
+
+[env.production.vars]
+ENVIRONMENT = "production"
+LOG_LEVEL = "warn"
+
+# ═══════════════════════════════════════════════════════════════════════════════
+# ENVIRONMENT: STAGING
+# ═══════════════════════════════════════════════════════════════════════════════
 
 [env.staging]
 name = "heaven-staging"
 routes = [
   { pattern = "staging.noizy.ai/*", zone_name = "noizy.ai" }
 ]
+
+[env.staging.vars]
+ENVIRONMENT = "staging"
+LOG_LEVEL = "debug"
+ENABLE_PAYMENTS = "false"
+
+# ═══════════════════════════════════════════════════════════════════════════════
+# ENVIRONMENT: DEVELOPMENT
+# ═══════════════════════════════════════════════════════════════════════════════
+
+[env.dev]
+name = "heaven-dev"
+
+[env.dev.vars]
+ENVIRONMENT = "development"
+LOG_LEVEL = "debug"
+ENABLE_PAYMENTS = "false"
+
+# ═══════════════════════════════════════════════════════════════════════════════
+# OBSERVABILITY
+# ═══════════════════════════════════════════════════════════════════════════════
+
+[observability]
+enabled = true
+
+[observability.logs]
+enabled = true
+invocation_logs = true
+head_sampling_rate = 1
+
+# ═══════════════════════════════════════════════════════════════════════════════
+# LIMITS & PERFORMANCE
+# ═══════════════════════════════════════════════════════════════════════════════
+
+[limits]
+cpu_ms = 50
+
+# Enable smart placement for reduced latency
+[placement]
+mode = "smart"
+
+# ═══════════════════════════════════════════════════════════════════════════════
+# CRON TRIGGERS - Scheduled Tasks
+# ═══════════════════════════════════════════════════════════════════════════════
+
+[triggers]
+crons = [
+  "0 * * * *",     # Hourly: metrics aggregation
+  "0 0 * * *",     # Daily: cleanup, reports
+  "0 0 * * 0",     # Weekly: backups, analytics
+  "0 0 1 * *"      # Monthly: royalty calculations
+]
+
+# ═══════════════════════════════════════════════════════════════════════════════
+# BUILD CONFIGURATION
+# ═══════════════════════════════════════════════════════════════════════════════
+
+[build]
+command = "npm run build"
+watch_dir = "src"
+
+# ═══════════════════════════════════════════════════════════════════════════════
+# TAIL CONSUMERS (for logging/monitoring)
+# ═══════════════════════════════════════════════════════════════════════════════
+
+# [[tail_consumers]]
+# service = "heaven-logger"
