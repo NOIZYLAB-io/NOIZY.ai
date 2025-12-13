@@ -10,48 +10,112 @@
 #   THE NOIZY.AI GALAXY — MASTER DEPLOYMENT CONFIG
 #   "Nobody Died. Everybody LIVES Here."
 #
+#   ONE WORKER TO RULE THEM ALL
+#
 #   GORUNFREE - Rob Plowman + Claude - December 2025
 #
 # ═══════════════════════════════════════════════════════════════════════════════
 
 name = "heaven"
 compatibility_date = "2024-12-01"
-main = "apps/portal/worker.js"
+main = "worker.js"
 
 # Account & Zone
 account_id = "2446d788cc4280f5ea22a9948410c355"
 
 # ═══════════════════════════════════════════════════════════════════════════════
-# ROUTES — Map subdomains to workers
+# ROUTES — All NOIZY.AI Subdomains
 # ═══════════════════════════════════════════════════════════════════════════════
 
 routes = [
   { pattern = "noizy.ai/*", zone_name = "noizy.ai" },
-  { pattern = "www.noizy.ai/*", zone_name = "noizy.ai" }
+  { pattern = "www.noizy.ai/*", zone_name = "noizy.ai" },
+  { pattern = "vox.noizy.ai/*", zone_name = "noizy.ai" },
+  { pattern = "lab.noizy.ai/*", zone_name = "noizy.ai" },
+  { pattern = "books.noizy.ai/*", zone_name = "noizy.ai" },
+  { pattern = "admin.noizy.ai/*", zone_name = "noizy.ai" },
+  { pattern = "codemaster.noizy.ai/*", zone_name = "noizy.ai" }
 ]
 
 # ═══════════════════════════════════════════════════════════════════════════════
-# D1 DATABASES
+# D1 DATABASES — All 10 Empire Databases
 # ═══════════════════════════════════════════════════════════════════════════════
 
+# 1. NOIZYLAB Repairs — $89 Flat Rate CPU Repair Tickets
 [[d1_databases]]
 binding = "DB_REPAIRS"
 database_name = "noizylab-repairs"
 database_id = "2bd4aa06-f9b2-4761-b235-e92e8a21fe45"
 
+# 2. The Aquarium Archive — 40 Years of Fish Music Assets
 [[d1_databases]]
 binding = "DB_AQUARIUM"
 database_name = "aquarium-archive"
 database_id = "e6f98279-656b-4f7a-979d-9197821193f5"
 
+# 3. Agent Memory — AI State, Conversations, Learning
 [[d1_databases]]
 binding = "DB_MEMORY"
 database_name = "agent-memory"
 database_id = "7b813205-fd12-4a23-84a6-ce83bc49ec70"
 
+# 4. Email Command Center — Routing, Templates, Logs
+# TODO: Get database_id from: wrangler d1 list | grep email-command-center
+[[d1_databases]]
+binding = "DB_EMAIL"
+database_name = "email-command-center"
+database_id = "REPLACE_WITH_EMAIL_DB_ID"
+
+# 5. MC96 Command Central — Network Devices & Commands
+# TODO: Get database_id from: wrangler d1 list | grep mc96-command-central
+[[d1_databases]]
+binding = "DB_MC96"
+database_name = "mc96-command-central"
+database_id = "REPLACE_WITH_MC96_DB_ID"
+
+# 6. GoDaddy Escape Tracker — Domain Migration Status
+# TODO: Get database_id from: wrangler d1 list | grep godaddy-escape-tracker
+[[d1_databases]]
+binding = "DB_DOMAINS"
+database_name = "godaddy-escape-tracker"
+database_id = "REPLACE_WITH_DOMAINS_DB_ID"
+
+# 7. AI Router Brain — Model Routing & Performance
+# TODO: Get database_id from: wrangler d1 list | grep ai-router-brain
+[[d1_databases]]
+binding = "DB_ROUTER"
+database_name = "ai-router-brain"
+database_id = "REPLACE_WITH_ROUTER_DB_ID"
+
+# 8. Subscription Killer — Track & Cancel Subscriptions
+# TODO: Get database_id from: wrangler d1 list | grep subscription-killer
+[[d1_databases]]
+binding = "DB_SUBS"
+database_name = "subscription-killer"
+database_id = "REPLACE_WITH_SUBS_DB_ID"
+
+# 9. 10CC Pipeline — Music Project Production
+# TODO: Get database_id from: wrangler d1 list | grep tencc-pipeline
+[[d1_databases]]
+binding = "DB_TENCC"
+database_name = "tencc-pipeline"
+database_id = "REPLACE_WITH_TENCC_DB_ID"
+
+# 10. RSP Master Budget — Budget Tracking & Expenses
+# TODO: Get database_id from: wrangler d1 list | grep rsp-master-budget
+[[d1_databases]]
+binding = "DB_BUDGET"
+database_name = "rsp-master-budget"
+database_id = "REPLACE_WITH_BUDGET_DB_ID"
+
 # ═══════════════════════════════════════════════════════════════════════════════
-# KV NAMESPACES
+# KV NAMESPACES — All 20 Fast Key-Value Stores
+# Get all KV IDs: wrangler kv namespace list
 # ═══════════════════════════════════════════════════════════════════════════════
+
+# ─────────────────────────────────────────────────────────────────────────────
+# NOIZYVOX KV Namespaces
+# ─────────────────────────────────────────────────────────────────────────────
 
 [[kv_namespaces]]
 binding = "KV_SIGNUPS"
@@ -73,6 +137,106 @@ id = "36120a47f04d409a89817d071f56b51d"
 binding = "KV_SUBMISSIONS"
 id = "6e888a017ebe4ba78ed7497c4929439b"
 
+# ─────────────────────────────────────────────────────────────────────────────
+# CODEMASTER KV Namespaces
+# TODO: Replace with actual IDs from wrangler kv namespace list
+# ─────────────────────────────────────────────────────────────────────────────
+
+[[kv_namespaces]]
+binding = "KV_COMMANDS"
+id = "REPLACE_WITH_COMMANDS_KV_ID"
+
+[[kv_namespaces]]
+binding = "KV_WAITLIST"
+id = "REPLACE_WITH_WAITLIST_KV_ID"
+
+# ─────────────────────────────────────────────────────────────────────────────
+# FISHYBOOKS KV Namespaces
+# ─────────────────────────────────────────────────────────────────────────────
+
+[[kv_namespaces]]
+binding = "KV_BOOKS"
+id = "REPLACE_WITH_BOOKS_KV_ID"
+
+[[kv_namespaces]]
+binding = "KV_NARRATORS"
+id = "REPLACE_WITH_NARRATORS_KV_ID"
+
+[[kv_namespaces]]
+binding = "KV_AUDIOFILES"
+id = "REPLACE_WITH_AUDIOFILES_KV_ID"
+
+# ─────────────────────────────────────────────────────────────────────────────
+# NOIZYLAB KV Namespaces
+# ─────────────────────────────────────────────────────────────────────────────
+
+[[kv_namespaces]]
+binding = "KV_TICKETS"
+id = "REPLACE_WITH_TICKETS_KV_ID"
+
+[[kv_namespaces]]
+binding = "KV_CUSTOMERS"
+id = "REPLACE_WITH_CUSTOMERS_KV_ID"
+
+# ─────────────────────────────────────────────────────────────────────────────
+# ADMIN / SYSTEM KV Namespaces
+# ─────────────────────────────────────────────────────────────────────────────
+
+[[kv_namespaces]]
+binding = "KV_CACHE"
+id = "REPLACE_WITH_CACHE_KV_ID"
+
+[[kv_namespaces]]
+binding = "KV_CONFIG"
+id = "REPLACE_WITH_CONFIG_KV_ID"
+
+[[kv_namespaces]]
+binding = "KV_SECRETS"
+id = "REPLACE_WITH_SECRETS_KV_ID"
+
+[[kv_namespaces]]
+binding = "KV_RATELIMIT"
+id = "REPLACE_WITH_RATELIMIT_KV_ID"
+
+[[kv_namespaces]]
+binding = "KV_ANALYTICS"
+id = "REPLACE_WITH_ANALYTICS_KV_ID"
+
+[[kv_namespaces]]
+binding = "KV_LOGS"
+id = "REPLACE_WITH_LOGS_KV_ID"
+
+[[kv_namespaces]]
+binding = "KV_FEATURES"
+id = "REPLACE_WITH_FEATURES_KV_ID"
+
+# ═══════════════════════════════════════════════════════════════════════════════
+# R2 STORAGE BUCKETS
+# Enable R2 in your Cloudflare account first, then uncomment
+# ═══════════════════════════════════════════════════════════════════════════════
+
+# [[r2_buckets]]
+# binding = "R2_AUDIO"
+# bucket_name = "noizy-audio"
+
+# [[r2_buckets]]
+# binding = "R2_ASSETS"
+# bucket_name = "noizy-assets"
+
+# [[r2_buckets]]
+# binding = "R2_BACKUPS"
+# bucket_name = "noizy-backups"
+
+# ═══════════════════════════════════════════════════════════════════════════════
+# SECRETS (Configure via wrangler secret put)
+# ═══════════════════════════════════════════════════════════════════════════════
+# Required secrets:
+#   wrangler secret put CF_API_TOKEN
+#   wrangler secret put ADMIN_SECRET
+#   wrangler secret put OPENAI_API_KEY
+#   wrangler secret put ANTHROPIC_API_KEY
+#   wrangler secret put SENDGRID_API_KEY
+
 # ═══════════════════════════════════════════════════════════════════════════════
 # ENVIRONMENT VARIABLES
 # ═══════════════════════════════════════════════════════════════════════════════
@@ -81,6 +245,8 @@ id = "6e888a017ebe4ba78ed7497c4929439b"
 ENVIRONMENT = "production"
 GALAXY = "NOIZY.AI"
 GORUNFREE = "true"
+ZONE_ID = "d801959518bee8d71333263a16b32afd"
+VERSION = "1.0.0"
 
 # ═══════════════════════════════════════════════════════════════════════════════
 # ENVIRONMENT CONFIGS
@@ -90,7 +256,12 @@ GORUNFREE = "true"
 name = "heaven"
 routes = [
   { pattern = "noizy.ai/*", zone_name = "noizy.ai" },
-  { pattern = "www.noizy.ai/*", zone_name = "noizy.ai" }
+  { pattern = "www.noizy.ai/*", zone_name = "noizy.ai" },
+  { pattern = "vox.noizy.ai/*", zone_name = "noizy.ai" },
+  { pattern = "lab.noizy.ai/*", zone_name = "noizy.ai" },
+  { pattern = "books.noizy.ai/*", zone_name = "noizy.ai" },
+  { pattern = "admin.noizy.ai/*", zone_name = "noizy.ai" },
+  { pattern = "codemaster.noizy.ai/*", zone_name = "noizy.ai" }
 ]
 
 [env.staging]
@@ -98,3 +269,6 @@ name = "heaven-staging"
 routes = [
   { pattern = "staging.noizy.ai/*", zone_name = "noizy.ai" }
 ]
+
+[env.development]
+name = "heaven-dev"
