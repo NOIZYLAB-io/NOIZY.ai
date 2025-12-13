@@ -83,6 +83,16 @@ GALAXY = "NOIZY.AI"
 GORUNFREE = "true"
 
 # ═══════════════════════════════════════════════════════════════════════════════
+# STRIPE CONFIGURATION (Apple Pay / Card Payments)
+# ═══════════════════════════════════════════════════════════════════════════════
+# NOTE: Set these using `wrangler secret put` for production:
+#   wrangler secret put STRIPE_SECRET_KEY
+#   wrangler secret put STRIPE_WEBHOOK_SECRET
+#
+# Publishable key can be in vars (it's public):
+STRIPE_PUBLISHABLE_KEY = "pk_test_placeholder"
+
+# ═══════════════════════════════════════════════════════════════════════════════
 # ENVIRONMENT CONFIGS
 # ═══════════════════════════════════════════════════════════════════════════════
 
