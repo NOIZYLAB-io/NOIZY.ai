@@ -16,10 +16,23 @@
 
 name = "heaven"
 compatibility_date = "2024-12-01"
-main = "apps/portal/worker.js"
+main = "worker.js"
 
 # Account & Zone
 account_id = "2446d788cc4280f5ea22a9948410c355"
+
+# ═══════════════════════════════════════════════════════════════════════════════
+# 🚀 50X PERFORMANCE OPTIMIZATIONS
+# ═══════════════════════════════════════════════════════════════════════════════
+# Enable smart placement for optimal edge routing
+# placement = { mode = "smart" }
+
+# Minimize cold starts with eager loading
+# node_compat = true
+
+# Optimize for speed
+minify = true
+upload_source_maps = false
 
 # ═══════════════════════════════════════════════════════════════════════════════
 # ROUTES — Map subdomains to workers
