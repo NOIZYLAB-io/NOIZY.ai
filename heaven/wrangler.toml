@@ -27,7 +27,13 @@ account_id = "2446d788cc4280f5ea22a9948410c355"
 
 routes = [
   { pattern = "noizy.ai/*", zone_name = "noizy.ai" },
-  { pattern = "www.noizy.ai/*", zone_name = "noizy.ai" }
+  { pattern = "www.noizy.ai/*", zone_name = "noizy.ai" },
+  { pattern = "vox.noizy.ai/*", zone_name = "noizy.ai" },
+  { pattern = "codemaster.noizy.ai/*", zone_name = "noizy.ai" },
+  { pattern = "books.noizy.ai/*", zone_name = "noizy.ai" },
+  { pattern = "lab.noizy.ai/*", zone_name = "noizy.ai" },
+  { pattern = "net.noizy.ai/*", zone_name = "noizy.ai" },
+  { pattern = "admin.noizy.ai/*", zone_name = "noizy.ai" }
 ]
 
 # ═══════════════════════════════════════════════════════════════════════════════
@@ -90,7 +96,13 @@ GORUNFREE = "true"
 name = "heaven"
 routes = [
   { pattern = "noizy.ai/*", zone_name = "noizy.ai" },
-  { pattern = "www.noizy.ai/*", zone_name = "noizy.ai" }
+  { pattern = "www.noizy.ai/*", zone_name = "noizy.ai" },
+  { pattern = "vox.noizy.ai/*", zone_name = "noizy.ai" },
+  { pattern = "codemaster.noizy.ai/*", zone_name = "noizy.ai" },
+  { pattern = "books.noizy.ai/*", zone_name = "noizy.ai" },
+  { pattern = "lab.noizy.ai/*", zone_name = "noizy.ai" },
+  { pattern = "net.noizy.ai/*", zone_name = "noizy.ai" },
+  { pattern = "admin.noizy.ai/*", zone_name = "noizy.ai" }
 ]
 
 [env.staging]
