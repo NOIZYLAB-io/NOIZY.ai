@@ -27,7 +27,9 @@ account_id = "2446d788cc4280f5ea22a9948410c355"
 
 routes = [
   { pattern = "noizy.ai/*", zone_name = "noizy.ai" },
-  { pattern = "www.noizy.ai/*", zone_name = "noizy.ai" }
+  { pattern = "www.noizy.ai/*", zone_name = "noizy.ai" },
+  { pattern = "conductor.noizy.ai/*", zone_name = "noizy.ai" },
+  { pattern = "validator.noizy.ai/*", zone_name = "noizy.ai" }
 ]
 
 # ═══════════════════════════════════════════════════════════════════════════════
@@ -48,6 +50,11 @@ database_id = "e6f98279-656b-4f7a-979d-9197821193f5"
 binding = "DB_MEMORY"
 database_name = "agent-memory"
 database_id = "7b813205-fd12-4a23-84a6-ce83bc49ec70"
+
+[[d1_databases]]
+binding = "DB_CONDUCTOR"
+database_name = "conductor-tasks"
+database_id = "PLACEHOLDER_CREATE_WITH_wrangler_d1_create"
 
 # ═══════════════════════════════════════════════════════════════════════════════
 # KV NAMESPACES
@@ -90,7 +97,9 @@ GORUNFREE = "true"
 name = "heaven"
 routes = [
   { pattern = "noizy.ai/*", zone_name = "noizy.ai" },
-  { pattern = "www.noizy.ai/*", zone_name = "noizy.ai" }
+  { pattern = "www.noizy.ai/*", zone_name = "noizy.ai" },
+  { pattern = "conductor.noizy.ai/*", zone_name = "noizy.ai" },
+  { pattern = "validator.noizy.ai/*", zone_name = "noizy.ai" }
 ]
 
 [env.staging]

@@ -32,6 +32,8 @@ import { handleCodemaster } from './apps/codemaster/handler.js';
 import { handleBooks } from './apps/books/handler.js';
 import { handleLab } from './apps/lab/handler.js';
 import { handleAdmin } from './apps/admin/handler.js';
+import { handleConductor } from './apps/conductor/handler.js';
+import { handleValidator } from './apps/validator/handler.js';
 
 export default {
   async fetch(request, env, ctx) {
@@ -65,7 +67,13 @@ export default {
         
         case 'admin':
           return handleAdmin(request, env, ctx);
-        
+
+        case 'conductor':
+          return handleConductor(request, env, ctx);
+
+        case 'validator':
+          return handleValidator(request, env, ctx);
+
         case 'portal':
         case 'www':
         default:
