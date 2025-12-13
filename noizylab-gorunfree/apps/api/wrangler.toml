@@ -1,0 +1,26 @@
+name = "noizylab-api"
+main = "src/index.ts"
+compatibility_date = "2025-12-01"
+
+# ---- Bindings (edit names if you want) ----
+[[d1_databases]]
+binding = "DB"
+database_name = "noizylab-db"
+database_id = "REPLACE_ME_AFTER_wranger_d1_create"
+
+[[r2_buckets]]
+binding = "FILES"
+bucket_name = "noizylab-files"
+
+[[durable_objects.bindings]]
+name = "SESSIONS"
+class_name = "SessionDO"
+
+[[migrations]]
+tag = "v1"
+new_classes = ["SessionDO"]
+
+[vars]
+APP_ORIGIN = "http://localhost:5173"
+COOKIE_NAME = "sid"
+SESSION_TTL_SECONDS = "1209600"

@@ -1,0 +1,15 @@
+{
+  "name": "noizylab-gorunfree",
+  "private": true,
+  "workspaces": [
+    "apps/*"
+  ],
+  "scripts": {
+    "dev:api": "npm -w apps/api run dev",
+    "dev:web": "npm -w apps/web run dev",
+    "dev": "echo \"Run in two terminals:\" && echo \"npm run dev:api\" && echo \"npm run dev:web\"",
+    "typecheck": "npm -w apps/api run typecheck && npm -w apps/web run typecheck",
+    "deploy:api": "npm -w apps/api run deploy",
+    "deploy:web": "npm -w apps/web run deploy"
+  }
+}

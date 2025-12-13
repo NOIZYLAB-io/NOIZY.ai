@@ -1,0 +1,23 @@
+{
+  "name": "@noizylab/api",
+  "private": true,
+  "type": "module",
+  "scripts": {
+    "dev": "wrangler dev --local",
+    "deploy": "wrangler deploy",
+    "typecheck": "tsc -p tsconfig.json --noEmit",
+    "db:generate": "drizzle-kit generate --config=drizzle.config.ts",
+    "db:migrate": "wrangler d1 migrations apply noizylab_db --local && wrangler d1 migrations apply noizylab_db"
+  },
+  "dependencies": {
+    "hono": "^4.5.0",
+    "zod": "^3.24.0",
+    "drizzle-orm": "^0.38.0"
+  },
+  "devDependencies": {
+    "@cloudflare/workers-types": "^4.20250101.0",
+    "drizzle-kit": "^0.30.0",
+    "typescript": "^5.6.3",
+    "wrangler": "^3.99.0"
+  }
+}
