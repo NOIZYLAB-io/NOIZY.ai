@@ -16,7 +16,7 @@
 
 name = "heaven"
 compatibility_date = "2024-12-01"
-main = "apps/portal/worker.js"
+main = "worker.js"
 
 # Account & Zone
 account_id = "2446d788cc4280f5ea22a9948410c355"
