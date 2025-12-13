@@ -1,0 +1,47 @@
+{
+  "name": "noizy-ai",
+  "version": "1.0.0",
+  "description": "NOIZY.ai - AI-Powered Business Platform",
+  "type": "module",
+  "main": "src/worker.js",
+  "scripts": {
+    "dev": "wrangler dev",
+    "deploy": "wrangler deploy",
+    "deploy:staging": "wrangler deploy --env staging",
+    "tail": "wrangler tail",
+    "db:migrate": "wrangler d1 migrations apply noizy-main",
+    "db:migrate:staging": "wrangler d1 migrations apply noizy-staging --env staging",
+    "db:studio": "wrangler d1 studio noizy-main",
+    "kv:list": "wrangler kv:key list --binding CACHE",
+    "r2:list": "wrangler r2 object list noizy-files",
+    "queue:list": "wrangler queues list",
+    "secret:put": "wrangler secret put",
+    "build": "echo 'No build step required'",
+    "test": "vitest",
+    "test:e2e": "playwright test",
+    "lint": "eslint src/",
+    "format": "prettier --write src/",
+    "types": "tsc --noEmit"
+  },
+  "dependencies": {
+    "hono": "^4.0.0",
+    "jose": "^5.2.0",
+    "zod": "^3.22.0",
+    "stripe": "^14.0.0",
+    "nanoid": "^5.0.0",
+    "date-fns": "^3.0.0",
+    "date-fns-tz": "^2.0.0"
+  },
+  "devDependencies": {
+    "@cloudflare/workers-types": "^4.20240117.0",
+    "wrangler": "^3.28.0",
+    "vitest": "^1.2.0",
+    "@playwright/test": "^1.41.0",
+    "typescript": "^5.3.0",
+    "eslint": "^8.56.0",
+    "prettier": "^3.2.0"
+  },
+  "engines": {
+    "node": ">=18.0.0"
+  }
+}

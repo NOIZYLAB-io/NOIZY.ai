@@ -1,0 +1,183 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Chat - NOIZY.ai</title>
+  <link rel="icon" href="/favicon.ico">
+  <script src="https://cdn.tailwindcss.com"></script>
+  <script src="https://unpkg.com/alpinejs@3.x.x/dist/cdn.min.js" defer></script>
+  <script>tailwind.config = { theme: { extend: { colors: { primary: '#6366f1' }}}}</script>
+</head>
+<body class="bg-gray-900 text-white" x-data="chat()">
+  <div class="flex h-screen">
+    <!-- Agent Sidebar -->
+    <aside class="w-80 bg-gray-800 border-r border-gray-700 flex flex-col">
+      <div class="p-4 border-b border-gray-700">
+        <div class="flex items-center space-x-2">
+          <div class="w-8 h-8 bg-gradient-to-r from-primary to-purple-500 rounded-lg"></div>
+          <span class="text-xl font-bold">NOIZY.ai</span>
+        </div>
+      </div>
+
+      <div class="p-4">
+        <h2 class="text-sm text-gray-400 mb-3">AI Agents</h2>
+        <div class="space-y-2">
+          <template x-for="agent in agents" :key="agent.id">
+            <button
+              @click="selectAgent(agent)"
+              :class="selectedAgent.id === agent.id ? 'bg-primary/20 border-primary' : 'border-gray-700 hover:border-gray-500'"
+              class="w-full flex items-center space-x-3 p-3 rounded-xl border transition">
+              <div :class="agent.color" class="w-10 h-10 rounded-xl flex items-center justify-center text-lg font-bold" x-text="agent.id[0].toUpperCase()"></div>
+              <div class="text-left">
+                <p class="font-medium" x-text="agent.name"></p>
+                <p class="text-xs text-gray-400" x-text="agent.tagline"></p>
+              </div>
+            </button>
+          </template>
+        </div>
+      </div>
+
+      <div class="flex-1"></div>
+
+      <div class="p-4 border-t border-gray-700">
+        <a href="/dashboard" class="flex items-center space-x-2 text-gray-400 hover:text-white transition">
+          <svg class="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M11 17l-5-5m0 0l5-5m-5 5h12"/></svg>
+          <span>Back to Dashboard</span>
+        </a>
+      </div>
+    </aside>
+
+    <!-- Chat Area -->
+    <main class="flex-1 flex flex-col">
+      <!-- Chat Header -->
+      <header class="bg-gray-800 border-b border-gray-700 px-6 py-4">
+        <div class="flex items-center space-x-4">
+          <div :class="selectedAgent.color" class="w-12 h-12 rounded-xl flex items-center justify-center text-xl font-bold" x-text="selectedAgent.id[0].toUpperCase()"></div>
+          <div>
+            <h1 class="text-xl font-bold" x-text="selectedAgent.name"></h1>
+            <p class="text-gray-400 text-sm" x-text="selectedAgent.tagline"></p>
+          </div>
+        </div>
+      </header>
+
+      <!-- Messages -->
+      <div class="flex-1 overflow-y-auto p-6 space-y-6" x-ref="messages">
+        <template x-for="message in messages" :key="message.id">
+          <div :class="message.role === 'user' ? 'justify-end' : 'justify-start'" class="flex">
+            <div :class="message.role === 'user' ? 'bg-primary' : 'bg-gray-800'" class="max-w-2xl rounded-2xl px-6 py-4">
+              <p class="whitespace-pre-wrap" x-text="message.content"></p>
+              <p class="text-xs opacity-50 mt-2" x-text="message.time"></p>
+            </div>
+          </div>
+        </template>
+
+        <div x-show="loading" class="flex justify-start">
+          <div class="bg-gray-800 rounded-2xl px-6 py-4">
+            <div class="flex space-x-2">
+              <div class="w-2 h-2 bg-gray-400 rounded-full animate-bounce"></div>
+              <div class="w-2 h-2 bg-gray-400 rounded-full animate-bounce" style="animation-delay: 0.1s"></div>
+              <div class="w-2 h-2 bg-gray-400 rounded-full animate-bounce" style="animation-delay: 0.2s"></div>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <!-- Input -->
+      <div class="p-4 border-t border-gray-700">
+        <form @submit.prevent="sendMessage()" class="flex space-x-4">
+          <div class="flex-1 relative">
+            <textarea
+              x-model="input"
+              @keydown.enter.prevent="!$event.shiftKey && sendMessage()"
+              placeholder="Type your message..."
+              rows="1"
+              class="w-full bg-gray-800 border border-gray-700 rounded-xl px-4 py-3 pr-12 focus:outline-none focus:border-primary resize-none"
+            ></textarea>
+            <button type="button" class="absolute right-3 top-1/2 -translate-y-1/2 text-gray-400 hover:text-white">
+              <svg class="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M15.172 7l-6.586 6.586a2 2 0 102.828 2.828l6.414-6.586a4 4 0 00-5.656-5.656l-6.415 6.585a6 6 0 108.486 8.486L20.5 13"/></svg>
+            </button>
+          </div>
+          <button type="submit" :disabled="!input.trim() || loading" class="bg-primary hover:bg-primary/80 disabled:opacity-50 px-6 py-3 rounded-xl font-medium transition">
+            <svg class="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 19l9 2-9-18-9 18 9-2zm0 0v-8"/></svg>
+          </button>
+        </form>
+      </div>
+    </main>
+  </div>
+
+  <script>
+    function chat() {
+      return {
+        agents: [
+          { id: 'nova', name: 'Nova', tagline: 'Your AI Business Partner', color: 'bg-gradient-to-br from-blue-500 to-cyan-500' },
+          { id: 'atlas', name: 'Atlas', tagline: 'Your Strategic Intelligence', color: 'bg-gradient-to-br from-purple-500 to-pink-500' },
+          { id: 'ember', name: 'Ember', tagline: 'Your Creative Partner', color: 'bg-gradient-to-br from-orange-500 to-red-500' },
+          { id: 'sage', name: 'Sage', tagline: 'Your Knowledge Partner', color: 'bg-gradient-to-br from-green-500 to-emerald-500' },
+          { id: 'luna', name: 'Luna', tagline: 'Your Wellness Partner', color: 'bg-gradient-to-br from-indigo-500 to-violet-500' },
+          { id: 'phoenix', name: 'Phoenix', tagline: 'Your Tech Partner', color: 'bg-gradient-to-br from-amber-500 to-yellow-500' },
+        ],
+        selectedAgent: { id: 'nova', name: 'Nova', tagline: 'Your AI Business Partner', color: 'bg-gradient-to-br from-blue-500 to-cyan-500' },
+        messages: [
+          { id: 1, role: 'assistant', content: "Hi! I'm Nova, your AI business assistant. How can I help you today?", time: 'Just now' }
+        ],
+        input: '',
+        loading: false,
+
+        selectAgent(agent) {
+          this.selectedAgent = agent;
+          this.messages = [
+            { id: Date.now(), role: 'assistant', content: `Hi! I'm ${agent.name}. ${agent.tagline}. How can I help you today?`, time: 'Just now' }
+          ];
+        },
+
+        async sendMessage() {
+          if (!this.input.trim() || this.loading) return;
+
+          const userMessage = this.input.trim();
+          this.input = '';
+
+          this.messages.push({
+            id: Date.now(),
+            role: 'user',
+            content: userMessage,
+            time: 'Just now'
+          });
+
+          this.loading = true;
+          this.$nextTick(() => {
+            this.$refs.messages.scrollTop = this.$refs.messages.scrollHeight;
+          });
+
+          // Simulate AI response
+          await new Promise(r => setTimeout(r, 1500));
+
+          this.messages.push({
+            id: Date.now() + 1,
+            role: 'assistant',
+            content: this.generateResponse(userMessage),
+            time: 'Just now'
+          });
+
+          this.loading = false;
+          this.$nextTick(() => {
+            this.$refs.messages.scrollTop = this.$refs.messages.scrollHeight;
+          });
+        },
+
+        generateResponse(message) {
+          const responses = {
+            nova: "I'd be happy to help you with that! Let me check your calendar and see what we can arrange. Would you like me to schedule a meeting or help with something else?",
+            atlas: "That's an interesting strategic question. Let me analyze the data and provide you with some insights. Based on current trends...",
+            ember: "Great creative challenge! Let me brainstorm some ideas for you. Here are a few directions we could take...",
+            sage: "Let me research that topic for you. Here's what I found that might be helpful...",
+            luna: "I appreciate you sharing that with me. Let's take a moment to reflect on this together...",
+            phoenix: "I can help you with that technical issue. Let me walk you through the solution step by step..."
+          };
+          return responses[this.selectedAgent.id] || "I understand. Let me help you with that.";
+        }
+      }
+    }
+  </script>
+</body>
+</html>

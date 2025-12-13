@@ -1,0 +1,290 @@
+name = "noizy-ai"
+main = "src/worker.js"
+compatibility_date = "2024-01-01"
+compatibility_flags = ["nodejs_compat"]
+workers_dev = true
+account_id = "${CLOUDFLARE_ACCOUNT_ID}"
+
+# ============================================
+# D1 DATABASE BINDINGS
+# ============================================
+[[d1_databases]]
+binding = "DB"
+database_name = "noizy-main"
+database_id = "${D1_DATABASE_ID}"
+migrations_dir = "migrations"
+
+# ============================================
+# KV NAMESPACE BINDINGS
+# ============================================
+[[kv_namespaces]]
+binding = "CACHE"
+id = "${KV_CACHE_ID}"
+preview_id = "${KV_CACHE_PREVIEW_ID}"
+
+[[kv_namespaces]]
+binding = "SESSIONS"
+id = "${KV_SESSIONS_ID}"
+preview_id = "${KV_SESSIONS_PREVIEW_ID}"
+
+[[kv_namespaces]]
+binding = "RATE_LIMITS"
+id = "${KV_RATE_LIMITS_ID}"
+preview_id = "${KV_RATE_LIMITS_PREVIEW_ID}"
+
+[[kv_namespaces]]
+binding = "CONFIG"
+id = "${KV_CONFIG_ID}"
+preview_id = "${KV_CONFIG_PREVIEW_ID}"
+
+# ============================================
+# R2 BUCKET BINDINGS
+# ============================================
+[[r2_buckets]]
+binding = "FILES"
+bucket_name = "noizy-files"
+preview_bucket_name = "noizy-files-preview"
+
+[[r2_buckets]]
+binding = "RECORDINGS"
+bucket_name = "noizy-recordings"
+preview_bucket_name = "noizy-recordings-preview"
+
+[[r2_buckets]]
+binding = "EXPORTS"
+bucket_name = "noizy-exports"
+preview_bucket_name = "noizy-exports-preview"
+
+# ============================================
+# QUEUE BINDINGS
+# ============================================
+[[queues.producers]]
+binding = "EMAIL_QUEUE"
+queue = "noizy-emails"
+
+[[queues.producers]]
+binding = "SMS_QUEUE"
+queue = "noizy-sms"
+
+[[queues.producers]]
+binding = "PUSH_QUEUE"
+queue = "noizy-push"
+
+[[queues.producers]]
+binding = "WEBHOOK_QUEUE"
+queue = "noizy-webhooks"
+
+[[queues.producers]]
+binding = "ANALYTICS_QUEUE"
+queue = "noizy-analytics"
+
+[[queues.producers]]
+binding = "AI_QUEUE"
+queue = "noizy-ai"
+
+[[queues.consumers]]
+queue = "noizy-emails"
+max_batch_size = 10
+max_batch_timeout = 30
+max_retries = 3
+dead_letter_queue = "noizy-dlq"
+
+[[queues.consumers]]
+queue = "noizy-sms"
+max_batch_size = 10
+max_batch_timeout = 30
+max_retries = 3
+dead_letter_queue = "noizy-dlq"
+
+[[queues.consumers]]
+queue = "noizy-push"
+max_batch_size = 25
+max_batch_timeout = 10
+max_retries = 3
+dead_letter_queue = "noizy-dlq"
+
+[[queues.consumers]]
+queue = "noizy-webhooks"
+max_batch_size = 10
+max_batch_timeout = 30
+max_retries = 5
+dead_letter_queue = "noizy-dlq"
+
+[[queues.consumers]]
+queue = "noizy-analytics"
+max_batch_size = 100
+max_batch_timeout = 60
+max_retries = 2
+
+[[queues.consumers]]
+queue = "noizy-ai"
+max_batch_size = 5
+max_batch_timeout = 30
+max_retries = 3
+dead_letter_queue = "noizy-dlq"
+
+# ============================================
+# DURABLE OBJECTS
+# ============================================
+[[durable_objects.bindings]]
+name = "CONVERSATION_DO"
+class_name = "ConversationDurableObject"
+
+[[durable_objects.bindings]]
+name = "VOICE_CALL_DO"
+class_name = "VoiceCallDurableObject"
+
+[[durable_objects.bindings]]
+name = "RATE_LIMITER_DO"
+class_name = "RateLimiterDurableObject"
+
+[[durable_objects.bindings]]
+name = "REALTIME_DO"
+class_name = "RealtimeDurableObject"
+
+[[migrations]]
+tag = "v1"
+new_classes = ["ConversationDurableObject", "VoiceCallDurableObject", "RateLimiterDurableObject", "RealtimeDurableObject"]
+
+# ============================================
+# AI BINDINGS
+# ============================================
+[ai]
+binding = "AI"
+
+# ============================================
+# VECTORIZE (EMBEDDINGS)
+# ============================================
+[[vectorize]]
+binding = "VECTORIZE"
+index_name = "noizy-embeddings"
+
+# ============================================
+# HYPERDRIVE (DATABASE CONNECTIONS)
+# ============================================
+[[hyperdrive]]
+binding = "HYPERDRIVE"
+id = "${HYPERDRIVE_ID}"
+
+# ============================================
+# BROWSER RENDERING
+# ============================================
+[browser]
+binding = "BROWSER"
+
+# ============================================
+# ANALYTICS ENGINE
+# ============================================
+[[analytics_engine_datasets]]
+binding = "ANALYTICS"
+dataset = "noizy_events"
+
+# ============================================
+# ENVIRONMENT VARIABLES
+# ============================================
+[vars]
+ENVIRONMENT = "production"
+APP_NAME = "NOIZY.ai"
+APP_URL = "https://noizy.ai"
+API_VERSION = "v1"
+LOG_LEVEL = "info"
+CORS_ORIGINS = "*"
+
+# Secrets (set via wrangler secret put)
+# JWT_SECRET
+# STRIPE_SECRET_KEY
+# STRIPE_WEBHOOK_SECRET
+# TWILIO_ACCOUNT_SID
+# TWILIO_AUTH_TOKEN
+# TWILIO_PHONE_NUMBER
+# SENDGRID_API_KEY
+# ELEVENLABS_API_KEY
+# OPENAI_API_KEY
+# ANTHROPIC_API_KEY
+# GOOGLE_CLIENT_ID
+# GOOGLE_CLIENT_SECRET
+# VAPID_PUBLIC_KEY
+# VAPID_PRIVATE_KEY
+# ENCRYPTION_KEY
+
+# ============================================
+# ROUTES & TRIGGERS
+# ============================================
+routes = [
+  { pattern = "api.noizy.ai/*", zone_name = "noizy.ai" },
+  { pattern = "noizy.ai/api/*", zone_name = "noizy.ai" }
+]
+
+# ============================================
+# CRON TRIGGERS
+# ============================================
+[triggers]
+crons = [
+  "0 * * * *",      # Hourly: Session cleanup, metrics aggregation
+  "*/15 * * * *",   # Every 15 min: Health checks, queue monitoring
+  "0 0 * * *",      # Daily: Report generation, data cleanup
+  "0 0 * * 0"       # Weekly: Analytics summary, backup
+]
+
+# ============================================
+# BUILD CONFIGURATION
+# ============================================
+[build]
+command = "npm run build"
+watch_dir = "src"
+
+[build.upload]
+format = "modules"
+main = "./src/worker.js"
+
+# ============================================
+# ENVIRONMENTS
+# ============================================
+[env.staging]
+name = "noizy-ai-staging"
+workers_dev = true
+vars = { ENVIRONMENT = "staging", APP_URL = "https://staging.noizy.ai" }
+
+[[env.staging.d1_databases]]
+binding = "DB"
+database_name = "noizy-staging"
+database_id = "${D1_STAGING_DATABASE_ID}"
+
+[env.development]
+name = "noizy-ai-dev"
+workers_dev = true
+vars = { ENVIRONMENT = "development", APP_URL = "http://localhost:8787", LOG_LEVEL = "debug" }
+
+[[env.development.d1_databases]]
+binding = "DB"
+database_name = "noizy-dev"
+database_id = "${D1_DEV_DATABASE_ID}"
+
+# ============================================
+# OBSERVABILITY
+# ============================================
+[observability]
+enabled = true
+
+[observability.logs]
+enabled = true
+invocation_logs = true
+head_sampling_rate = 1
+
+# ============================================
+# LIMITS
+# ============================================
+[limits]
+cpu_ms = 50000
+
+# ============================================
+# PLACEMENT (SMART PLACEMENT)
+# ============================================
+[placement]
+mode = "smart"
+
+# ============================================
+# TAIL CONSUMERS (LOGGING)
+# ============================================
+[[tail_consumers]]
+service = "noizy-logger"

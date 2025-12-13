@@ -1,0 +1,198 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Dashboard - NOIZY.ai</title>
+  <link rel="icon" href="/favicon.ico">
+  <script src="https://cdn.tailwindcss.com"></script>
+  <script src="https://unpkg.com/alpinejs@3.x.x/dist/cdn.min.js" defer></script>
+  <script>
+    tailwind.config = { theme: { extend: { colors: { primary: '#6366f1', secondary: '#8b5cf6' }}}}
+  </script>
+</head>
+<body class="bg-gray-900 text-white" x-data="dashboard()">
+  <div class="flex h-screen">
+    <!-- Sidebar -->
+    <aside class="w-64 bg-gray-800 border-r border-gray-700 flex flex-col">
+      <div class="p-4 border-b border-gray-700">
+        <div class="flex items-center space-x-2">
+          <div class="w-8 h-8 bg-gradient-to-r from-primary to-secondary rounded-lg"></div>
+          <span class="text-xl font-bold">NOIZY.ai</span>
+        </div>
+      </div>
+
+      <nav class="flex-1 p-4 space-y-1">
+        <a href="/dashboard" class="flex items-center space-x-3 px-4 py-3 rounded-xl bg-primary/20 text-primary">
+          <svg class="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M3 12l2-2m0 0l7-7 7 7M5 10v10a1 1 0 001 1h3m10-11l2 2m-2-2v10a1 1 0 01-1 1h-3m-6 0a1 1 0 001-1v-4a1 1 0 011-1h2a1 1 0 011 1v4a1 1 0 001 1m-6 0h6"/></svg>
+          <span>Dashboard</span>
+        </a>
+        <a href="/dashboard/chat" class="flex items-center space-x-3 px-4 py-3 rounded-xl text-gray-300 hover:bg-gray-700 transition">
+          <svg class="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M8 12h.01M12 12h.01M16 12h.01M21 12c0 4.418-4.03 8-9 8a9.863 9.863 0 01-4.255-.949L3 20l1.395-3.72C3.512 15.042 3 13.574 3 12c0-4.418 4.03-8 9-8s9 3.582 9 8z"/></svg>
+          <span>AI Chat</span>
+        </a>
+        <a href="/dashboard/calendar" class="flex items-center space-x-3 px-4 py-3 rounded-xl text-gray-300 hover:bg-gray-700 transition">
+          <svg class="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M8 7V3m8 4V3m-9 8h10M5 21h14a2 2 0 002-2V7a2 2 0 00-2-2H5a2 2 0 00-2 2v12a2 2 0 002 2z"/></svg>
+          <span>Calendar</span>
+        </a>
+        <a href="/dashboard/contacts" class="flex items-center space-x-3 px-4 py-3 rounded-xl text-gray-300 hover:bg-gray-700 transition">
+          <svg class="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M17 20h5v-2a3 3 0 00-5.356-1.857M17 20H7m10 0v-2c0-.656-.126-1.283-.356-1.857M7 20H2v-2a3 3 0 015.356-1.857M7 20v-2c0-.656.126-1.283.356-1.857m0 0a5.002 5.002 0 019.288 0M15 7a3 3 0 11-6 0 3 3 0 016 0z"/></svg>
+          <span>Contacts</span>
+        </a>
+        <a href="/dashboard/deals" class="flex items-center space-x-3 px-4 py-3 rounded-xl text-gray-300 hover:bg-gray-700 transition">
+          <svg class="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 8c-1.657 0-3 .895-3 2s1.343 2 3 2 3 .895 3 2-1.343 2-3 2m0-8c1.11 0 2.08.402 2.599 1M12 8V7m0 1v8m0 0v1m0-1c-1.11 0-2.08-.402-2.599-1M21 12a9 9 0 11-18 0 9 9 0 0118 0z"/></svg>
+          <span>Deals</span>
+        </a>
+        <a href="/dashboard/voice" class="flex items-center space-x-3 px-4 py-3 rounded-xl text-gray-300 hover:bg-gray-700 transition">
+          <svg class="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M3 5a2 2 0 012-2h3.28a1 1 0 01.948.684l1.498 4.493a1 1 0 01-.502 1.21l-2.257 1.13a11.042 11.042 0 005.516 5.516l1.13-2.257a1 1 0 011.21-.502l4.493 1.498a1 1 0 01.684.949V19a2 2 0 01-2 2h-1C9.716 21 3 14.284 3 6V5z"/></svg>
+          <span>Voice</span>
+        </a>
+        <a href="/dashboard/analytics" class="flex items-center space-x-3 px-4 py-3 rounded-xl text-gray-300 hover:bg-gray-700 transition">
+          <svg class="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M9 19v-6a2 2 0 00-2-2H5a2 2 0 00-2 2v6a2 2 0 002 2h2a2 2 0 002-2zm0 0V9a2 2 0 012-2h2a2 2 0 012 2v10m-6 0a2 2 0 002 2h2a2 2 0 002-2m0 0V5a2 2 0 012-2h2a2 2 0 012 2v14a2 2 0 01-2 2h-2a2 2 0 01-2-2z"/></svg>
+          <span>Analytics</span>
+        </a>
+      </nav>
+
+      <div class="p-4 border-t border-gray-700">
+        <a href="/dashboard/settings" class="flex items-center space-x-3 px-4 py-3 rounded-xl text-gray-300 hover:bg-gray-700 transition">
+          <svg class="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M10.325 4.317c.426-1.756 2.924-1.756 3.35 0a1.724 1.724 0 002.573 1.066c1.543-.94 3.31.826 2.37 2.37a1.724 1.724 0 001.065 2.572c1.756.426 1.756 2.924 0 3.35a1.724 1.724 0 00-1.066 2.573c.94 1.543-.826 3.31-2.37 2.37a1.724 1.724 0 00-2.572 1.065c-.426 1.756-2.924 1.756-3.35 0a1.724 1.724 0 00-2.573-1.066c-1.543.94-3.31-.826-2.37-2.37a1.724 1.724 0 00-1.065-2.572c-1.756-.426-1.756-2.924 0-3.35a1.724 1.724 0 001.066-2.573c-.94-1.543.826-3.31 2.37-2.37.996.608 2.296.07 2.572-1.065z"/><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M15 12a3 3 0 11-6 0 3 3 0 016 0z"/></svg>
+          <span>Settings</span>
+        </a>
+      </div>
+    </aside>
+
+    <!-- Main Content -->
+    <main class="flex-1 overflow-auto">
+      <!-- Header -->
+      <header class="bg-gray-800 border-b border-gray-700 px-6 py-4">
+        <div class="flex items-center justify-between">
+          <div>
+            <h1 class="text-2xl font-bold">Welcome back!</h1>
+            <p class="text-gray-400">Here's what's happening today.</p>
+          </div>
+          <div class="flex items-center space-x-4">
+            <button class="p-2 rounded-lg bg-gray-700 hover:bg-gray-600 transition">
+              <svg class="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M15 17h5l-1.405-1.405A2.032 2.032 0 0118 14.158V11a6.002 6.002 0 00-4-5.659V5a2 2 0 10-4 0v.341C7.67 6.165 6 8.388 6 11v3.159c0 .538-.214 1.055-.595 1.436L4 17h5m6 0v1a3 3 0 11-6 0v-1m6 0H9"/></svg>
+            </button>
+            <div class="w-10 h-10 rounded-full bg-gradient-to-r from-primary to-secondary flex items-center justify-center font-semibold">
+              U
+            </div>
+          </div>
+        </div>
+      </header>
+
+      <!-- Dashboard Content -->
+      <div class="p-6 space-y-6">
+        <!-- Stats Grid -->
+        <div class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-4 gap-6">
+          <div class="bg-gray-800 rounded-2xl p-6 border border-gray-700">
+            <div class="flex items-center justify-between mb-4">
+              <span class="text-gray-400">Conversations</span>
+              <span class="text-green-500 text-sm">+12%</span>
+            </div>
+            <div class="text-3xl font-bold" x-text="stats.conversations">0</div>
+          </div>
+          <div class="bg-gray-800 rounded-2xl p-6 border border-gray-700">
+            <div class="flex items-center justify-between mb-4">
+              <span class="text-gray-400">Bookings</span>
+              <span class="text-green-500 text-sm">+8%</span>
+            </div>
+            <div class="text-3xl font-bold" x-text="stats.bookings">0</div>
+          </div>
+          <div class="bg-gray-800 rounded-2xl p-6 border border-gray-700">
+            <div class="flex items-center justify-between mb-4">
+              <span class="text-gray-400">Contacts</span>
+              <span class="text-green-500 text-sm">+24%</span>
+            </div>
+            <div class="text-3xl font-bold" x-text="stats.contacts">0</div>
+          </div>
+          <div class="bg-gray-800 rounded-2xl p-6 border border-gray-700">
+            <div class="flex items-center justify-between mb-4">
+              <span class="text-gray-400">Voice Minutes</span>
+              <span class="text-green-500 text-sm">+15%</span>
+            </div>
+            <div class="text-3xl font-bold" x-text="stats.voiceMinutes">0</div>
+          </div>
+        </div>
+
+        <!-- Quick Actions -->
+        <div class="grid grid-cols-1 lg:grid-cols-2 gap-6">
+          <!-- AI Agent Quick Chat -->
+          <div class="bg-gray-800 rounded-2xl p-6 border border-gray-700">
+            <h2 class="text-xl font-semibold mb-4">Quick Chat with Nova</h2>
+            <div class="space-y-4">
+              <div class="bg-gray-700 rounded-xl p-4">
+                <p class="text-gray-300">Hi! I'm Nova, your AI assistant. How can I help you today?</p>
+              </div>
+              <div class="flex space-x-2">
+                <input type="text" placeholder="Type a message..." class="flex-1 bg-gray-700 border border-gray-600 rounded-xl px-4 py-3 focus:outline-none focus:border-primary" x-model="chatMessage" @keyup.enter="sendMessage()">
+                <button class="bg-primary hover:bg-primary/80 px-6 py-3 rounded-xl transition" @click="sendMessage()">Send</button>
+              </div>
+            </div>
+          </div>
+
+          <!-- Upcoming Bookings -->
+          <div class="bg-gray-800 rounded-2xl p-6 border border-gray-700">
+            <h2 class="text-xl font-semibold mb-4">Today's Schedule</h2>
+            <div class="space-y-3">
+              <template x-for="booking in bookings" :key="booking.id">
+                <div class="flex items-center justify-between p-4 bg-gray-700 rounded-xl">
+                  <div>
+                    <p class="font-medium" x-text="booking.title"></p>
+                    <p class="text-sm text-gray-400" x-text="booking.time"></p>
+                  </div>
+                  <button class="text-primary hover:underline">Join</button>
+                </div>
+              </template>
+              <div x-show="bookings.length === 0" class="text-center py-8 text-gray-400">
+                No bookings scheduled for today
+              </div>
+            </div>
+          </div>
+        </div>
+
+        <!-- Recent Activity -->
+        <div class="bg-gray-800 rounded-2xl p-6 border border-gray-700">
+          <h2 class="text-xl font-semibold mb-4">Recent Activity</h2>
+          <div class="space-y-4">
+            <template x-for="activity in activities" :key="activity.id">
+              <div class="flex items-start space-x-4">
+                <div class="w-10 h-10 rounded-full bg-primary/20 flex items-center justify-center">
+                  <svg class="w-5 h-5 text-primary" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M8 12h.01M12 12h.01M16 12h.01M21 12c0 4.418-4.03 8-9 8a9.863 9.863 0 01-4.255-.949L3 20l1.395-3.72C3.512 15.042 3 13.574 3 12c0-4.418 4.03-8 9-8s9 3.582 9 8z"/></svg>
+                </div>
+                <div class="flex-1">
+                  <p x-text="activity.description"></p>
+                  <p class="text-sm text-gray-400" x-text="activity.time"></p>
+                </div>
+              </div>
+            </template>
+          </div>
+        </div>
+      </div>
+    </main>
+  </div>
+
+  <script>
+    function dashboard() {
+      return {
+        stats: { conversations: 127, bookings: 24, contacts: 891, voiceMinutes: 156 },
+        bookings: [
+          { id: 1, title: 'Meeting with John', time: '10:00 AM - 10:30 AM' },
+          { id: 2, title: 'Team Standup', time: '2:00 PM - 2:30 PM' },
+        ],
+        activities: [
+          { id: 1, description: 'New conversation started with Nova', time: '5 minutes ago' },
+          { id: 2, description: 'Booking confirmed: Meeting with Sarah', time: '1 hour ago' },
+          { id: 3, description: 'New contact added: Mike Johnson', time: '2 hours ago' },
+        ],
+        chatMessage: '',
+        async sendMessage() {
+          if (!this.chatMessage.trim()) return;
+          console.log('Sending:', this.chatMessage);
+          this.chatMessage = '';
+        }
+      }
+    }
+  </script>
+</body>
+</html>

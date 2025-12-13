@@ -1,0 +1,271 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Book a Meeting - NOIZY.ai</title>
+  <link rel="icon" href="/favicon.ico">
+  <script src="https://cdn.tailwindcss.com"></script>
+  <script src="https://unpkg.com/alpinejs@3.x.x/dist/cdn.min.js" defer></script>
+  <script>
+    tailwind.config = { theme: { extend: { colors: { primary: '#6366f1', secondary: '#8b5cf6' }}}}
+  </script>
+</head>
+<body class="bg-gray-900 text-white min-h-screen" x-data="booking()">
+  <div class="max-w-4xl mx-auto px-4 py-12">
+    <!-- Header -->
+    <div class="text-center mb-12">
+      <div class="flex items-center justify-center space-x-2 mb-6">
+        <div class="w-10 h-10 bg-gradient-to-r from-primary to-secondary rounded-xl"></div>
+        <span class="text-2xl font-bold">NOIZY.ai</span>
+      </div>
+      <h1 class="text-3xl font-bold mb-2">Schedule a Meeting</h1>
+      <p class="text-gray-400">Select a date and time that works for you.</p>
+    </div>
+
+    <!-- Booking Widget -->
+    <div class="bg-gray-800 rounded-2xl border border-gray-700 overflow-hidden">
+      <div class="grid md:grid-cols-2">
+        <!-- Host Info -->
+        <div class="p-8 border-b md:border-b-0 md:border-r border-gray-700">
+          <div class="flex items-center space-x-4 mb-6">
+            <div class="w-16 h-16 rounded-full bg-gradient-to-r from-primary to-secondary flex items-center justify-center text-2xl font-bold">
+              J
+            </div>
+            <div>
+              <h2 class="text-xl font-semibold">John Doe</h2>
+              <p class="text-gray-400">CEO at Example Co</p>
+            </div>
+          </div>
+
+          <div class="space-y-4">
+            <div>
+              <h3 class="text-lg font-semibold mb-2" x-text="bookingType.name">Consultation Call</h3>
+              <p class="text-gray-400 text-sm" x-text="bookingType.description">A 30-minute call to discuss your needs and how we can help.</p>
+            </div>
+
+            <div class="flex items-center space-x-2 text-gray-400">
+              <svg class="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 8v4l3 3m6-3a9 9 0 11-18 0 9 9 0 0118 0z"/></svg>
+              <span x-text="bookingType.duration + ' minutes'">30 minutes</span>
+            </div>
+
+            <div class="flex items-center space-x-2 text-gray-400">
+              <svg class="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M15 10l4.553-2.276A1 1 0 0121 8.618v6.764a1 1 0 01-1.447.894L15 14M5 18h8a2 2 0 002-2V8a2 2 0 00-2-2H5a2 2 0 00-2 2v8a2 2 0 002 2z"/></svg>
+              <span>Google Meet</span>
+            </div>
+          </div>
+        </div>
+
+        <!-- Calendar & Time Selection -->
+        <div class="p-8">
+          <template x-if="step === 'date'">
+            <div>
+              <h3 class="font-semibold mb-4">Select a Date</h3>
+
+              <!-- Month Navigation -->
+              <div class="flex items-center justify-between mb-4">
+                <button @click="prevMonth()" class="p-2 hover:bg-gray-700 rounded-lg transition">
+                  <svg class="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M15 19l-7-7 7-7"/></svg>
+                </button>
+                <span class="font-medium" x-text="currentMonthYear"></span>
+                <button @click="nextMonth()" class="p-2 hover:bg-gray-700 rounded-lg transition">
+                  <svg class="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M9 5l7 7-7 7"/></svg>
+                </button>
+              </div>
+
+              <!-- Calendar Grid -->
+              <div class="grid grid-cols-7 gap-1 mb-4">
+                <template x-for="day in ['Sun', 'Mon', 'Tue', 'Wed', 'Thu', 'Fri', 'Sat']">
+                  <div class="text-center text-sm text-gray-400 py-2" x-text="day"></div>
+                </template>
+                <template x-for="date in calendarDates" :key="date.date">
+                  <button
+                    @click="date.available && selectDate(date)"
+                    :class="{
+                      'bg-primary text-white': selectedDate === date.date,
+                      'hover:bg-gray-700': date.available && selectedDate !== date.date,
+                      'text-gray-600 cursor-not-allowed': !date.available,
+                      'text-white': date.available && date.currentMonth,
+                      'text-gray-500': !date.currentMonth
+                    }"
+                    class="aspect-square rounded-lg flex items-center justify-center text-sm transition"
+                    :disabled="!date.available"
+                    x-text="date.day">
+                  </button>
+                </template>
+              </div>
+
+              <p class="text-sm text-gray-400">Timezone: <span class="text-white" x-text="timezone"></span></p>
+            </div>
+          </template>
+
+          <template x-if="step === 'time'">
+            <div>
+              <button @click="step = 'date'" class="flex items-center text-gray-400 hover:text-white mb-4 transition">
+                <svg class="w-5 h-5 mr-2" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M15 19l-7-7 7-7"/></svg>
+                Back
+              </button>
+
+              <h3 class="font-semibold mb-2">Select a Time</h3>
+              <p class="text-gray-400 text-sm mb-4" x-text="formatSelectedDate()"></p>
+
+              <div class="grid grid-cols-2 gap-2 max-h-64 overflow-y-auto">
+                <template x-for="slot in availableSlots" :key="slot.time">
+                  <button
+                    @click="selectTime(slot)"
+                    :class="selectedTime === slot.time ? 'bg-primary border-primary' : 'border-gray-600 hover:border-primary'"
+                    class="border rounded-xl px-4 py-3 text-sm transition"
+                    x-text="slot.time">
+                  </button>
+                </template>
+              </div>
+
+              <button
+                x-show="selectedTime"
+                @click="step = 'details'"
+                class="w-full mt-6 bg-primary hover:bg-primary/80 py-3 rounded-xl font-medium transition">
+                Continue
+              </button>
+            </div>
+          </template>
+
+          <template x-if="step === 'details'">
+            <div>
+              <button @click="step = 'time'" class="flex items-center text-gray-400 hover:text-white mb-4 transition">
+                <svg class="w-5 h-5 mr-2" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M15 19l-7-7 7-7"/></svg>
+                Back
+              </button>
+
+              <h3 class="font-semibold mb-4">Enter Your Details</h3>
+
+              <form @submit.prevent="submitBooking()" class="space-y-4">
+                <div>
+                  <label class="block text-sm text-gray-400 mb-1">Name *</label>
+                  <input type="text" x-model="form.name" required class="w-full bg-gray-700 border border-gray-600 rounded-xl px-4 py-3 focus:outline-none focus:border-primary">
+                </div>
+                <div>
+                  <label class="block text-sm text-gray-400 mb-1">Email *</label>
+                  <input type="email" x-model="form.email" required class="w-full bg-gray-700 border border-gray-600 rounded-xl px-4 py-3 focus:outline-none focus:border-primary">
+                </div>
+                <div>
+                  <label class="block text-sm text-gray-400 mb-1">Phone</label>
+                  <input type="tel" x-model="form.phone" class="w-full bg-gray-700 border border-gray-600 rounded-xl px-4 py-3 focus:outline-none focus:border-primary">
+                </div>
+                <div>
+                  <label class="block text-sm text-gray-400 mb-1">Notes</label>
+                  <textarea x-model="form.notes" rows="3" class="w-full bg-gray-700 border border-gray-600 rounded-xl px-4 py-3 focus:outline-none focus:border-primary resize-none"></textarea>
+                </div>
+
+                <button type="submit" class="w-full bg-primary hover:bg-primary/80 py-3 rounded-xl font-medium transition" :disabled="loading">
+                  <span x-show="!loading">Confirm Booking</span>
+                  <span x-show="loading">Booking...</span>
+                </button>
+              </form>
+            </div>
+          </template>
+
+          <template x-if="step === 'confirmed'">
+            <div class="text-center py-8">
+              <div class="w-16 h-16 mx-auto mb-4 rounded-full bg-green-500/20 flex items-center justify-center">
+                <svg class="w-8 h-8 text-green-500" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M5 13l4 4L19 7"/></svg>
+              </div>
+              <h3 class="text-xl font-semibold mb-2">Booking Confirmed!</h3>
+              <p class="text-gray-400 mb-4">A confirmation email has been sent to <span class="text-white" x-text="form.email"></span></p>
+
+              <div class="bg-gray-700 rounded-xl p-4 text-left mb-6">
+                <p class="font-medium" x-text="bookingType.name"></p>
+                <p class="text-sm text-gray-400" x-text="formatSelectedDate() + ' at ' + selectedTime"></p>
+              </div>
+
+              <a href="/" class="text-primary hover:underline">Back to home</a>
+            </div>
+          </template>
+        </div>
+      </div>
+    </div>
+
+    <!-- Footer -->
+    <div class="text-center mt-8 text-sm text-gray-500">
+      Powered by <a href="/" class="text-primary hover:underline">NOIZY.ai</a>
+    </div>
+  </div>
+
+  <script>
+    function booking() {
+      const now = new Date();
+      return {
+        step: 'date',
+        loading: false,
+        bookingType: { name: 'Consultation Call', description: 'A 30-minute call to discuss your needs.', duration: 30 },
+        currentMonth: now.getMonth(),
+        currentYear: now.getFullYear(),
+        selectedDate: null,
+        selectedTime: null,
+        timezone: Intl.DateTimeFormat().resolvedOptions().timeZone,
+        form: { name: '', email: '', phone: '', notes: '' },
+
+        get currentMonthYear() {
+          return new Date(this.currentYear, this.currentMonth).toLocaleDateString('en-US', { month: 'long', year: 'numeric' });
+        },
+
+        get calendarDates() {
+          const dates = [];
+          const firstDay = new Date(this.currentYear, this.currentMonth, 1);
+          const lastDay = new Date(this.currentYear, this.currentMonth + 1, 0);
+          const today = new Date();
+          today.setHours(0, 0, 0, 0);
+
+          // Previous month days
+          for (let i = 0; i < firstDay.getDay(); i++) {
+            const d = new Date(firstDay);
+            d.setDate(d.getDate() - (firstDay.getDay() - i));
+            dates.push({ day: d.getDate(), date: d.toISOString().split('T')[0], available: false, currentMonth: false });
+          }
+
+          // Current month days
+          for (let i = 1; i <= lastDay.getDate(); i++) {
+            const d = new Date(this.currentYear, this.currentMonth, i);
+            const dayOfWeek = d.getDay();
+            dates.push({
+              day: i,
+              date: d.toISOString().split('T')[0],
+              available: d >= today && dayOfWeek !== 0 && dayOfWeek !== 6,
+              currentMonth: true
+            });
+          }
+
+          return dates;
+        },
+
+        get availableSlots() {
+          const slots = [];
+          for (let h = 9; h < 17; h++) {
+            for (let m = 0; m < 60; m += 30) {
+              slots.push({ time: `${h.toString().padStart(2, '0')}:${m.toString().padStart(2, '0')}` });
+            }
+          }
+          return slots;
+        },
+
+        prevMonth() { if (this.currentMonth === 0) { this.currentMonth = 11; this.currentYear--; } else { this.currentMonth--; }},
+        nextMonth() { if (this.currentMonth === 11) { this.currentMonth = 0; this.currentYear++; } else { this.currentMonth++; }},
+
+        selectDate(date) { this.selectedDate = date.date; this.step = 'time'; },
+        selectTime(slot) { this.selectedTime = slot.time; },
+
+        formatSelectedDate() {
+          if (!this.selectedDate) return '';
+          return new Date(this.selectedDate + 'T12:00:00').toLocaleDateString('en-US', { weekday: 'long', month: 'long', day: 'numeric', year: 'numeric' });
+        },
+
+        async submitBooking() {
+          this.loading = true;
+          await new Promise(r => setTimeout(r, 1500));
+          this.step = 'confirmed';
+          this.loading = false;
+        }
+      }
+    }
+  </script>
+</body>
+</html>

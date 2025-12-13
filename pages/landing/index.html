@@ -1,0 +1,263 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>NOIZY.ai - AI-Powered Business Automation</title>
+  <meta name="description" content="Transform your business with AI-powered scheduling, CRM, voice, and automation. Meet Nova, Atlas, Ember, and your AI team.">
+  <link rel="icon" href="/favicon.ico">
+  <script src="https://cdn.tailwindcss.com"></script>
+  <script>
+    tailwind.config = {
+      theme: {
+        extend: {
+          colors: {
+            primary: '#6366f1',
+            secondary: '#8b5cf6',
+          }
+        }
+      }
+    }
+  </script>
+  <style>
+    @keyframes float { 0%, 100% { transform: translateY(0); } 50% { transform: translateY(-10px); } }
+    .float { animation: float 3s ease-in-out infinite; }
+    .gradient-text { background: linear-gradient(135deg, #6366f1, #8b5cf6, #ec4899); -webkit-background-clip: text; -webkit-text-fill-color: transparent; }
+  </style>
+</head>
+<body class="bg-gray-900 text-white">
+  <!-- Navigation -->
+  <nav class="fixed w-full z-50 bg-gray-900/80 backdrop-blur-lg border-b border-gray-800">
+    <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
+      <div class="flex justify-between h-16 items-center">
+        <div class="flex items-center space-x-2">
+          <div class="w-8 h-8 bg-gradient-to-r from-primary to-secondary rounded-lg"></div>
+          <span class="text-xl font-bold">NOIZY.ai</span>
+        </div>
+        <div class="hidden md:flex items-center space-x-8">
+          <a href="#features" class="text-gray-300 hover:text-white transition">Features</a>
+          <a href="#agents" class="text-gray-300 hover:text-white transition">AI Agents</a>
+          <a href="#pricing" class="text-gray-300 hover:text-white transition">Pricing</a>
+          <a href="/login" class="text-gray-300 hover:text-white transition">Login</a>
+          <a href="/register" class="bg-primary hover:bg-primary/80 px-4 py-2 rounded-lg font-medium transition">Get Started</a>
+        </div>
+      </div>
+    </div>
+  </nav>
+
+  <!-- Hero -->
+  <section class="pt-32 pb-20 px-4">
+    <div class="max-w-7xl mx-auto text-center">
+      <h1 class="text-5xl md:text-7xl font-bold mb-6">
+        Your AI Business Team<br>
+        <span class="gradient-text">Is Ready</span>
+      </h1>
+      <p class="text-xl text-gray-400 max-w-2xl mx-auto mb-10">
+        Six specialized AI agents working 24/7 to manage your scheduling, CRM, voice calls, analytics, and more. Let AI handle the busywork.
+      </p>
+      <div class="flex flex-col sm:flex-row justify-center gap-4">
+        <a href="/register" class="bg-primary hover:bg-primary/80 px-8 py-4 rounded-xl font-semibold text-lg transition">
+          Start Free Trial
+        </a>
+        <a href="#demo" class="border border-gray-700 hover:border-primary px-8 py-4 rounded-xl font-semibold text-lg transition">
+          Watch Demo
+        </a>
+      </div>
+      <p class="mt-6 text-sm text-gray-500">No credit card required. 14-day free trial.</p>
+    </div>
+  </section>
+
+  <!-- Agent Showcase -->
+  <section id="agents" class="py-20 px-4 bg-gray-800/50">
+    <div class="max-w-7xl mx-auto">
+      <h2 class="text-4xl font-bold text-center mb-4">Meet Your AI Team</h2>
+      <p class="text-gray-400 text-center mb-12 max-w-2xl mx-auto">Six specialized agents, each with unique expertise to handle different aspects of your business.</p>
+
+      <div class="grid md:grid-cols-2 lg:grid-cols-3 gap-6">
+        <!-- Nova -->
+        <div class="bg-gray-800 rounded-2xl p-6 border border-gray-700 hover:border-primary transition">
+          <div class="w-16 h-16 rounded-2xl bg-gradient-to-br from-blue-500 to-cyan-500 flex items-center justify-center text-2xl mb-4">N</div>
+          <h3 class="text-xl font-semibold mb-2">Nova</h3>
+          <p class="text-primary text-sm mb-3">The Professional Conductor</p>
+          <p class="text-gray-400 text-sm">Your primary business assistant. Manages scheduling, emails, meetings, and daily operations with precision.</p>
+        </div>
+
+        <!-- Atlas -->
+        <div class="bg-gray-800 rounded-2xl p-6 border border-gray-700 hover:border-primary transition">
+          <div class="w-16 h-16 rounded-2xl bg-gradient-to-br from-purple-500 to-pink-500 flex items-center justify-center text-2xl mb-4">A</div>
+          <h3 class="text-xl font-semibold mb-2">Atlas</h3>
+          <p class="text-secondary text-sm mb-3">The Strategic Navigator</p>
+          <p class="text-gray-400 text-sm">Deep business insights, market analysis, and data-driven recommendations for strategic decisions.</p>
+        </div>
+
+        <!-- Ember -->
+        <div class="bg-gray-800 rounded-2xl p-6 border border-gray-700 hover:border-primary transition">
+          <div class="w-16 h-16 rounded-2xl bg-gradient-to-br from-orange-500 to-red-500 flex items-center justify-center text-2xl mb-4">E</div>
+          <h3 class="text-xl font-semibold mb-2">Ember</h3>
+          <p class="text-orange-400 text-sm mb-3">The Creative Spark</p>
+          <p class="text-gray-400 text-sm">Crafts compelling content, marketing campaigns, and brand narratives that resonate.</p>
+        </div>
+
+        <!-- Sage -->
+        <div class="bg-gray-800 rounded-2xl p-6 border border-gray-700 hover:border-primary transition">
+          <div class="w-16 h-16 rounded-2xl bg-gradient-to-br from-green-500 to-emerald-500 flex items-center justify-center text-2xl mb-4">S</div>
+          <h3 class="text-xl font-semibold mb-2">Sage</h3>
+          <p class="text-green-400 text-sm mb-3">The Knowledge Keeper</p>
+          <p class="text-gray-400 text-sm">Research companion and knowledge curator. Helps you learn and make informed decisions.</p>
+        </div>
+
+        <!-- Luna -->
+        <div class="bg-gray-800 rounded-2xl p-6 border border-gray-700 hover:border-primary transition">
+          <div class="w-16 h-16 rounded-2xl bg-gradient-to-br from-indigo-500 to-violet-500 flex items-center justify-center text-2xl mb-4">L</div>
+          <h3 class="text-xl font-semibold mb-2">Luna</h3>
+          <p class="text-violet-400 text-sm mb-3">The Mindful Guide</p>
+          <p class="text-gray-400 text-sm">Wellness and productivity coach. Helps maintain balance and optimize wellbeing.</p>
+        </div>
+
+        <!-- Phoenix -->
+        <div class="bg-gray-800 rounded-2xl p-6 border border-gray-700 hover:border-primary transition">
+          <div class="w-16 h-16 rounded-2xl bg-gradient-to-br from-amber-500 to-yellow-500 flex items-center justify-center text-2xl mb-4">P</div>
+          <h3 class="text-xl font-semibold mb-2">Phoenix</h3>
+          <p class="text-amber-400 text-sm mb-3">The Tech Wizard</p>
+          <p class="text-gray-400 text-sm">Technical assistance, automation, and integrations. Makes technology work seamlessly.</p>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- Features -->
+  <section id="features" class="py-20 px-4">
+    <div class="max-w-7xl mx-auto">
+      <h2 class="text-4xl font-bold text-center mb-12">Everything You Need</h2>
+
+      <div class="grid md:grid-cols-2 lg:grid-cols-4 gap-8">
+        <div class="text-center">
+          <div class="w-12 h-12 mx-auto mb-4 rounded-xl bg-primary/20 flex items-center justify-center">
+            <svg class="w-6 h-6 text-primary" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M8 7V3m8 4V3m-9 8h10M5 21h14a2 2 0 002-2V7a2 2 0 00-2-2H5a2 2 0 00-2 2v12a2 2 0 002 2z"/></svg>
+          </div>
+          <h3 class="font-semibold mb-2">Smart Scheduling</h3>
+          <p class="text-gray-400 text-sm">AI-powered booking with automatic conflict detection and timezone handling.</p>
+        </div>
+
+        <div class="text-center">
+          <div class="w-12 h-12 mx-auto mb-4 rounded-xl bg-secondary/20 flex items-center justify-center">
+            <svg class="w-6 h-6 text-secondary" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M17 20h5v-2a3 3 0 00-5.356-1.857M17 20H7m10 0v-2c0-.656-.126-1.283-.356-1.857M7 20H2v-2a3 3 0 015.356-1.857M7 20v-2c0-.656.126-1.283.356-1.857m0 0a5.002 5.002 0 019.288 0M15 7a3 3 0 11-6 0 3 3 0 016 0z"/></svg>
+          </div>
+          <h3 class="font-semibold mb-2">CRM & Contacts</h3>
+          <p class="text-gray-400 text-sm">Full customer relationship management with AI-powered insights.</p>
+        </div>
+
+        <div class="text-center">
+          <div class="w-12 h-12 mx-auto mb-4 rounded-xl bg-green-500/20 flex items-center justify-center">
+            <svg class="w-6 h-6 text-green-500" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M3 5a2 2 0 012-2h3.28a1 1 0 01.948.684l1.498 4.493a1 1 0 01-.502 1.21l-2.257 1.13a11.042 11.042 0 005.516 5.516l1.13-2.257a1 1 0 011.21-.502l4.493 1.498a1 1 0 01.684.949V19a2 2 0 01-2 2h-1C9.716 21 3 14.284 3 6V5z"/></svg>
+          </div>
+          <h3 class="font-semibold mb-2">AI Voice Calls</h3>
+          <p class="text-gray-400 text-sm">Natural voice conversations with real-time transcription and AI responses.</p>
+        </div>
+
+        <div class="text-center">
+          <div class="w-12 h-12 mx-auto mb-4 rounded-xl bg-orange-500/20 flex items-center justify-center">
+            <svg class="w-6 h-6 text-orange-500" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M9 19v-6a2 2 0 00-2-2H5a2 2 0 00-2 2v6a2 2 0 002 2h2a2 2 0 002-2zm0 0V9a2 2 0 012-2h2a2 2 0 012 2v10m-6 0a2 2 0 002 2h2a2 2 0 002-2m0 0V5a2 2 0 012-2h2a2 2 0 012 2v14a2 2 0 01-2 2h-2a2 2 0 01-2-2z"/></svg>
+          </div>
+          <h3 class="font-semibold mb-2">Analytics</h3>
+          <p class="text-gray-400 text-sm">Real-time insights and reports to understand your business performance.</p>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- Pricing -->
+  <section id="pricing" class="py-20 px-4 bg-gray-800/50">
+    <div class="max-w-7xl mx-auto">
+      <h2 class="text-4xl font-bold text-center mb-4">Simple Pricing</h2>
+      <p class="text-gray-400 text-center mb-12">Start free, upgrade when you need more.</p>
+
+      <div class="grid md:grid-cols-3 gap-8 max-w-5xl mx-auto">
+        <!-- Free -->
+        <div class="bg-gray-800 rounded-2xl p-8 border border-gray-700">
+          <h3 class="text-xl font-semibold mb-2">Starter</h3>
+          <p class="text-gray-400 text-sm mb-4">For individuals getting started</p>
+          <div class="text-4xl font-bold mb-6">$0<span class="text-lg text-gray-400">/mo</span></div>
+          <ul class="space-y-3 mb-8 text-sm">
+            <li class="flex items-center"><svg class="w-5 h-5 mr-2 text-green-500" fill="currentColor" viewBox="0 0 20 20"><path d="M16.707 5.293a1 1 0 010 1.414l-8 8a1 1 0 01-1.414 0l-4-4a1 1 0 011.414-1.414L8 12.586l7.293-7.293a1 1 0 011.414 0z"/></svg>100 AI messages/month</li>
+            <li class="flex items-center"><svg class="w-5 h-5 mr-2 text-green-500" fill="currentColor" viewBox="0 0 20 20"><path d="M16.707 5.293a1 1 0 010 1.414l-8 8a1 1 0 01-1.414 0l-4-4a1 1 0 011.414-1.414L8 12.586l7.293-7.293a1 1 0 011.414 0z"/></svg>Basic scheduling</li>
+            <li class="flex items-center"><svg class="w-5 h-5 mr-2 text-green-500" fill="currentColor" viewBox="0 0 20 20"><path d="M16.707 5.293a1 1 0 010 1.414l-8 8a1 1 0 01-1.414 0l-4-4a1 1 0 011.414-1.414L8 12.586l7.293-7.293a1 1 0 011.414 0z"/></svg>1 AI agent (Nova)</li>
+          </ul>
+          <a href="/register" class="block text-center py-3 border border-gray-600 rounded-xl hover:border-primary transition">Get Started</a>
+        </div>
+
+        <!-- Pro -->
+        <div class="bg-gradient-to-b from-primary/20 to-gray-800 rounded-2xl p-8 border border-primary relative">
+          <div class="absolute -top-3 left-1/2 -translate-x-1/2 bg-primary px-4 py-1 rounded-full text-sm font-medium">Popular</div>
+          <h3 class="text-xl font-semibold mb-2">Professional</h3>
+          <p class="text-gray-400 text-sm mb-4">For growing businesses</p>
+          <div class="text-4xl font-bold mb-6">$49<span class="text-lg text-gray-400">/mo</span></div>
+          <ul class="space-y-3 mb-8 text-sm">
+            <li class="flex items-center"><svg class="w-5 h-5 mr-2 text-green-500" fill="currentColor" viewBox="0 0 20 20"><path d="M16.707 5.293a1 1 0 010 1.414l-8 8a1 1 0 01-1.414 0l-4-4a1 1 0 011.414-1.414L8 12.586l7.293-7.293a1 1 0 011.414 0z"/></svg>Unlimited AI messages</li>
+            <li class="flex items-center"><svg class="w-5 h-5 mr-2 text-green-500" fill="currentColor" viewBox="0 0 20 20"><path d="M16.707 5.293a1 1 0 010 1.414l-8 8a1 1 0 01-1.414 0l-4-4a1 1 0 011.414-1.414L8 12.586l7.293-7.293a1 1 0 011.414 0z"/></svg>All 6 AI agents</li>
+            <li class="flex items-center"><svg class="w-5 h-5 mr-2 text-green-500" fill="currentColor" viewBox="0 0 20 20"><path d="M16.707 5.293a1 1 0 010 1.414l-8 8a1 1 0 01-1.414 0l-4-4a1 1 0 011.414-1.414L8 12.586l7.293-7.293a1 1 0 011.414 0z"/></svg>CRM & Analytics</li>
+            <li class="flex items-center"><svg class="w-5 h-5 mr-2 text-green-500" fill="currentColor" viewBox="0 0 20 20"><path d="M16.707 5.293a1 1 0 010 1.414l-8 8a1 1 0 01-1.414 0l-4-4a1 1 0 011.414-1.414L8 12.586l7.293-7.293a1 1 0 011.414 0z"/></svg>Voice minutes included</li>
+          </ul>
+          <a href="/register?plan=pro" class="block text-center py-3 bg-primary rounded-xl hover:bg-primary/80 transition font-medium">Start Free Trial</a>
+        </div>
+
+        <!-- Enterprise -->
+        <div class="bg-gray-800 rounded-2xl p-8 border border-gray-700">
+          <h3 class="text-xl font-semibold mb-2">Enterprise</h3>
+          <p class="text-gray-400 text-sm mb-4">For large organizations</p>
+          <div class="text-4xl font-bold mb-6">Custom</div>
+          <ul class="space-y-3 mb-8 text-sm">
+            <li class="flex items-center"><svg class="w-5 h-5 mr-2 text-green-500" fill="currentColor" viewBox="0 0 20 20"><path d="M16.707 5.293a1 1 0 010 1.414l-8 8a1 1 0 01-1.414 0l-4-4a1 1 0 011.414-1.414L8 12.586l7.293-7.293a1 1 0 011.414 0z"/></svg>Everything in Pro</li>
+            <li class="flex items-center"><svg class="w-5 h-5 mr-2 text-green-500" fill="currentColor" viewBox="0 0 20 20"><path d="M16.707 5.293a1 1 0 010 1.414l-8 8a1 1 0 01-1.414 0l-4-4a1 1 0 011.414-1.414L8 12.586l7.293-7.293a1 1 0 011.414 0z"/></svg>Custom integrations</li>
+            <li class="flex items-center"><svg class="w-5 h-5 mr-2 text-green-500" fill="currentColor" viewBox="0 0 20 20"><path d="M16.707 5.293a1 1 0 010 1.414l-8 8a1 1 0 01-1.414 0l-4-4a1 1 0 011.414-1.414L8 12.586l7.293-7.293a1 1 0 011.414 0z"/></svg>Dedicated support</li>
+            <li class="flex items-center"><svg class="w-5 h-5 mr-2 text-green-500" fill="currentColor" viewBox="0 0 20 20"><path d="M16.707 5.293a1 1 0 010 1.414l-8 8a1 1 0 01-1.414 0l-4-4a1 1 0 011.414-1.414L8 12.586l7.293-7.293a1 1 0 011.414 0z"/></svg>SLA guarantee</li>
+          </ul>
+          <a href="/contact" class="block text-center py-3 border border-gray-600 rounded-xl hover:border-primary transition">Contact Sales</a>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- Footer -->
+  <footer class="py-12 px-4 border-t border-gray-800">
+    <div class="max-w-7xl mx-auto grid md:grid-cols-4 gap-8">
+      <div>
+        <div class="flex items-center space-x-2 mb-4">
+          <div class="w-8 h-8 bg-gradient-to-r from-primary to-secondary rounded-lg"></div>
+          <span class="text-xl font-bold">NOIZY.ai</span>
+        </div>
+        <p class="text-gray-400 text-sm">AI-powered business automation for the modern enterprise.</p>
+      </div>
+      <div>
+        <h4 class="font-semibold mb-4">Product</h4>
+        <ul class="space-y-2 text-sm text-gray-400">
+          <li><a href="#features" class="hover:text-white transition">Features</a></li>
+          <li><a href="#pricing" class="hover:text-white transition">Pricing</a></li>
+          <li><a href="/docs" class="hover:text-white transition">Documentation</a></li>
+          <li><a href="/api" class="hover:text-white transition">API</a></li>
+        </ul>
+      </div>
+      <div>
+        <h4 class="font-semibold mb-4">Company</h4>
+        <ul class="space-y-2 text-sm text-gray-400">
+          <li><a href="/about" class="hover:text-white transition">About</a></li>
+          <li><a href="/blog" class="hover:text-white transition">Blog</a></li>
+          <li><a href="/careers" class="hover:text-white transition">Careers</a></li>
+          <li><a href="/contact" class="hover:text-white transition">Contact</a></li>
+        </ul>
+      </div>
+      <div>
+        <h4 class="font-semibold mb-4">Legal</h4>
+        <ul class="space-y-2 text-sm text-gray-400">
+          <li><a href="/privacy" class="hover:text-white transition">Privacy</a></li>
+          <li><a href="/terms" class="hover:text-white transition">Terms</a></li>
+          <li><a href="/security" class="hover:text-white transition">Security</a></li>
+        </ul>
+      </div>
+    </div>
+    <div class="max-w-7xl mx-auto mt-8 pt-8 border-t border-gray-800 text-center text-sm text-gray-500">
+      <p>&copy; 2024 NOIZY.ai. All rights reserved.</p>
+    </div>
+  </footer>
+</body>
+</html>
