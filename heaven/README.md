@@ -1,8 +1,11 @@
-# 🌌 HEAVEN — The NOIZY.AI Galaxy
+# 🌌 HEAVEN — The NOIZY.AI Galaxy v2.0
 
+> "Build Better. Build Smarter. Build Faster."
 > "Nobody died. Everybody LIVES here."
 
 The master repository for the entire NOIZY.AI empire. One repo. All products. Total control.
+
+**v2.0** — Complete rewrite with shared packages, database integration, and unified design system.
 
 ```
 ██╗  ██╗███████╗ █████╗ ██╗   ██╗███████╗███╗   ██╗
@@ -34,42 +37,27 @@ The master repository for the entire NOIZY.AI empire. One repo. All products. To
 
 ```
 heaven/
-├── README.md                 # You are here
+├── worker.js                 # 🚀 Master worker (all routes)
 ├── wrangler.toml             # Cloudflare deployment config
-│
-├── apps/                     # Individual applications
-│   ├── portal/               # noizy.ai main hub
-│   │   └── worker.js
-│   ├── vox/                  # vox.noizy.ai - NOIZYVOX
-│   │   └── worker.js
-│   ├── codemaster/           # codemaster.noizy.ai
-│   │   └── worker.js
-│   ├── books/                # books.noizy.ai - FISHYBOOKS
-│   │   └── worker.js
-│   ├── lab/                  # lab.noizy.ai - NOIZYLAB
-│   │   └── worker.js
-│   └── admin/                # admin.noizy.ai - Command Center
-│       └── worker.js
+├── package.json              # Scripts & dependencies
 │
 ├── packages/                 # Shared libraries
-│   ├── sonic/                # Universal sound system
-│   │   └── index.js
-│   ├── ui/                   # Shared UI components
-│   │   └── index.js
-│   └── db/                   # Database utilities
-│       └── index.js
+│   ├── core/                 # 🔧 Core utilities & helpers
+│   │   └── index.js          #    Response, validation, DB, auth
+│   ├── design/               # 🎨 Design system
+│   │   └── index.js          #    Colors, typography, components
+│   └── sonic/                # 🔊 Sound system
+│       └── index.js          #    Audio library & player
 │
-├── assets/                   # Static assets
-│   ├── sounds/               # THE AQUARIUM exports
-│   │   ├── ui/
-│   │   ├── music/
-│   │   ├── sfx/
-│   │   └── voice/
-│   └── images/
+├── db/                       # Database
+│   ├── schema.sql            # 📊 D1 schema definitions
+│   └── seed.sql              # 🌱 Sample data
 │
-└── scripts/                  # Automation
-    ├── deploy.sh
-    └── speed-boost.sh
+├── tests/                    # Test suite
+│   └── core.test.js          # ✅ Core package tests
+│
+└── apps/                     # Individual apps (legacy)
+    └── ...
 ```
 
 ---
@@ -78,15 +66,59 @@ heaven/
 
 ```bash
 # Clone HEAVEN
-git clone https://github.com/noizyai/heaven.git
-cd heaven
+git clone https://github.com/NOIZYLAB-io/NOIZY.ai.git
+cd NOIZY.ai/heaven
 
 # Install deps
 npm install
 
-# Deploy everything
+# Run locally
+npm run dev
+
+# Deploy to production
 npm run deploy
 ```
+
+---
+
+## 📜 Available Scripts
+
+| Command | Description |
+|---------|-------------|
+| `npm run dev` | Start local development server |
+| `npm run deploy` | Deploy to production |
+| `npm run deploy:staging` | Deploy to staging |
+| `npm run test` | Run test suite |
+| `npm run db:migrate` | Apply database schema |
+| `npm run db:seed` | Load sample data |
+| `npm run db:reset` | Reset & reload database |
+| `npm run logs` | View live logs |
+| `npm run health` | Check production health |
+| `npm run status` | Check all services |
+
+---
+
+## 🔧 v2.0 Features
+
+### Shared Packages
+- **`packages/core`** — Response helpers, validation, DB utilities, auth middleware
+- **`packages/design`** — Unified design system, colors, typography, animations
+- **`packages/sonic`** — Audio library with 40 years of Fish Music assets
+
+### Real API Endpoints
+All services now have functional API endpoints with validation and database integration:
+- `POST /api/join` — Join NOIZYVOX waitlist
+- `POST /api/book` — Book a NOIZYLAB repair
+- `POST /api/command` — Execute CODEMASTER commands
+- `GET /api/books` — List FISHYBOOKS catalog
+
+### Database Schema
+Complete D1 schemas for all services:
+- Voice artists, models, usage logs, payments (NOIZYVOX)
+- Books, chapters, narrators (FISHYBOOKS)
+- Repairs, logs (NOIZYLAB)
+- Users, commands, waitlist (CODEMASTER)
+- Sessions, audit logs, email queue (Shared)
 
 ---
 

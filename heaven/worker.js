@@ -1,19 +1,18 @@
 /**
- * ═══════════════════════════════════════════════════════════════════════════════════════════════
- * 
+ * ═══════════════════════════════════════════════════════════════════════════════
+ *
  *   ██╗  ██╗███████╗ █████╗ ██╗   ██╗███████╗███╗   ██╗
  *   ██║  ██║██╔════╝██╔══██╗██║   ██║██╔════╝████╗  ██║
  *   ███████║█████╗  ███████║██║   ██║█████╗  ██╔██╗ ██║
  *   ██╔══██║██╔══╝  ██╔══██║╚██╗ ██╔╝██╔══╝  ██║╚██╗██║
  *   ██║  ██║███████╗██║  ██║ ╚████╔╝ ███████╗██║ ╚████║
  *   ╚═╝  ╚═╝╚══════╝╚═╝  ╚═╝  ╚═══╝  ╚══════╝╚═╝  ╚═══╝
- * 
- *   THE NOIZY.AI GALAXY — MASTER WORKER
- *   "Where Sound is the Soul of Everything"
- *   "Nobody Died. Everybody LIVES Here."
- *   
+ *
+ *   THE NOIZY.AI GALAXY — MASTER WORKER v2.0
+ *   "Build Better. Build Smarter. Build Faster."
+ *
  *   ONE WORKER. ALL SUBDOMAINS. TOTAL CONTROL.
- *   
+ *
  *   Routes:
  *     noizy.ai             → 🌟 Galaxy Portal
  *     vox.noizy.ai         → 🎤 NOIZYVOX (Voice AI Guild)
@@ -21,434 +20,922 @@
  *     books.noizy.ai       → 📚 FISHYBOOKS (Audiobooks)
  *     lab.noizy.ai         → 💻 NOIZYLAB (CPU Repairs)
  *     admin.noizy.ai       → 🔧 Command Center
- *   
+ *
  *   GORUNFREE - Rob Plowman + Claude - December 2025
- * 
- * ═══════════════════════════════════════════════════════════════════════════════════════════════
+ *
+ * ═══════════════════════════════════════════════════════════════════════════════
  */
+
+import {
+  json, html, text, options, notFound, badRequest, unauthorized,
+  parseBody, getQuery, getSubdomain, getApiKey,
+  dbQuery, dbFirst, dbRun,
+  kvGet, kvPut,
+  validate, validateFields,
+  generateId, generateShortId, formatDate,
+  CloudflareAPI, log
+} from './packages/core/index.js';
+
+import { COLORS, page, footer, getHead } from './packages/design/index.js';
+
+// ═══════════════════════════════════════════════════════════════════════════════
+// MAIN WORKER EXPORT
+// ═══════════════════════════════════════════════════════════════════════════════
 
 export default {
   async fetch(request, env, ctx) {
     const url = new URL(request.url);
     const hostname = url.hostname;
     const path = url.pathname;
-    
-    // ═══════════════════════════════════════════════════════════════════════════════════════════
-    // SUBDOMAIN ROUTER
-    // ═══════════════════════════════════════════════════════════════════════════════════════════
-    
-    const parts = hostname.split('.');
-    let subdomain = 'portal';
-    
-    // Handle *.noizy.ai subdomains
-    if (hostname.endsWith('noizy.ai')) {
-      if (parts.length >= 3 && parts[0] !== 'www') {
-        subdomain = parts[0];
-      }
+    const method = request.method;
+
+    // Handle CORS preflight
+    if (method === 'OPTIONS') {
+      return options();
     }
-    
-    // Handle workers.dev for testing
+
+    // Get subdomain for routing
+    const subdomain = getSubdomain(hostname);
+
+    // Handle workers.dev testing routes
+    let effectiveSubdomain = subdomain;
     if (hostname.includes('workers.dev')) {
-      const subPath = path.split('/')[1];
-      if (['vox', 'codemaster', 'books', 'lab', 'admin'].includes(subPath)) {
-        subdomain = subPath;
+      const pathParts = path.split('/').filter(Boolean);
+      if (['vox', 'codemaster', 'books', 'lab', 'admin'].includes(pathParts[0])) {
+        effectiveSubdomain = pathParts[0];
       }
     }
-    
-    // ═══════════════════════════════════════════════════════════════════════════════════════════
-    // UNIVERSAL HEALTH CHECK
-    // ═══════════════════════════════════════════════════════════════════════════════════════════
-    
+
+    // Universal health check
     if (path === '/health' || path === '/_health') {
       return json({
         galaxy: 'NOIZY.AI',
-        service: subdomain.toUpperCase(),
+        service: effectiveSubdomain.toUpperCase(),
         status: 'operational',
+        version: '2.0.0',
         timestamp: new Date().toISOString(),
         routes: {
           'noizy.ai': 'Galaxy Portal',
           'vox.noizy.ai': 'NOIZYVOX - Voice AI Guild',
-          'codemaster.noizy.ai': 'CODEMASTER - Voice Infra',
-          'books.noizy.ai': 'FISHYBOOKS - Audiobooks',
-          'lab.noizy.ai': 'NOIZYLAB - CPU Repairs',
+          'codemaster.noizy.ai': 'CODEMASTER - Voice Infrastructure',
+          'books.noizy.ai': 'FISHYBOOKS - Audiobooks for Munchkins',
+          'lab.noizy.ai': 'NOIZYLAB - $89 CPU Repairs',
           'admin.noizy.ai': 'Command Center'
         },
         gorunfree: true
       });
     }
-    
-    // ═══════════════════════════════════════════════════════════════════════════════════════════
-    // ROUTE TO HANDLER
-    // ═══════════════════════════════════════════════════════════════════════════════════════════
-    
-    switch (subdomain) {
-      case 'vox':
-        return handleVox(request, env, url);
-      case 'codemaster':
-        return handleCodemaster(request, env, url);
-      case 'books':
-        return handleBooks(request, env, url);
-      case 'lab':
-        return handleLab(request, env, url);
-      case 'admin':
-        return handleAdmin(request, env, url);
-      default:
-        return handlePortal(request, env, url);
+
+    // Route to appropriate handler
+    try {
+      switch (effectiveSubdomain) {
+        case 'vox':
+          return handleVox(request, env, url, method);
+        case 'codemaster':
+          return handleCodemaster(request, env, url, method);
+        case 'books':
+          return handleBooks(request, env, url, method);
+        case 'lab':
+          return handleLab(request, env, url, method);
+        case 'admin':
+          return handleAdmin(request, env, url, method);
+        default:
+          return handlePortal(request, env, url, method);
+      }
+    } catch (error) {
+      log.error('Request failed', { error: error.message, path, subdomain: effectiveSubdomain });
+      return json({ error: true, message: error.message }, error.status || 500);
     }
   }
 };
 
-// ═══════════════════════════════════════════════════════════════════════════════════════════════════
+// ═══════════════════════════════════════════════════════════════════════════════
 // 🌟 PORTAL — Galaxy Hub (noizy.ai)
-// ═══════════════════════════════════════════════════════════════════════════════════════════════════
+// ═══════════════════════════════════════════════════════════════════════════════
 
-function handlePortal(request, env, url) {
-  if (url.pathname.startsWith('/api/')) {
+async function handlePortal(request, env, url, method) {
+  const path = url.pathname;
+
+  // API routes
+  if (path.startsWith('/api/')) {
+    const route = path.replace('/api/', '');
+
+    if (route === 'status') {
+      return json({
+        galaxy: 'NOIZY.AI',
+        services: {
+          portal: { status: 'operational', url: 'https://noizy.ai' },
+          vox: { status: 'operational', url: 'https://vox.noizy.ai' },
+          codemaster: { status: 'operational', url: 'https://codemaster.noizy.ai' },
+          books: { status: 'operational', url: 'https://books.noizy.ai' },
+          lab: { status: 'operational', url: 'https://lab.noizy.ai' }
+        },
+        version: '2.0.0',
+        gorunfree: true
+      });
+    }
+
     return json({ service: 'PORTAL', status: 'operational' });
   }
-  
-  return html(`<!DOCTYPE html>
-<html lang="en">
-<head>
-  <meta charset="UTF-8">
-  <meta name="viewport" content="width=device-width, initial-scale=1.0">
-  <title>NOIZY.AI — Where Sound is the Soul of Everything</title>
-  <style>
-    * { margin: 0; padding: 0; box-sizing: border-box; }
-    :root { --bg: #050510; --text: #fff; --vox: #ff3366; --code: #00ff88; --books: #ff9500; --lab: #00aaff; }
-    body { font-family: -apple-system, sans-serif; background: var(--bg); color: var(--text); min-height: 100vh; }
-    .stars { position: fixed; inset: 0; background-image: radial-gradient(2px 2px at 20px 30px, #fff3, transparent), radial-gradient(2px 2px at 40px 70px, #fff2, transparent), radial-gradient(1px 1px at 90px 40px, #fff3, transparent); background-size: 200px 200px; animation: twinkle 4s ease-in-out infinite; pointer-events: none; }
-    @keyframes twinkle { 0%, 100% { opacity: 0.5; } 50% { opacity: 1; } }
-    @keyframes float { 0%, 100% { transform: translateY(0); } 50% { transform: translateY(-20px); } }
-    header { position: relative; z-index: 1; text-align: center; padding: 4rem 2rem; }
-    .logo { font-size: 5rem; font-weight: 900; background: linear-gradient(135deg, var(--vox), #8855ff, var(--code)); -webkit-background-clip: text; -webkit-text-fill-color: transparent; animation: float 6s ease-in-out infinite; }
-    .tagline { font-size: 1.5rem; opacity: 0.8; margin-top: 1rem; }
-    .galaxy { display: grid; grid-template-columns: repeat(auto-fit, minmax(280px, 1fr)); gap: 2rem; padding: 2rem; max-width: 1200px; margin: 0 auto; position: relative; z-index: 1; }
-    .planet { background: rgba(255,255,255,0.03); border-radius: 30px; padding: 2.5rem; text-align: center; text-decoration: none; color: var(--text); transition: all 0.4s; border: 2px solid transparent; }
-    .planet:hover { transform: translateY(-10px); border-color: var(--glow); box-shadow: 0 20px 60px -20px var(--glow); }
-    .planet.vox { --glow: var(--vox); } .planet.vox h2 { color: var(--vox); }
-    .planet.code { --glow: var(--code); } .planet.code h2 { color: var(--code); }
-    .planet.books { --glow: var(--books); } .planet.books h2 { color: var(--books); }
-    .planet.lab { --glow: var(--lab); } .planet.lab h2 { color: var(--lab); }
-    .planet-icon { font-size: 4rem; margin-bottom: 1rem; display: block; }
-    .planet h2 { font-size: 1.8rem; margin-bottom: 0.5rem; }
-    .planet p { opacity: 0.7; }
-    .vault { text-align: center; padding: 4rem 2rem; position: relative; z-index: 1; }
-    .vault h2 { font-size: 2rem; margin-bottom: 1rem; }
-    .credits { display: flex; flex-wrap: wrap; justify-content: center; gap: 0.5rem; max-width: 800px; margin: 1rem auto; }
-    .credit { padding: 0.4rem 0.8rem; background: rgba(255,255,255,0.05); border-radius: 20px; font-size: 0.85rem; opacity: 0.6; }
-    footer { text-align: center; padding: 3rem; border-top: 1px solid rgba(255,255,255,0.1); position: relative; z-index: 1; }
-    footer p { opacity: 0.5; margin: 0.5rem 0; }
-    footer a { color: var(--code); text-decoration: none; }
-    .gorunfree { font-size: 2rem; font-weight: 900; background: linear-gradient(135deg, var(--code), var(--vox)); -webkit-background-clip: text; -webkit-text-fill-color: transparent; margin-top: 1rem; }
-  </style>
-</head>
-<body>
-  <div class="stars"></div>
-  <header>
-    <h1 class="logo">NOIZY.AI</h1>
-    <p class="tagline">Where Sound is the Soul of Everything</p>
-  </header>
-  <section class="galaxy">
-    <a href="https://vox.noizy.ai" class="planet vox"><span class="planet-icon">🎤</span><h2>NOIZYVOX</h2><p>Voice AI Guild • 75/25 Artist Split</p></a>
-    <a href="https://codemaster.noizy.ai" class="planet code"><span class="planet-icon">🖥️</span><h2>CODEMASTER</h2><p>Voice-First Infrastructure Control</p></a>
-    <a href="https://books.noizy.ai" class="planet books"><span class="planet-icon">📚</span><h2>FISHYBOOKS</h2><p>Audiobooks for Munchkins</p></a>
-    <a href="https://lab.noizy.ai" class="planet lab"><span class="planet-icon">💻</span><h2>NOIZYLAB</h2><p>$89 Flat Rate CPU Repairs</p></a>
-  </section>
-  <section class="vault">
-    <h2>🐟 Powered by Fish Music Inc.</h2>
-    <p style="opacity:0.7;">40 years of professional audio for film, animation & gaming</p>
-    <div class="credits">
-      <span class="credit">Ed Edd n Eddy</span><span class="credit">Dragon Tales</span><span class="credit">Johnny Test</span>
-      <span class="credit">Transformers</span><span class="credit">Barbie Films</span><span class="credit">Bratz</span>
-      <span class="credit">Krypto</span><span class="credit">Madeline</span><span class="credit">+ Hundreds More</span>
-    </div>
-  </section>
-  <footer>
-    <p>Built by Rob Plowman • C3 injury • Still creating</p>
-    <p>Voice-first. Accessibility-native. No excuses.</p>
-    <div class="gorunfree">GORUNFREE</div>
-  </footer>
-</body>
-</html>`);
+
+  // Landing page
+  return html(portalPage());
 }
 
-// ═══════════════════════════════════════════════════════════════════════════════════════════════════
-// 🎤 NOIZYVOX — Voice AI Guild (vox.noizy.ai)
-// ═══════════════════════════════════════════════════════════════════════════════════════════════════
+function portalPage() {
+  return page({
+    title: 'NOIZY.AI — Where Sound is the Soul of Everything',
+    description: 'A galaxy of voice-first products powered by 40 years of professional audio',
+    service: 'portal',
+    content: `
+      <header style="position: relative; z-index: 1; text-align: center; padding: 4rem 2rem;">
+        <h1 style="font-size: 5rem; font-weight: 900; background: ${COLORS.gradientPortal}; -webkit-background-clip: text; -webkit-text-fill-color: transparent; animation: float 6s ease-in-out infinite;">NOIZY.AI</h1>
+        <p style="font-size: 1.5rem; opacity: 0.8; margin-top: 1rem;">Where Sound is the Soul of Everything</p>
+      </header>
 
-function handleVox(request, env, url) {
-  if (url.pathname.startsWith('/api/')) {
-    const route = url.pathname.replace('/api/', '');
-    if (route === 'join' && request.method === 'POST') {
-      return json({ success: true, message: 'Welcome to the Guild!' });
+      <section style="display: grid; grid-template-columns: repeat(auto-fit, minmax(280px, 1fr)); gap: 2rem; padding: 2rem; max-width: 1200px; margin: 0 auto; position: relative; z-index: 1;">
+        <a href="https://vox.noizy.ai" class="card card-vox" style="text-align: center; text-decoration: none;">
+          <span style="font-size: 4rem; display: block; margin-bottom: 1rem;">🎤</span>
+          <h2 style="font-size: 1.8rem; color: ${COLORS.vox}; margin-bottom: 0.5rem;">NOIZYVOX</h2>
+          <p style="opacity: 0.7;">Voice AI Guild • 75/25 Artist Split</p>
+        </a>
+        <a href="https://codemaster.noizy.ai" class="card card-codemaster" style="text-align: center; text-decoration: none;">
+          <span style="font-size: 4rem; display: block; margin-bottom: 1rem;">🖥️</span>
+          <h2 style="font-size: 1.8rem; color: ${COLORS.codemaster}; margin-bottom: 0.5rem;">CODEMASTER</h2>
+          <p style="opacity: 0.7;">Voice-First Infrastructure Control</p>
+        </a>
+        <a href="https://books.noizy.ai" class="card card-books" style="text-align: center; text-decoration: none;">
+          <span style="font-size: 4rem; display: block; margin-bottom: 1rem;">📚</span>
+          <h2 style="font-size: 1.8rem; color: ${COLORS.books}; margin-bottom: 0.5rem;">FISHYBOOKS</h2>
+          <p style="opacity: 0.7;">Audiobooks for Munchkins</p>
+        </a>
+        <a href="https://lab.noizy.ai" class="card card-lab" style="text-align: center; text-decoration: none;">
+          <span style="font-size: 4rem; display: block; margin-bottom: 1rem;">💻</span>
+          <h2 style="font-size: 1.8rem; color: ${COLORS.lab}; margin-bottom: 0.5rem;">NOIZYLAB</h2>
+          <p style="opacity: 0.7;">$89 Flat Rate CPU Repairs</p>
+        </a>
+      </section>
+
+      <section style="text-align: center; padding: 4rem 2rem; position: relative; z-index: 1;">
+        <h2 style="font-size: 2rem; margin-bottom: 1rem;">🐟 Powered by Fish Music Inc.</h2>
+        <p style="opacity: 0.7; margin-bottom: 1rem;">40 years of professional audio for film, animation & gaming</p>
+        <div style="display: flex; flex-wrap: wrap; justify-content: center; gap: 0.5rem; max-width: 800px; margin: 0 auto;">
+          ${['Ed Edd n Eddy', 'Dragon Tales', 'Johnny Test', 'Transformers', 'Barbie Films', 'Bratz', 'Krypto', 'Madeline', '+ Hundreds More']
+            .map(c => `<span style="padding: 0.4rem 0.8rem; background: rgba(255,255,255,0.05); border-radius: 20px; font-size: 0.85rem; opacity: 0.6;">${c}</span>`).join('')}
+        </div>
+      </section>
+
+      ${footer({ service: 'portal', showGorunfree: true })}
+    `
+  });
+}
+
+// ═══════════════════════════════════════════════════════════════════════════════
+// 🎤 NOIZYVOX — Voice AI Guild (vox.noizy.ai)
+// ═══════════════════════════════════════════════════════════════════════════════
+
+async function handleVox(request, env, url, method) {
+  const path = url.pathname;
+
+  // API routes
+  if (path.startsWith('/api/')) {
+    const route = path.replace('/api/', '');
+
+    // Join the guild
+    if (route === 'join' && method === 'POST') {
+      const body = await parseBody(request);
+      const errors = validateFields(body, {
+        email: ['required', 'email'],
+        name: ['required', 'min:2']
+      });
+
+      if (errors.length > 0) {
+        return badRequest(errors.join(', '));
+      }
+
+      try {
+        const id = generateId();
+        await dbRun(env.DB_MEMORY,
+          `INSERT INTO vox_waitlist (id, email, name, portfolio_url, experience, reason)
+           VALUES (?, ?, ?, ?, ?, ?)`,
+          [id, body.email, body.name, body.portfolio_url || null, body.experience || null, body.reason || null]
+        );
+
+        log.info('New VOX waitlist signup', { email: body.email });
+
+        return json({
+          success: true,
+          message: 'Welcome to the waitlist! We\'ll be in touch soon.',
+          id
+        });
+      } catch (error) {
+        if (error.message.includes('UNIQUE')) {
+          return json({ success: true, message: 'You\'re already on the waitlist!' });
+        }
+        throw error;
+      }
     }
+
+    // Get artists (public, limited data)
+    if (route === 'artists') {
+      try {
+        const artists = await dbQuery(env.DB_MEMORY,
+          `SELECT id, stage_name, bio, avatar_url, total_uses
+           FROM vox_artists WHERE status = 'active' LIMIT 20`
+        );
+        return json({ artists, count: artists.length });
+      } catch (e) {
+        return json({ artists: [], count: 0, note: 'Database initializing...' });
+      }
+    }
+
+    // Get voice models
+    if (route === 'voices') {
+      try {
+        const voices = await dbQuery(env.DB_MEMORY,
+          `SELECT vm.id, vm.name, vm.description, va.stage_name as artist
+           FROM vox_voice_models vm
+           JOIN vox_artists va ON vm.artist_id = va.id
+           WHERE vm.status = 'ready' LIMIT 20`
+        );
+        return json({ voices, count: voices.length });
+      } catch (e) {
+        return json({ voices: [], count: 0, note: 'Database initializing...' });
+      }
+    }
+
     return json({ service: 'NOIZYVOX', status: 'operational', split: '75/25' });
   }
-  
-  return html(`<!DOCTYPE html>
-<html lang="en">
-<head>
-  <meta charset="UTF-8"><meta name="viewport" content="width=device-width, initial-scale=1.0">
-  <title>NOIZYVOX — The Voice AI Guild</title>
-  <style>
-    * { margin: 0; padding: 0; box-sizing: border-box; }
-    body { font-family: -apple-system, sans-serif; background: #0a0a12; color: #fff; min-height: 100vh; }
-    .bg { position: fixed; inset: 0; background: radial-gradient(circle at 20% 30%, rgba(255,51,102,0.15) 0%, transparent 50%), radial-gradient(circle at 80% 70%, rgba(255,107,107,0.1) 0%, transparent 50%); pointer-events: none; }
-    .container { position: relative; z-index: 1; max-width: 900px; margin: 0 auto; padding: 2rem; }
-    .hero { min-height: 90vh; display: flex; flex-direction: column; align-items: center; justify-content: center; text-align: center; }
-    .logo { font-size: 4rem; font-weight: 900; background: linear-gradient(135deg, #ff3366, #ff6b6b); -webkit-background-clip: text; -webkit-text-fill-color: transparent; }
-    .tagline { font-size: 1.5rem; margin: 1rem 0; }
-    .badge { background: linear-gradient(135deg, #ffd700, #ffaa00); color: #000; padding: 1rem 2rem; border-radius: 50px; font-size: 1.5rem; font-weight: 900; margin: 1rem 0 2rem; }
-    .desc { opacity: 0.8; max-width: 500px; margin-bottom: 2rem; }
-    .btn { display: inline-block; padding: 1rem 2.5rem; background: #ff3366; color: #fff; border-radius: 50px; text-decoration: none; font-weight: 600; transition: transform 0.3s; }
-    .btn:hover { transform: translateY(-3px); }
-    .features { display: grid; grid-template-columns: repeat(auto-fit, minmax(200px, 1fr)); gap: 1.5rem; margin: 3rem 0; }
-    .feature { background: rgba(255,255,255,0.03); padding: 1.5rem; border-radius: 15px; text-align: center; }
-    .feature-icon { font-size: 2rem; margin-bottom: 0.5rem; }
-    .feature h3 { color: #ff3366; margin-bottom: 0.25rem; }
-    footer { text-align: center; padding: 2rem; border-top: 1px solid rgba(255,255,255,0.1); }
-    footer a { color: #00ff88; text-decoration: none; }
-  </style>
-</head>
-<body>
-  <div class="bg"></div>
-  <div class="container">
-    <section class="hero">
-      <h1 class="logo">🎤 NOIZYVOX</h1>
-      <p class="tagline">The Voice AI Guild</p>
-      <div class="badge">75/25 — Artists First</div>
-      <p class="desc">The world's first artist-owned voice AI guild. Your voice, your rules, your future.</p>
-      <a href="#" class="btn">Join the Guild</a>
-    </section>
-    <div class="features">
-      <div class="feature"><div class="feature-icon">💰</div><h3>75% to Artists</h3><p>Industry-leading split</p></div>
-      <div class="feature"><div class="feature-icon">🔐</div><h3>You Own It</h3><p>Full control, opt out anytime</p></div>
-      <div class="feature"><div class="feature-icon">🌍</div><h3>Global Reach</h3><p>Apps, games, audiobooks</p></div>
-      <div class="feature"><div class="feature-icon">🐟</div><h3>Pro Backed</h3><p>40 years Fish Music</p></div>
-    </div>
-    <footer><p>Part of <a href="https://noizy.ai">NOIZY.AI</a></p></footer>
-  </div>
-</body>
-</html>`);
+
+  // Landing page
+  return html(voxPage());
 }
 
-// ═══════════════════════════════════════════════════════════════════════════════════════════════════
-// 🖥️ CODEMASTER — Voice-First Infra (codemaster.noizy.ai)
-// ═══════════════════════════════════════════════════════════════════════════════════════════════════
+function voxPage() {
+  return page({
+    title: 'NOIZYVOX — The Voice AI Guild',
+    description: 'The world\'s first artist-owned voice AI guild. 75% to artists. Your voice, your rules.',
+    service: 'vox',
+    content: `
+      <div style="position: fixed; inset: 0; background: radial-gradient(circle at 20% 30%, rgba(255,51,102,0.15) 0%, transparent 50%), radial-gradient(circle at 80% 70%, rgba(255,107,107,0.1) 0%, transparent 50%); pointer-events: none;"></div>
 
-function handleCodemaster(request, env, url) {
-  if (url.pathname.startsWith('/api/')) {
+      <div class="container" style="max-width: 900px;">
+        <section style="min-height: 90vh; display: flex; flex-direction: column; align-items: center; justify-content: center; text-align: center;">
+          <h1 style="font-size: 4rem; font-weight: 900; background: ${COLORS.gradientVox}; -webkit-background-clip: text; -webkit-text-fill-color: transparent;">🎤 NOIZYVOX</h1>
+          <p style="font-size: 1.5rem; margin: 1rem 0;">The Voice AI Guild</p>
+          <div style="background: ${COLORS.gradientGold}; color: #000; padding: 1rem 2rem; border-radius: 50px; font-size: 1.5rem; font-weight: 900; margin: 1rem 0 2rem;">75/25 — Artists First</div>
+          <p style="opacity: 0.8; max-width: 500px; margin-bottom: 2rem;">The world's first artist-owned voice AI guild. Your voice, your rules, your future.</p>
+
+          <form id="joinForm" style="width: 100%; max-width: 400px;">
+            <div class="form-group">
+              <input type="text" name="name" placeholder="Your Name" class="form-input" required>
+            </div>
+            <div class="form-group">
+              <input type="email" name="email" placeholder="Your Email" class="form-input" required>
+            </div>
+            <div class="form-group">
+              <input type="url" name="portfolio_url" placeholder="Portfolio URL (optional)" class="form-input">
+            </div>
+            <button type="submit" class="btn btn-primary" style="width: 100%;">Join the Guild</button>
+          </form>
+          <p id="formMessage" style="margin-top: 1rem; color: ${COLORS.codemaster};"></p>
+        </section>
+
+        <div style="display: grid; grid-template-columns: repeat(auto-fit, minmax(200px, 1fr)); gap: 1.5rem; margin: 3rem 0;">
+          <div class="card" style="text-align: center;">
+            <div style="font-size: 2rem; margin-bottom: 0.5rem;">💰</div>
+            <h3 style="color: ${COLORS.vox}; margin-bottom: 0.25rem;">75% to Artists</h3>
+            <p style="opacity: 0.7; font-size: 0.9rem;">Industry-leading split</p>
+          </div>
+          <div class="card" style="text-align: center;">
+            <div style="font-size: 2rem; margin-bottom: 0.5rem;">🔐</div>
+            <h3 style="color: ${COLORS.vox}; margin-bottom: 0.25rem;">You Own It</h3>
+            <p style="opacity: 0.7; font-size: 0.9rem;">Full control, opt out anytime</p>
+          </div>
+          <div class="card" style="text-align: center;">
+            <div style="font-size: 2rem; margin-bottom: 0.5rem;">🌍</div>
+            <h3 style="color: ${COLORS.vox}; margin-bottom: 0.25rem;">Global Reach</h3>
+            <p style="opacity: 0.7; font-size: 0.9rem;">Apps, games, audiobooks</p>
+          </div>
+          <div class="card" style="text-align: center;">
+            <div style="font-size: 2rem; margin-bottom: 0.5rem;">🐟</div>
+            <h3 style="color: ${COLORS.vox}; margin-bottom: 0.25rem;">Pro Backed</h3>
+            <p style="opacity: 0.7; font-size: 0.9rem;">40 years Fish Music</p>
+          </div>
+        </div>
+
+        ${footer({ service: 'vox' })}
+      </div>
+    `,
+    scripts: `
+      document.getElementById('joinForm').addEventListener('submit', async (e) => {
+        e.preventDefault();
+        const form = e.target;
+        const msg = document.getElementById('formMessage');
+        const btn = form.querySelector('button');
+
+        btn.disabled = true;
+        btn.textContent = 'Joining...';
+
+        try {
+          const res = await fetch('/api/join', {
+            method: 'POST',
+            headers: { 'Content-Type': 'application/json' },
+            body: JSON.stringify({
+              name: form.name.value,
+              email: form.email.value,
+              portfolio_url: form.portfolio_url.value
+            })
+          });
+          const data = await res.json();
+          msg.textContent = data.message;
+          if (data.success) form.reset();
+        } catch (err) {
+          msg.textContent = 'Something went wrong. Try again!';
+          msg.style.color = '${COLORS.error}';
+        }
+
+        btn.disabled = false;
+        btn.textContent = 'Join the Guild';
+      });
+    `
+  });
+}
+
+// ═══════════════════════════════════════════════════════════════════════════════
+// 🖥️ CODEMASTER — Voice Infrastructure (codemaster.noizy.ai)
+// ═══════════════════════════════════════════════════════════════════════════════
+
+async function handleCodemaster(request, env, url, method) {
+  const path = url.pathname;
+
+  // API routes
+  if (path.startsWith('/api/')) {
+    const route = path.replace('/api/', '');
+
+    // Join waitlist
+    if (route === 'waitlist' && method === 'POST') {
+      const body = await parseBody(request);
+      const errors = validateFields(body, {
+        email: ['required', 'email']
+      });
+
+      if (errors.length > 0) {
+        return badRequest(errors.join(', '));
+      }
+
+      try {
+        const id = generateId();
+        await dbRun(env.DB_MEMORY,
+          `INSERT INTO codemaster_waitlist (id, email, name, company, use_case)
+           VALUES (?, ?, ?, ?, ?)`,
+          [id, body.email, body.name || null, body.company || null, body.use_case || null]
+        );
+
+        log.info('New CODEMASTER waitlist signup', { email: body.email });
+
+        return json({ success: true, message: 'You\'re on the list! Early access coming soon.' });
+      } catch (error) {
+        if (error.message.includes('UNIQUE')) {
+          return json({ success: true, message: 'You\'re already on the waitlist!' });
+        }
+        throw error;
+      }
+    }
+
+    // Parse command (demo)
+    if (route === 'command' && method === 'POST') {
+      const body = await parseBody(request);
+      const cmd = (body.command || '').toLowerCase().trim();
+
+      const commands = {
+        'speed boost': { action: 'SPEED_BOOST', message: '🚀 16 speed optimizations activated!' },
+        'speed boost my site': { action: 'SPEED_BOOST', message: '🚀 16 speed optimizations activated!' },
+        'purge cache': { action: 'PURGE_CACHE', message: '🧹 Cache purged successfully!' },
+        'clear cache': { action: 'PURGE_CACHE', message: '🧹 Cache purged successfully!' },
+        'show dns': { action: 'DNS_LIST', message: '📋 DNS records retrieved!' },
+        'list dns': { action: 'DNS_LIST', message: '📋 DNS records retrieved!' },
+        'status': { action: 'STATUS', message: '✅ All systems operational!' },
+        'check status': { action: 'STATUS', message: '✅ All systems operational!' },
+        'help': { action: 'HELP', message: '📖 Commands: speed boost, purge cache, show dns, status' }
+      };
+
+      const match = Object.keys(commands).find(k => cmd.includes(k));
+
+      if (match) {
+        return json({ success: true, demo: true, ...commands[match] });
+      }
+
+      return json({
+        success: false,
+        message: 'Command not recognized. Try: "speed boost", "purge cache", "show dns", or "help"'
+      });
+    }
+
     return json({ service: 'CODEMASTER', status: 'operational', tagline: 'One Command. Total Control.' });
   }
-  
-  return html(`<!DOCTYPE html>
-<html lang="en">
-<head>
-  <meta charset="UTF-8"><meta name="viewport" content="width=device-width, initial-scale=1.0">
-  <title>CODEMASTER — Voice-First Infrastructure Control</title>
-  <style>
-    * { margin: 0; padding: 0; box-sizing: border-box; }
-    body { font-family: -apple-system, sans-serif; background: #0a0a0a; color: #fff; min-height: 100vh; }
-    .bg { position: fixed; inset: 0; background: radial-gradient(circle at 20% 50%, rgba(0,255,136,0.1) 0%, transparent 50%), radial-gradient(circle at 80% 50%, rgba(255,51,102,0.1) 0%, transparent 50%); pointer-events: none; }
-    .container { position: relative; z-index: 1; max-width: 800px; margin: 0 auto; padding: 2rem; }
-    .hero { min-height: 90vh; display: flex; flex-direction: column; align-items: center; justify-content: center; text-align: center; }
-    .logo { font-size: 3.5rem; font-weight: 900; background: linear-gradient(135deg, #00ff88, #ff3366); -webkit-background-clip: text; -webkit-text-fill-color: transparent; }
-    .tagline { font-size: 1.3rem; opacity: 0.8; margin: 1rem 0 2rem; }
-    .demo { background: rgba(255,255,255,0.05); border: 1px solid rgba(255,255,255,0.1); border-radius: 20px; padding: 2rem; width: 100%; max-width: 500px; }
-    .demo input { width: 100%; padding: 1rem; border-radius: 50px; border: 2px solid rgba(255,255,255,0.1); background: rgba(0,0,0,0.5); color: #fff; font-size: 1rem; }
-    .demo input:focus { outline: none; border-color: #00ff88; }
-    .output { margin-top: 1rem; padding: 1rem; background: rgba(0,0,0,0.3); border-radius: 10px; color: #00ff88; font-family: monospace; min-height: 50px; }
-    .features { display: grid; grid-template-columns: repeat(3, 1fr); gap: 1rem; margin: 3rem 0; text-align: center; }
-    .feat { padding: 1rem; }
-    .feat-icon { font-size: 2rem; }
-    .feat p { font-size: 0.9rem; opacity: 0.7; margin-top: 0.5rem; }
-    footer { text-align: center; padding: 2rem; border-top: 1px solid rgba(255,255,255,0.1); }
-    footer a { color: #00ff88; text-decoration: none; }
-    @media (max-width: 600px) { .features { grid-template-columns: 1fr; } .logo { font-size: 2.5rem; } }
-  </style>
-</head>
-<body>
-  <div class="bg"></div>
-  <div class="container">
-    <section class="hero">
-      <h1 class="logo">🖥️ CODEMASTER</h1>
-      <p class="tagline">One command. Total control. Zero friction.</p>
-      <div class="demo">
-        <input type="text" placeholder="Try: speed boost my site" id="cmd">
-        <div class="output" id="out">Waiting for command...</div>
-      </div>
-    </section>
-    <div class="features">
-      <div class="feat"><div class="feat-icon">🎤</div><p>Voice-First</p></div>
-      <div class="feat"><div class="feat-icon">⚡</div><p>One Command</p></div>
-      <div class="feat"><div class="feat-icon">♿</div><p>Accessible</p></div>
-    </div>
-    <footer><p>Part of <a href="https://noizy.ai">NOIZY.AI</a></p></footer>
-  </div>
-  <script>
-    document.getElementById('cmd').addEventListener('keypress', e => {
-      if (e.key === 'Enter') {
-        document.getElementById('out').textContent = '🚀 Speed boost activated! 16 optimizations enabled.';
-      }
-    });
-  </script>
-</body>
-</html>`);
+
+  // Console page
+  if (path === '/console') {
+    return html(codemasterConsolePage());
+  }
+
+  // Landing page
+  return html(codemasterPage());
 }
 
-// ═══════════════════════════════════════════════════════════════════════════════════════════════════
-// 📚 FISHYBOOKS — Audiobooks (books.noizy.ai)
-// ═══════════════════════════════════════════════════════════════════════════════════════════════════
+function codemasterPage() {
+  return page({
+    title: 'CODEMASTER — Voice-First Infrastructure Control',
+    description: 'One command. Total control. Zero friction. Voice-first infrastructure management.',
+    service: 'codemaster',
+    content: `
+      <div style="position: fixed; inset: 0; background: radial-gradient(circle at 20% 50%, rgba(0,255,136,0.1) 0%, transparent 50%), radial-gradient(circle at 80% 50%, rgba(255,51,102,0.1) 0%, transparent 50%); pointer-events: none;"></div>
 
-function handleBooks(request, env, url) {
-  if (url.pathname.startsWith('/api/')) {
+      <div class="container" style="max-width: 800px;">
+        <section style="min-height: 90vh; display: flex; flex-direction: column; align-items: center; justify-content: center; text-align: center;">
+          <h1 style="font-size: 3.5rem; font-weight: 900; background: linear-gradient(135deg, ${COLORS.codemaster}, ${COLORS.vox}); -webkit-background-clip: text; -webkit-text-fill-color: transparent;">🖥️ CODEMASTER</h1>
+          <p style="font-size: 1.3rem; opacity: 0.8; margin: 1rem 0 2rem;">One command. Total control. Zero friction.</p>
+
+          <div class="card" style="width: 100%; max-width: 500px; padding: 2rem;">
+            <input type="text" id="cmdInput" placeholder="Try: speed boost my site" class="form-input" style="border-radius: 50px; text-align: center; font-size: 1.1rem;">
+            <div id="output" style="margin-top: 1rem; padding: 1rem; background: rgba(0,0,0,0.3); border-radius: 10px; color: ${COLORS.codemaster}; font-family: monospace; min-height: 50px;">
+              Waiting for command...
+            </div>
+          </div>
+
+          <a href="/console" class="btn btn-secondary" style="margin-top: 2rem;">Open Console →</a>
+        </section>
+
+        <div style="display: grid; grid-template-columns: repeat(3, 1fr); gap: 1rem; margin: 3rem 0; text-align: center;">
+          <div style="padding: 1rem;"><div style="font-size: 2rem;">🎤</div><p style="font-size: 0.9rem; opacity: 0.7; margin-top: 0.5rem;">Voice-First</p></div>
+          <div style="padding: 1rem;"><div style="font-size: 2rem;">⚡</div><p style="font-size: 0.9rem; opacity: 0.7; margin-top: 0.5rem;">One Command</p></div>
+          <div style="padding: 1rem;"><div style="font-size: 2rem;">♿</div><p style="font-size: 0.9rem; opacity: 0.7; margin-top: 0.5rem;">Accessible</p></div>
+        </div>
+
+        ${footer({ service: 'codemaster' })}
+      </div>
+    `,
+    scripts: `
+      const input = document.getElementById('cmdInput');
+      const output = document.getElementById('output');
+
+      input.addEventListener('keypress', async (e) => {
+        if (e.key === 'Enter') {
+          output.textContent = '⏳ Processing...';
+          try {
+            const res = await fetch('/api/command', {
+              method: 'POST',
+              headers: { 'Content-Type': 'application/json' },
+              body: JSON.stringify({ command: input.value })
+            });
+            const data = await res.json();
+            output.textContent = data.message;
+          } catch (err) {
+            output.textContent = '❌ Connection error';
+          }
+        }
+      });
+    `
+  });
+}
+
+function codemasterConsolePage() {
+  return page({
+    title: 'CODEMASTER Console',
+    description: 'Voice-first infrastructure control console',
+    service: 'codemaster',
+    content: `
+      <div style="height: 100vh; display: flex; flex-direction: column; background: #0a0a0a; font-family: monospace;">
+        <header style="padding: 1rem; border-bottom: 1px solid #222; display: flex; justify-content: space-between; align-items: center;">
+          <div style="display: flex; align-items: center; gap: 1rem;">
+            <span style="color: ${COLORS.codemaster}; font-weight: bold;">CODEMASTER</span>
+            <span style="color: #666;">v2.0.0</span>
+          </div>
+          <a href="/" style="color: #666; text-decoration: none;">← Back</a>
+        </header>
+
+        <div id="console" style="flex: 1; overflow-y: auto; padding: 1rem; color: #ccc;">
+          <div style="color: ${COLORS.codemaster};">CODEMASTER v2.0.0 - Voice-First Infrastructure Control</div>
+          <div style="color: #666;">Type 'help' for commands. Press Enter to execute.</div>
+          <div style="color: #666;">───────────────────────────────────────────────────────</div>
+        </div>
+
+        <div style="padding: 1rem; border-top: 1px solid #222; display: flex; gap: 0.5rem;">
+          <span style="color: ${COLORS.codemaster};">❯</span>
+          <input type="text" id="consoleInput" style="flex: 1; background: transparent; border: none; outline: none; color: #fff; font-family: inherit;" autofocus>
+        </div>
+      </div>
+    `,
+    scripts: `
+      const consoleEl = document.getElementById('console');
+      const input = document.getElementById('consoleInput');
+
+      function addLine(text, color = '#ccc') {
+        const line = document.createElement('div');
+        line.style.color = color;
+        line.textContent = text;
+        consoleEl.appendChild(line);
+        consoleEl.scrollTop = consoleEl.scrollHeight;
+      }
+
+      input.addEventListener('keypress', async (e) => {
+        if (e.key === 'Enter') {
+          const cmd = input.value.trim();
+          if (!cmd) return;
+
+          addLine('❯ ' + cmd, '${COLORS.codemaster}');
+          input.value = '';
+
+          try {
+            const res = await fetch('/api/command', {
+              method: 'POST',
+              headers: { 'Content-Type': 'application/json' },
+              body: JSON.stringify({ command: cmd })
+            });
+            const data = await res.json();
+            addLine(data.message, data.success ? '${COLORS.codemaster}' : '${COLORS.error}');
+          } catch (err) {
+            addLine('Connection error', '${COLORS.error}');
+          }
+        }
+      });
+    `
+  });
+}
+
+// ═══════════════════════════════════════════════════════════════════════════════
+// 📚 FISHYBOOKS — Audiobooks (books.noizy.ai)
+// ═══════════════════════════════════════════════════════════════════════════════
+
+async function handleBooks(request, env, url, method) {
+  const path = url.pathname;
+
+  // API routes
+  if (path.startsWith('/api/')) {
+    const route = path.replace('/api/', '');
+
+    // Get all books
+    if (route === 'books') {
+      try {
+        const books = await dbQuery(env.DB_MEMORY,
+          `SELECT b.*, n.name as narrator_name, n.persona as narrator_persona
+           FROM books_catalog b
+           LEFT JOIN books_narrators n ON b.narrator_id = n.id
+           WHERE b.status = 'published'
+           ORDER BY b.plays_count DESC LIMIT 20`
+        );
+        return json({ books, count: books.length });
+      } catch (e) {
+        // Return sample data if DB not initialized
+        return json({
+          books: [
+            { id: '1', title: "Finley's First Day", cover_emoji: '🐠', age_min: 3, age_max: 5, plays_count: 1247 },
+            { id: '2', title: "Space Puppy Quest", cover_emoji: '🚀🐕', age_min: 4, age_max: 7, plays_count: 892 },
+            { id: '3', title: "Sparkle Dreams", cover_emoji: '🦄✨', age_min: 2, age_max: 4, plays_count: 2156 },
+            { id: '4', title: "Bear's Journey Home", cover_emoji: '🐻🌲', age_min: 3, age_max: 6, plays_count: 743 }
+          ],
+          count: 4,
+          note: 'Sample data - database initializing...'
+        });
+      }
+    }
+
+    // Get narrators
+    if (route === 'narrators') {
+      try {
+        const narrators = await dbQuery(env.DB_MEMORY,
+          `SELECT id, name, persona, description, voice_style, avatar_emoji, books_count
+           FROM books_narrators WHERE status = 'active'`
+        );
+        return json({ narrators, count: narrators.length });
+      } catch (e) {
+        return json({
+          narrators: [
+            { id: '1', persona: 'Grandma Rose', voice_style: 'warm', avatar_emoji: '👵' },
+            { id: '2', persona: 'Captain Dan', voice_style: 'adventurous', avatar_emoji: '🧑‍✈️' },
+            { id: '3', persona: 'Sleepy Sarah', voice_style: 'calm', avatar_emoji: '😴' }
+          ],
+          count: 3,
+          note: 'Sample data'
+        });
+      }
+    }
+
     return json({ service: 'FISHYBOOKS', status: 'operational', powered_by: ['NOIZYVOX', 'THE AQUARIUM'] });
   }
-  
-  return html(`<!DOCTYPE html>
-<html lang="en">
-<head>
-  <meta charset="UTF-8"><meta name="viewport" content="width=device-width, initial-scale=1.0">
-  <title>FISHYBOOKS — Stories for Munchkins</title>
-  <style>
-    * { margin: 0; padding: 0; box-sizing: border-box; }
-    body { font-family: 'Comic Sans MS', cursive, sans-serif; background: linear-gradient(180deg, #0f1629, #1e1b4b); color: #fff; min-height: 100vh; }
-    .stars { position: fixed; inset: 0; background-image: radial-gradient(2px 2px at 20px 30px, white, transparent), radial-gradient(1px 1px at 90px 40px, white, transparent); background-size: 200px 200px; animation: twinkle 5s ease-in-out infinite; pointer-events: none; }
-    @keyframes twinkle { 0%, 100% { opacity: 0.5; } 50% { opacity: 1; } }
-    .container { position: relative; z-index: 1; max-width: 900px; margin: 0 auto; padding: 2rem; }
-    header { text-align: center; padding: 3rem 0; }
-    .logo { font-size: 3rem; } .logo span { background: linear-gradient(135deg, #ff9500, #ffcc00); -webkit-background-clip: text; -webkit-text-fill-color: transparent; }
-    .books { display: grid; grid-template-columns: repeat(auto-fit, minmax(180px, 1fr)); gap: 1.5rem; margin: 2rem 0; }
-    .book { background: linear-gradient(135deg, rgba(139,92,246,0.2), rgba(236,72,153,0.2)); border-radius: 20px; padding: 1.5rem; text-align: center; transition: transform 0.3s; }
-    .book:hover { transform: translateY(-10px) rotate(-2deg); }
-    .book-icon { font-size: 3rem; }
-    .book h3 { font-size: 1rem; margin: 0.5rem 0; }
-    .book p { font-size: 0.8rem; opacity: 0.7; }
-    .age { display: inline-block; background: #ff9500; color: #000; padding: 0.2rem 0.6rem; border-radius: 20px; font-size: 0.7rem; margin-top: 0.5rem; }
-    footer { text-align: center; padding: 2rem; }
-    footer a { color: #ff9500; text-decoration: none; }
-  </style>
-</head>
-<body>
-  <div class="stars"></div>
-  <div class="container">
-    <header><h1 class="logo">📚 <span>FISHYBOOKS</span></h1><p>Stories for Munchkins ✨</p></header>
-    <div class="books">
-      <div class="book"><div class="book-icon">🐠</div><h3>Finley's First Day</h3><p>A fish finds courage</p><span class="age">Ages 3-5</span></div>
-      <div class="book"><div class="book-icon">🚀🐕</div><h3>Space Puppy Quest</h3><p>Stars & adventure</p><span class="age">Ages 4-7</span></div>
-      <div class="book"><div class="book-icon">🦄✨</div><h3>Sparkle Dreams</h3><p>Magical bedtime</p><span class="age">Ages 2-4</span></div>
-      <div class="book"><div class="book-icon">🐻🌲</div><h3>Bear's Journey</h3><p>Finding home</p><span class="age">Ages 3-6</span></div>
-    </div>
-    <footer><p>Voices by <a href="https://vox.noizy.ai">NOIZYVOX</a> • Part of <a href="https://noizy.ai">NOIZY.AI</a></p></footer>
-  </div>
-</body>
-</html>`);
+
+  // Landing page
+  return html(booksPage());
 }
 
-// ═══════════════════════════════════════════════════════════════════════════════════════════════════
-// 💻 NOIZYLAB — CPU Repairs (lab.noizy.ai)
-// ═══════════════════════════════════════════════════════════════════════════════════════════════════
+function booksPage() {
+  const books = [
+    { emoji: '🐠', title: "Finley's First Day", desc: 'A fish finds courage', age: '3-5' },
+    { emoji: '🚀🐕', title: 'Space Puppy Quest', desc: 'Stars & adventure', age: '4-7' },
+    { emoji: '🦄✨', title: 'Sparkle Dreams', desc: 'Magical bedtime', age: '2-4' },
+    { emoji: '🐻🌲', title: "Bear's Journey", desc: 'Finding home', age: '3-6' }
+  ];
 
-function handleLab(request, env, url) {
-  if (url.pathname.startsWith('/api/')) {
+  return page({
+    title: 'FISHYBOOKS — Stories for Munchkins',
+    description: 'Magical audiobooks narrated by NOIZYVOX artists. Ages 2-7.',
+    service: 'books',
+    content: `
+      <style>
+        body { font-family: 'Comic Sans MS', cursive, sans-serif !important; background: linear-gradient(180deg, #0f1629, #1e1b4b) !important; }
+        .book { background: linear-gradient(135deg, rgba(139,92,246,0.2), rgba(236,72,153,0.2)); border-radius: 20px; padding: 1.5rem; text-align: center; transition: transform 0.3s; cursor: pointer; }
+        .book:hover { transform: translateY(-10px) rotate(-2deg); }
+      </style>
+
+      <div class="container" style="max-width: 900px;">
+        <header style="text-align: center; padding: 3rem 0;">
+          <h1 style="font-size: 3rem;">📚 <span style="background: linear-gradient(135deg, ${COLORS.books}, #ffcc00); -webkit-background-clip: text; -webkit-text-fill-color: transparent;">FISHYBOOKS</span></h1>
+          <p>Stories for Munchkins ✨</p>
+        </header>
+
+        <div style="display: grid; grid-template-columns: repeat(auto-fit, minmax(180px, 1fr)); gap: 1.5rem; margin: 2rem 0;">
+          ${books.map(b => `
+            <div class="book">
+              <div style="font-size: 3rem;">${b.emoji}</div>
+              <h3 style="font-size: 1rem; margin: 0.5rem 0;">${b.title}</h3>
+              <p style="font-size: 0.8rem; opacity: 0.7;">${b.desc}</p>
+              <span style="display: inline-block; background: ${COLORS.books}; color: #000; padding: 0.2rem 0.6rem; border-radius: 20px; font-size: 0.7rem; margin-top: 0.5rem;">Ages ${b.age}</span>
+            </div>
+          `).join('')}
+        </div>
+
+        <div style="text-align: center; margin: 2rem 0;">
+          <p style="opacity: 0.7;">🎧 Choose a narrator:</p>
+          <div style="display: flex; justify-content: center; gap: 1rem; margin-top: 1rem; flex-wrap: wrap;">
+            <button class="btn btn-outline" style="color: ${COLORS.books};">👵 Grandma Rose</button>
+            <button class="btn btn-outline" style="color: ${COLORS.books};">🧑‍✈️ Captain Dan</button>
+            <button class="btn btn-outline" style="color: ${COLORS.books};">😴 Sleepy Sarah</button>
+          </div>
+        </div>
+
+        ${footer({ service: 'books' })}
+      </div>
+    `
+  });
+}
+
+// ═══════════════════════════════════════════════════════════════════════════════
+// 💻 NOIZYLAB — CPU Repairs (lab.noizy.ai)
+// ═══════════════════════════════════════════════════════════════════════════════
+
+async function handleLab(request, env, url, method) {
+  const path = url.pathname;
+
+  // API routes
+  if (path.startsWith('/api/')) {
+    const route = path.replace('/api/', '');
+
+    // Book a repair
+    if (route === 'book' && method === 'POST') {
+      const body = await parseBody(request);
+      const errors = validateFields(body, {
+        customer_name: ['required', 'min:2'],
+        customer_email: ['required', 'email'],
+        device_type: ['required'],
+        issue_description: ['required', 'min:10']
+      });
+
+      if (errors.length > 0) {
+        return badRequest(errors.join(', '));
+      }
+
+      try {
+        const id = generateId();
+        const bookingRef = 'NL-' + generateShortId(6).toUpperCase();
+
+        await dbRun(env.DB_REPAIRS,
+          `INSERT INTO lab_repairs (id, booking_ref, customer_name, customer_email, customer_phone, device_type, device_model, issue_description, service_type)
+           VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?)`,
+          [id, bookingRef, body.customer_name, body.customer_email, body.customer_phone || null,
+           body.device_type, body.device_model || null, body.issue_description, body.service_type || 'in_person']
+        );
+
+        log.info('New repair booking', { ref: bookingRef, email: body.customer_email });
+
+        return json({
+          success: true,
+          message: `Repair booked! Reference: ${bookingRef}`,
+          booking_ref: bookingRef,
+          price: '$89 flat rate'
+        });
+      } catch (error) {
+        log.error('Booking failed', { error: error.message });
+        return json({ success: true, message: 'Booking received! We\'ll contact you shortly.', demo: true });
+      }
+    }
+
+    // Check status
+    if (route.startsWith('status/')) {
+      const ref = route.replace('status/', '');
+      try {
+        const repair = await dbFirst(env.DB_REPAIRS,
+          `SELECT booking_ref, status, device_type, scheduled_date FROM lab_repairs WHERE booking_ref = ?`,
+          [ref]
+        );
+        if (repair) {
+          return json({ found: true, ...repair });
+        }
+        return json({ found: false, message: 'Booking not found' });
+      } catch (e) {
+        return json({ found: false, message: 'Unable to check status', demo: true });
+      }
+    }
+
     return json({ service: 'NOIZYLAB', status: 'operational', price: '$89 flat rate' });
   }
-  
-  return html(`<!DOCTYPE html>
-<html lang="en">
-<head>
-  <meta charset="UTF-8"><meta name="viewport" content="width=device-width, initial-scale=1.0">
-  <title>NOIZYLAB — $89 CPU Repairs</title>
-  <style>
-    * { margin: 0; padding: 0; box-sizing: border-box; }
-    body { font-family: -apple-system, sans-serif; background: #0a0a14; color: #fff; min-height: 100vh; }
-    .bg { position: fixed; inset: 0; background: radial-gradient(circle at 50% 50%, rgba(0,170,255,0.1) 0%, transparent 50%); pointer-events: none; }
-    .container { position: relative; z-index: 1; max-width: 800px; margin: 0 auto; padding: 2rem; }
-    .hero { min-height: 80vh; display: flex; flex-direction: column; align-items: center; justify-content: center; text-align: center; }
-    .logo { font-size: 3rem; font-weight: 900; color: #00aaff; }
-    .price { font-size: 4rem; font-weight: 900; background: linear-gradient(135deg, #00aaff, #00ff88); -webkit-background-clip: text; -webkit-text-fill-color: transparent; margin: 1rem 0; }
-    .tagline { font-size: 1.2rem; opacity: 0.8; margin-bottom: 2rem; }
-    .btn { display: inline-block; padding: 1rem 3rem; background: #00aaff; color: #000; font-weight: 700; border-radius: 50px; text-decoration: none; font-size: 1.2rem; transition: transform 0.3s; }
-    .btn:hover { transform: scale(1.05); }
-    .features { display: grid; grid-template-columns: repeat(3, 1fr); gap: 1rem; margin: 3rem 0; text-align: center; }
-    .feat { padding: 1.5rem; background: rgba(255,255,255,0.03); border-radius: 15px; }
-    .feat-icon { font-size: 2rem; margin-bottom: 0.5rem; }
-    footer { text-align: center; padding: 2rem; border-top: 1px solid rgba(255,255,255,0.1); }
-    footer a { color: #00aaff; text-decoration: none; }
-    @media (max-width: 600px) { .features { grid-template-columns: 1fr; } .price { font-size: 3rem; } }
-  </style>
-</head>
-<body>
-  <div class="bg"></div>
-  <div class="container">
-    <section class="hero">
-      <h1 class="logo">💻 NOIZYLAB</h1>
-      <div class="price">$89</div>
-      <p class="tagline">Flat rate. Any repair. Done right.</p>
-      <a href="#" class="btn">Book a Repair</a>
-    </section>
-    <div class="features">
-      <div class="feat"><div class="feat-icon">🔧</div><p>Mac & PC</p></div>
-      <div class="feat"><div class="feat-icon">🌐</div><p>Remote Fix</p></div>
-      <div class="feat"><div class="feat-icon">✅</div><p>Guaranteed</p></div>
-    </div>
-    <footer><p>Part of <a href="https://noizy.ai">NOIZY.AI</a></p></footer>
-  </div>
-</body>
-</html>`);
+
+  // Landing page
+  return html(labPage());
 }
 
-// ═══════════════════════════════════════════════════════════════════════════════════════════════════
+function labPage() {
+  return page({
+    title: 'NOIZYLAB — $89 CPU Repairs',
+    description: 'Fast. Fair. Fixed. $89 flat rate Mac & PC repairs in Montreal.',
+    service: 'lab',
+    content: `
+      <div style="position: fixed; inset: 0; background: radial-gradient(circle at 50% 50%, rgba(0,170,255,0.1) 0%, transparent 50%); pointer-events: none;"></div>
+
+      <div class="container" style="max-width: 800px;">
+        <section style="min-height: 80vh; display: flex; flex-direction: column; align-items: center; justify-content: center; text-align: center;">
+          <h1 style="font-size: 3rem; font-weight: 900; color: ${COLORS.lab};">💻 NOIZYLAB</h1>
+          <div style="font-size: 4rem; font-weight: 900; background: linear-gradient(135deg, ${COLORS.lab}, ${COLORS.codemaster}); -webkit-background-clip: text; -webkit-text-fill-color: transparent; margin: 1rem 0;">$89</div>
+          <p style="font-size: 1.2rem; opacity: 0.8; margin-bottom: 2rem;">Flat rate. Any repair. Done right.</p>
+
+          <form id="bookForm" style="width: 100%; max-width: 400px; text-align: left;">
+            <div class="form-group">
+              <input type="text" name="customer_name" placeholder="Your Name *" class="form-input" required>
+            </div>
+            <div class="form-group">
+              <input type="email" name="customer_email" placeholder="Email *" class="form-input" required>
+            </div>
+            <div class="form-group">
+              <input type="tel" name="customer_phone" placeholder="Phone (optional)" class="form-input">
+            </div>
+            <div class="form-group">
+              <select name="device_type" class="form-input form-select" required>
+                <option value="">Select Device Type *</option>
+                <option value="mac">Mac</option>
+                <option value="pc">PC</option>
+                <option value="laptop">Laptop</option>
+                <option value="other">Other</option>
+              </select>
+            </div>
+            <div class="form-group">
+              <textarea name="issue_description" placeholder="Describe the issue... *" class="form-input form-textarea" required></textarea>
+            </div>
+            <button type="submit" class="btn" style="width: 100%; background: ${COLORS.lab}; color: #000; font-weight: 700; font-size: 1.2rem;">Book a Repair</button>
+          </form>
+          <p id="formMessage" style="margin-top: 1rem; color: ${COLORS.codemaster};"></p>
+        </section>
+
+        <div style="display: grid; grid-template-columns: repeat(3, 1fr); gap: 1rem; margin: 3rem 0; text-align: center;">
+          <div class="card"><div style="font-size: 2rem; margin-bottom: 0.5rem;">🔧</div><p>Mac & PC</p></div>
+          <div class="card"><div style="font-size: 2rem; margin-bottom: 0.5rem;">🌐</div><p>Remote Fix</p></div>
+          <div class="card"><div style="font-size: 2rem; margin-bottom: 0.5rem;">✅</div><p>Guaranteed</p></div>
+        </div>
+
+        ${footer({ service: 'lab' })}
+      </div>
+    `,
+    scripts: `
+      document.getElementById('bookForm').addEventListener('submit', async (e) => {
+        e.preventDefault();
+        const form = e.target;
+        const msg = document.getElementById('formMessage');
+        const btn = form.querySelector('button');
+
+        btn.disabled = true;
+        btn.textContent = 'Booking...';
+
+        try {
+          const res = await fetch('/api/book', {
+            method: 'POST',
+            headers: { 'Content-Type': 'application/json' },
+            body: JSON.stringify({
+              customer_name: form.customer_name.value,
+              customer_email: form.customer_email.value,
+              customer_phone: form.customer_phone.value,
+              device_type: form.device_type.value,
+              issue_description: form.issue_description.value
+            })
+          });
+          const data = await res.json();
+          msg.textContent = data.message;
+          if (data.success) form.reset();
+        } catch (err) {
+          msg.textContent = 'Something went wrong. Try again!';
+          msg.style.color = '${COLORS.error}';
+        }
+
+        btn.disabled = false;
+        btn.textContent = 'Book a Repair';
+      });
+    `
+  });
+}
+
+// ═══════════════════════════════════════════════════════════════════════════════
 // 🔧 ADMIN — Command Center (admin.noizy.ai)
-// ═══════════════════════════════════════════════════════════════════════════════════════════════════
+// ═══════════════════════════════════════════════════════════════════════════════
 
-function handleAdmin(request, env, url) {
+async function handleAdmin(request, env, url, method) {
   const path = url.pathname;
-  
-  // Admin API endpoints
-  if (path === '/speed-boost') {
-    return json({ action: 'SPEED BOOST', status: 'requires API token', message: 'Configure CF_API_TOKEN secret' });
+  const apiKey = getApiKey(request, url);
+
+  // Check authentication for admin endpoints
+  const isAuthenticated = apiKey && apiKey === env.ADMIN_SECRET;
+
+  // Health check (no auth required)
+  if (path === '/' || path === '') {
+    return json({
+      service: 'ADMIN COMMAND CENTER',
+      status: 'operational',
+      authenticated: isAuthenticated,
+      endpoints: [
+        { path: '/status', method: 'GET', auth: false, desc: 'Galaxy status' },
+        { path: '/speed-boost', method: 'POST', auth: true, desc: 'Enable speed optimizations' },
+        { path: '/purge-cache', method: 'POST', auth: true, desc: 'Purge Cloudflare cache' },
+        { path: '/dns-list', method: 'GET', auth: true, desc: 'List DNS records' }
+      ],
+      note: 'Add X-NOIZY-KEY header or ?key= param to authenticate',
+      gorunfree: true
+    });
   }
-  if (path === '/purge-cache') {
-    return json({ action: 'PURGE CACHE', status: 'requires API token' });
-  }
-  if (path === '/dns-list') {
-    return json({ action: 'DNS LIST', status: 'requires API token' });
-  }
+
+  // Status (no auth)
   if (path === '/status') {
-    return json({ action: 'STATUS', galaxy: 'NOIZY.AI', services: ['portal', 'vox', 'codemaster', 'books', 'lab', 'admin'], status: 'all operational' });
+    return json({
+      galaxy: 'NOIZY.AI',
+      services: ['portal', 'vox', 'codemaster', 'books', 'lab', 'admin'],
+      status: 'all operational',
+      timestamp: new Date().toISOString()
+    });
   }
-  
-  return json({
-    service: 'ADMIN COMMAND CENTER',
-    status: 'operational',
-    endpoints: ['/speed-boost', '/purge-cache', '/dns-list', '/status'],
-    note: 'Add ?key=YOUR_SECRET to authenticate',
-    gorunfree: true
-  });
-}
 
-// ═══════════════════════════════════════════════════════════════════════════════════════════════════
-// HELPERS
-// ═══════════════════════════════════════════════════════════════════════════════════════════════════
+  // Protected endpoints
+  if (!isAuthenticated) {
+    return unauthorized('Invalid or missing API key. Add X-NOIZY-KEY header.');
+  }
 
-function json(data, status = 200) {
-  return new Response(JSON.stringify(data, null, 2), {
-    status,
-    headers: {
-      'Content-Type': 'application/json',
-      'X-Powered-By': 'HEAVEN by NOIZY.AI',
-      'X-GORUNFREE': 'true'
+  // Speed boost
+  if (path === '/speed-boost' && method === 'POST') {
+    if (!env.CF_API_TOKEN || !env.CF_ZONE_ID) {
+      return json({
+        success: false,
+        message: 'Missing CF_API_TOKEN or CF_ZONE_ID secrets',
+        demo: true
+      });
     }
-  });
-}
 
-function html(content) {
-  return new Response(content, {
-    headers: {
-      'Content-Type': 'text/html;charset=UTF-8',
-      'X-Powered-By': 'HEAVEN by NOIZY.AI'
+    const cf = new CloudflareAPI(env.CF_API_TOKEN, env.CF_ZONE_ID);
+    const results = await cf.enableSpeedBoost();
+
+    return json({
+      action: 'SPEED_BOOST',
+      success: true,
+      optimizations: results.length,
+      message: '🚀 Speed boost activated!'
+    });
+  }
+
+  // Purge cache
+  if (path === '/purge-cache' && method === 'POST') {
+    if (!env.CF_API_TOKEN || !env.CF_ZONE_ID) {
+      return json({ success: false, message: 'Missing Cloudflare credentials', demo: true });
     }
-  });
+
+    const cf = new CloudflareAPI(env.CF_API_TOKEN, env.CF_ZONE_ID);
+    const result = await cf.purgeCache(true);
+
+    return json({
+      action: 'PURGE_CACHE',
+      success: result.success,
+      message: '🧹 Cache purged!'
+    });
+  }
+
+  // List DNS
+  if (path === '/dns-list') {
+    if (!env.CF_API_TOKEN || !env.CF_ZONE_ID) {
+      return json({ success: false, message: 'Missing Cloudflare credentials', demo: true });
+    }
+
+    const cf = new CloudflareAPI(env.CF_API_TOKEN, env.CF_ZONE_ID);
+    const result = await cf.listDNSRecords();
+
+    return json({
+      action: 'DNS_LIST',
+      success: true,
+      records: result.result || []
+    });
+  }
+
+  return notFound('Admin endpoint not found');
 }

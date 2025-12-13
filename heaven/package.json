@@ -1,23 +1,62 @@
 {
   "name": "heaven",
-  "version": "1.0.0",
+  "version": "2.0.0",
   "description": "NOIZY.AI Galaxy — Where Sound is the Soul of Everything",
   "main": "worker.js",
+  "type": "module",
   "scripts": {
-    "deploy": "wrangler deploy",
     "dev": "wrangler dev",
-    "tail": "wrangler tail"
+    "deploy": "wrangler deploy",
+    "deploy:staging": "wrangler deploy --env staging",
+    "deploy:production": "wrangler deploy --env production",
+    "tail": "wrangler tail",
+    "tail:staging": "wrangler tail --env staging",
+    "db:migrate": "wrangler d1 execute DB_MEMORY --file=./db/schema.sql",
+    "db:migrate:staging": "wrangler d1 execute DB_MEMORY --file=./db/schema.sql --env staging",
+    "db:seed": "wrangler d1 execute DB_MEMORY --file=./db/seed.sql",
+    "db:reset": "npm run db:migrate && npm run db:seed",
+    "db:console": "wrangler d1 execute DB_MEMORY --command=\"SELECT 'NOIZY.AI Database Ready!'\"",
+    "test": "node --test tests/*.test.js",
+    "test:watch": "node --test --watch tests/*.test.js",
+    "lint": "echo 'Linting HEAVEN...' && exit 0",
+    "check": "wrangler deploy --dry-run",
+    "logs": "wrangler tail --format pretty",
+    "secrets:list": "wrangler secret list",
+    "kv:list": "wrangler kv:key list --binding=KV_SESSIONS",
+    "health": "curl -s https://noizy.ai/health | jq",
+    "status": "echo '🌟 NOIZY.AI Galaxy Status' && curl -s https://noizy.ai/health && echo && curl -s https://vox.noizy.ai/health && echo && curl -s https://codemaster.noizy.ai/health && echo && curl -s https://books.noizy.ai/health && echo && curl -s https://lab.noizy.ai/health"
   },
   "keywords": [
     "noizy",
     "cloudflare",
     "workers",
     "voice-ai",
-    "gorunfree"
+    "gorunfree",
+    "accessibility",
+    "audiobooks",
+    "voice-guild"
   ],
   "author": "Rob Plowman <rp@fishmusicinc.com>",
+  "contributors": [
+    {
+      "name": "Claude",
+      "email": "claude@anthropic.com"
+    }
+  ],
   "license": "UNLICENSED",
+  "private": true,
+  "engines": {
+    "node": ">=18.0.0"
+  },
   "devDependencies": {
     "wrangler": "^3.0.0"
+  },
+  "repository": {
+    "type": "git",
+    "url": "https://github.com/NOIZYLAB-io/NOIZY.ai"
+  },
+  "homepage": "https://noizy.ai",
+  "bugs": {
+    "url": "https://github.com/NOIZYLAB-io/NOIZY.ai/issues"
   }
 }
