@@ -1,0 +1,19 @@
+{
+  "name": "spotify-keyboard-control",
+  "version": "1.0.0",
+  "description": "Control Spotify with Apple keyboard media keys and volume controls",
+  "main": "src/index.js",
+  "scripts": {
+    "start": "node src/index.js",
+    "dev": "node --watch src/index.js"
+  },
+  "keywords": ["spotify", "media-keys", "apple-keyboard", "macos"],
+  "author": "NOIZY.ai",
+  "license": "MIT",
+  "dependencies": {
+    "global-keypress": "^0.2.0"
+  },
+  "engines": {
+    "node": ">=18.0.0"
+  }
+}
