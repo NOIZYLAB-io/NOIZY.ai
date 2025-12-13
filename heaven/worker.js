@@ -21,11 +21,14 @@
  *     books.noizy.ai       → 📚 FISHYBOOKS (Audiobooks)
  *     lab.noizy.ai         → 💻 NOIZYLAB (CPU Repairs)
  *     admin.noizy.ai       → 🔧 Command Center
+ *     memory.noizy.ai      → 🧠 MEMORY API (Projects & Discussions)
  *   
  *   GORUNFREE - Rob Plowman + Claude - December 2025
  * 
  * ═══════════════════════════════════════════════════════════════════════════════════════════════
  */
+
+import memoryWorker from './apps/memory/worker.js';
 
 export default {
   async fetch(request, env, ctx) {
@@ -50,7 +53,7 @@ export default {
     // Handle workers.dev for testing
     if (hostname.includes('workers.dev')) {
       const subPath = path.split('/')[1];
-      if (['vox', 'codemaster', 'books', 'lab', 'admin'].includes(subPath)) {
+      if (['vox', 'codemaster', 'books', 'lab', 'admin', 'memory'].includes(subPath)) {
         subdomain = subPath;
       }
     }
@@ -71,7 +74,8 @@ export default {
           'codemaster.noizy.ai': 'CODEMASTER - Voice Infra',
           'books.noizy.ai': 'FISHYBOOKS - Audiobooks',
           'lab.noizy.ai': 'NOIZYLAB - CPU Repairs',
-          'admin.noizy.ai': 'Command Center'
+          'admin.noizy.ai': 'Command Center',
+          'memory.noizy.ai': 'MEMORY API - Projects & Discussions'
         },
         gorunfree: true
       });
@@ -92,6 +96,8 @@ export default {
         return handleLab(request, env, url);
       case 'admin':
         return handleAdmin(request, env, url);
+      case 'memory':
+        return memoryWorker.fetch(request, env, ctx);
       default:
         return handlePortal(request, env, url);
     }

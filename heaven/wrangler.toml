@@ -48,6 +48,8 @@ database_id = "e6f98279-656b-4f7a-979d-9197821193f5"
 binding = "DB_MEMORY"
 database_name = "agent-memory"
 database_id = "7b813205-fd12-4a23-84a6-ce83bc49ec70"
+# Used by: memory.noizy.ai API for projects, discussions, code blocks, decisions, todos
+# Schema: schema/001_projects_discussions.sql
 
 # ═══════════════════════════════════════════════════════════════════════════════
 # KV NAMESPACES
