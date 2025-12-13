@@ -83,6 +83,18 @@ GALAXY = "NOIZY.AI"
 GORUNFREE = "true"
 
 # ═══════════════════════════════════════════════════════════════════════════════
+# NETWORK CONFIGURATION - JUMBO FRAMES MTU 9000
+# DGS1210-10 Managed Switch Optimized
+# ═══════════════════════════════════════════════════════════════════════════════
+MTU_SIZE = "9000"
+JUMBO_FRAMES = "enabled"
+SWITCH_MODEL = "DGS1210-10"
+SWITCH_PORTS = "10"
+SWITCH_MAX_MTU = "9216"
+AUDIO_BUFFER_SIZE = "8960"
+AUDIO_CHUNK_SIZE = "8960"
+
+# ═══════════════════════════════════════════════════════════════════════════════
 # ENVIRONMENT CONFIGS
 # ═══════════════════════════════════════════════════════════════════════════════
 

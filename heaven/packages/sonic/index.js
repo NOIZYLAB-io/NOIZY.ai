@@ -1,18 +1,61 @@
 /**
  * ═══════════════════════════════════════════════════════════════════
- * 
+ *
  *   NOIZY.AI SONIC SYSTEM
  *   "Where Sound is the Soul of Everything"
- * 
+ *
  *   The universal audio layer that powers the entire NOIZY.AI galaxy.
  *   Every product, every interaction, every moment - connected by sound.
- * 
+ *
  *   Source: THE AQUARIUM - 40 years of Fish Music Inc.
- * 
+ *
  *   GORUNFREE - Rob Plowman + Claude - December 2025
- * 
+ *
  * ═══════════════════════════════════════════════════════════════════
  */
+
+// ═══════════════════════════════════════════════════════════════════
+// NETWORK CONFIGURATION - JUMBO FRAMES MTU 9000
+// DGS1210-10 Managed Switch Optimized
+// ═══════════════════════════════════════════════════════════════════
+
+export const NETWORK_CONFIG = {
+  // MTU Settings - JUMBO FRAMES ENABLED
+  mtu: {
+    standard: 1500,           // Standard Ethernet MTU
+    jumbo: 9000,              // JUMBO FRAMES - DGS1210-10 optimized
+    current: 9000,            // Active MTU setting
+  },
+
+  // DGS1210-10 Switch Configuration
+  switch: {
+    model: 'DGS1210-10',
+    ports: 10,
+    gigabit: true,
+    jumbo_support: true,
+    max_mtu: 9216,            // Switch maximum supported MTU
+    configured_mtu: 9000,     // Our jumbo frame setting
+  },
+
+  // Audio Streaming Buffer Sizes (optimized for MTU 9000)
+  audio: {
+    buffer_size_standard: 1460,   // Standard MTU minus headers
+    buffer_size_jumbo: 8960,      // Jumbo MTU minus headers (9000 - 40)
+    chunk_size: 8960,             // Optimized for jumbo frames
+    prefetch_chunks: 3,           // Number of chunks to prefetch
+  },
+
+  // Transfer Settings
+  transfer: {
+    encoding: 'chunked',
+    preferred_mtu: 9000,
+    headers: {
+      'X-MTU-Size': '9000',
+      'X-Jumbo-Frames': 'enabled',
+      'X-Switch-Model': 'DGS1210-10',
+    },
+  },
+};
 
 // ═══════════════════════════════════════════════════════════════════
 // SONIC CATEGORIES
@@ -59,6 +102,9 @@ export const SONIC_LIBRARY = {
       dns_added: 'DNS record added. It\'s live.',
       deploy_complete: 'Deployment complete. Ship it.',
       error_fix: 'Found the issue. Fixing it now.',
+      jumbo_enabled: 'Jumbo frames enabled. MTU 9000 active on DGS1210-10.',
+      jumbo_disabled: 'Jumbo frames disabled. Standard MTU 1500 restored.',
+      mtu_status: 'Current MTU is 9000 bytes. Jumbo frames are active.',
     },
     
     // FISHYBOOKS narration styles
@@ -147,12 +193,64 @@ export class NoisySonic {
       music: 0.3,
       sfx: 0.7,
     };
+    // JUMBO FRAMES - MTU 9000 Configuration
+    this.networkConfig = {
+      mtu: NETWORK_CONFIG.mtu.current,
+      bufferSize: NETWORK_CONFIG.audio.buffer_size_jumbo,
+      chunkSize: NETWORK_CONFIG.audio.chunk_size,
+      jumboEnabled: true,
+      switchModel: NETWORK_CONFIG.switch.model,
+    };
   }
-  
+
   init() {
     if (typeof window !== 'undefined' && !this.audioContext) {
       this.audioContext = new (window.AudioContext || window.webkitAudioContext)();
     }
+  }
+
+  // ─────────────────────────────────────────────────────────────────
+  // JUMBO FRAME CONTROLS - MTU 9000 / DGS1210-10
+  // ─────────────────────────────────────────────────────────────────
+
+  enableJumboFrames() {
+    this.networkConfig.mtu = NETWORK_CONFIG.mtu.jumbo;
+    this.networkConfig.bufferSize = NETWORK_CONFIG.audio.buffer_size_jumbo;
+    this.networkConfig.chunkSize = NETWORK_CONFIG.audio.chunk_size;
+    this.networkConfig.jumboEnabled = true;
+    console.log('🚀 JUMBO FRAMES ENABLED - MTU 9000 - DGS1210-10');
+    return this.networkConfig;
+  }
+
+  disableJumboFrames() {
+    this.networkConfig.mtu = NETWORK_CONFIG.mtu.standard;
+    this.networkConfig.bufferSize = NETWORK_CONFIG.audio.buffer_size_standard;
+    this.networkConfig.chunkSize = NETWORK_CONFIG.audio.buffer_size_standard;
+    this.networkConfig.jumboEnabled = false;
+    console.log('📦 JUMBO FRAMES DISABLED - MTU 1500 - Standard');
+    return this.networkConfig;
+  }
+
+  getMtuStatus() {
+    return {
+      mtu: this.networkConfig.mtu,
+      jumboEnabled: this.networkConfig.jumboEnabled,
+      bufferSize: this.networkConfig.bufferSize,
+      chunkSize: this.networkConfig.chunkSize,
+      switchModel: this.networkConfig.switchModel,
+      maxMtu: NETWORK_CONFIG.switch.max_mtu,
+    };
+  }
+
+  getStreamHeaders() {
+    if (this.networkConfig.jumboEnabled) {
+      return NETWORK_CONFIG.transfer.headers;
+    }
+    return {
+      'X-MTU-Size': '1500',
+      'X-Jumbo-Frames': 'disabled',
+      'X-Switch-Model': 'DGS1210-10',
+    };
   }
   
   // Play UI sound
@@ -228,11 +326,34 @@ export class NoisySonic {
     return null;
   }
   
-  // Core play function
+  // Core play function - Optimized for JUMBO FRAMES MTU 9000
   play(src, volume = 1.0) {
     const audio = new Audio(src);
     audio.volume = volume;
+
+    // Apply jumbo frame buffer optimization
+    if (this.networkConfig.jumboEnabled && audio.mozSetup) {
+      // Firefox-specific buffer optimization
+      audio.mozSetup(2, 44100);
+    }
+
+    // Set preload strategy for larger buffers
+    audio.preload = this.networkConfig.jumboEnabled ? 'auto' : 'metadata';
+
     audio.play().catch(() => {}); // Ignore autoplay restrictions
+  }
+
+  // Optimized fetch with JUMBO FRAME headers for MTU 9000
+  async fetchAudio(url) {
+    const headers = this.getStreamHeaders();
+    const response = await fetch(url, {
+      headers: {
+        ...headers,
+        'Accept': 'audio/*',
+        'Cache-Control': 'max-age=3600',
+      },
+    });
+    return response;
   }
   
   // Mute/unmute

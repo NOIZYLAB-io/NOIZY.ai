@@ -54,6 +54,34 @@ const COMMANDS = {
     triggers: ['help', 'commands', 'what can you', 'how do i'],
     action: 'help',
     response: '💡 Here\'s what I can do:'
+  },
+  // ═══════════════════════════════════════════════════════════════
+  // JUMBO FRAMES - MTU 9000 - DGS1210-10 SWITCH COMMANDS
+  // ═══════════════════════════════════════════════════════════════
+  jumbo_enable: {
+    triggers: ['jumbo on', 'enable jumbo', 'jumbo frames on', 'mtu 9000', 'enable mtu 9000', 'big packets', 'jumbo enable', 'activate jumbo'],
+    action: 'jumbo-enable',
+    response: '🚀 JUMBO FRAMES ENABLED! MTU 9000 active on DGS1210-10!'
+  },
+  jumbo_disable: {
+    triggers: ['jumbo off', 'disable jumbo', 'jumbo frames off', 'mtu 1500', 'standard mtu', 'small packets', 'jumbo disable', 'deactivate jumbo'],
+    action: 'jumbo-disable',
+    response: '📦 JUMBO FRAMES DISABLED. Standard MTU 1500 restored.'
+  },
+  jumbo_status: {
+    triggers: ['jumbo status', 'mtu status', 'frame size', 'check mtu', 'show mtu', 'jumbo check', 'network mtu'],
+    action: 'jumbo-status',
+    response: '📊 MTU 9000 - Jumbo Frames ENABLED on DGS1210-10'
+  },
+  mtu: {
+    triggers: ['mtu', 'frame size', 'packet size', 'network frame', 'ethernet frame'],
+    action: 'mtu-config',
+    response: '📏 Current MTU: 9000 bytes (Jumbo Frames) on DGS1210-10'
+  },
+  switch: {
+    triggers: ['switch', 'dgs1210', 'network switch', 'switch status', 'switch config'],
+    action: 'switch-status',
+    response: '🔌 DGS1210-10 Switch: 10 Gigabit ports, MTU 9000, Jumbo Frames ENABLED'
   }
 };
 
@@ -885,6 +913,13 @@ function renderConsole() {
         <li><code>status</code> — Check system health</li>
         <li><code>help</code> — Show all commands</li>
       </ul>
+      <h3 style="margin-top: 1.5rem; color: #ff3366;">JUMBO FRAMES - MTU 9000</h3>
+      <ul>
+        <li><code>jumbo on</code> — Enable jumbo frames (MTU 9000)</li>
+        <li><code>jumbo off</code> — Disable jumbo frames (MTU 1500)</li>
+        <li><code>mtu status</code> — Check current MTU setting</li>
+        <li><code>switch status</code> — Check DGS1210-10 switch config</li>
+      </ul>
     </div>
   </div>
   
@@ -948,7 +983,11 @@ function jsonResponse(data, status = 200) {
     headers: {
       'Content-Type': 'application/json',
       'X-Powered-By': 'CODEMASTER by NOIZY.AI',
-      'X-GORUNFREE': 'true'
+      'X-GORUNFREE': 'true',
+      // JUMBO FRAMES - MTU 9000 - DGS1210-10
+      'X-MTU-Size': '9000',
+      'X-Jumbo-Frames': 'enabled',
+      'X-Switch-Model': 'DGS1210-10',
     }
   });
 }

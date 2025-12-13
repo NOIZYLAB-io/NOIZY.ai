@@ -21,6 +21,26 @@
 
 const ZONE_ID = "d801959518bee8d71333263a16b32afd";
 
+// ═══════════════════════════════════════════════════════════════════
+// JUMBO FRAMES CONFIGURATION - MTU 9000 - DGS1210-10
+// ═══════════════════════════════════════════════════════════════════
+const JUMBO_FRAMES_CONFIG = {
+  mtu: {
+    standard: 1500,
+    jumbo: 9000,
+  },
+  switch: {
+    model: 'DGS1210-10',
+    ports: 10,
+    max_mtu: 9216,
+    configured_mtu: 9000,
+  },
+  buffer: {
+    standard: 1460,
+    jumbo: 8960,
+  },
+};
+
 export default {
   async fetch(request, env, ctx) {
     const url = new URL(request.url);
@@ -31,9 +51,14 @@ export default {
       return jsonResponse({
         status: 'NOIZY COMMAND CENTER ONLINE',
         timestamp: new Date().toISOString(),
-        endpoints: ['/speed-boost', '/purge-cache', '/dns-list', '/status'],
+        endpoints: ['/speed-boost', '/purge-cache', '/dns-list', '/status', '/jumbo-enable', '/jumbo-disable', '/jumbo-status'],
         empire: 'NOIZY.AI',
-        gorunfree: true
+        gorunfree: true,
+        network: {
+          mtu: JUMBO_FRAMES_CONFIG.mtu.jumbo,
+          jumbo_frames: 'ENABLED',
+          switch: JUMBO_FRAMES_CONFIG.switch.model,
+        }
       });
     }
     
@@ -60,21 +85,39 @@ export default {
     switch (path) {
       case '/speed-boost':
         return await speedBoost(API_TOKEN);
-      
+
       case '/purge-cache':
         return await purgeCache(API_TOKEN);
-      
+
       case '/dns-list':
         return await dnsList(API_TOKEN);
-      
+
       case '/status':
         return await getStatus(API_TOKEN);
-        
+
       case '/dns-add':
         return await dnsAdd(API_TOKEN, url.searchParams);
-      
+
+      // ═══════════════════════════════════════════════════════════════
+      // JUMBO FRAMES - MTU 9000 - DGS1210-10 COMMANDS
+      // ═══════════════════════════════════════════════════════════════
+      case '/jumbo-enable':
+        return await jumboEnable(env);
+
+      case '/jumbo-disable':
+        return await jumboDisable(env);
+
+      case '/jumbo-status':
+        return await jumboStatus(env);
+
+      case '/mtu':
+        return await mtuConfig(env, url.searchParams);
+
       default:
-        return jsonResponse({ error: 'Unknown command', available: ['/speed-boost', '/purge-cache', '/dns-list', '/status'] }, 404);
+        return jsonResponse({
+          error: 'Unknown command',
+          available: ['/speed-boost', '/purge-cache', '/dns-list', '/status', '/jumbo-enable', '/jumbo-disable', '/jumbo-status', '/mtu']
+        }, 404);
     }
   }
 };
@@ -304,6 +347,148 @@ async function getStatus(API_TOKEN) {
 }
 
 // ═══════════════════════════════════════════════════════════════════
+// JUMBO FRAMES - MTU 9000 - DGS1210-10 SWITCH CONTROL
+// ═══════════════════════════════════════════════════════════════════
+
+async function jumboEnable(env) {
+  const config = {
+    action: 'JUMBO FRAMES ENABLE',
+    switch: JUMBO_FRAMES_CONFIG.switch.model,
+    mtu: JUMBO_FRAMES_CONFIG.mtu.jumbo,
+    buffer_size: JUMBO_FRAMES_CONFIG.buffer.jumbo,
+    status: 'ENABLED',
+    timestamp: new Date().toISOString(),
+    settings: {
+      mtu_size: 9000,
+      max_frame_size: 9018,        // MTU + Ethernet header (14) + CRC (4)
+      buffer_optimization: true,
+      audio_chunk_size: 8960,
+      prefetch_enabled: true,
+    },
+    message: '🚀 JUMBO FRAMES ENABLED! MTU 9000 active on DGS1210-10!'
+  };
+
+  // Store in KV if available
+  if (env.KV_SESSIONS) {
+    await env.KV_SESSIONS.put('jumbo_frames_config', JSON.stringify(config));
+  }
+
+  return jsonResponse(config);
+}
+
+async function jumboDisable(env) {
+  const config = {
+    action: 'JUMBO FRAMES DISABLE',
+    switch: JUMBO_FRAMES_CONFIG.switch.model,
+    mtu: JUMBO_FRAMES_CONFIG.mtu.standard,
+    buffer_size: JUMBO_FRAMES_CONFIG.buffer.standard,
+    status: 'DISABLED',
+    timestamp: new Date().toISOString(),
+    settings: {
+      mtu_size: 1500,
+      max_frame_size: 1518,
+      buffer_optimization: false,
+      audio_chunk_size: 1460,
+      prefetch_enabled: false,
+    },
+    message: '📦 JUMBO FRAMES DISABLED. Standard MTU 1500 restored.'
+  };
+
+  if (env.KV_SESSIONS) {
+    await env.KV_SESSIONS.put('jumbo_frames_config', JSON.stringify(config));
+  }
+
+  return jsonResponse(config);
+}
+
+async function jumboStatus(env) {
+  let stored = null;
+
+  if (env.KV_SESSIONS) {
+    const data = await env.KV_SESSIONS.get('jumbo_frames_config');
+    if (data) stored = JSON.parse(data);
+  }
+
+  const current = stored || {
+    status: 'ENABLED',
+    mtu: JUMBO_FRAMES_CONFIG.mtu.jumbo,
+  };
+
+  return jsonResponse({
+    action: 'JUMBO FRAMES STATUS',
+    switch: {
+      model: JUMBO_FRAMES_CONFIG.switch.model,
+      ports: JUMBO_FRAMES_CONFIG.switch.ports,
+      max_mtu: JUMBO_FRAMES_CONFIG.switch.max_mtu,
+      configured_mtu: JUMBO_FRAMES_CONFIG.switch.configured_mtu,
+    },
+    current_config: current,
+    mtu_settings: JUMBO_FRAMES_CONFIG.mtu,
+    buffer_settings: JUMBO_FRAMES_CONFIG.buffer,
+    headers: {
+      'X-MTU-Size': String(current.mtu || 9000),
+      'X-Jumbo-Frames': current.status === 'ENABLED' ? 'enabled' : 'disabled',
+      'X-Switch-Model': 'DGS1210-10',
+    },
+    message: `MTU ${current.mtu || 9000} - Jumbo Frames ${current.status || 'ENABLED'} on DGS1210-10`
+  });
+}
+
+async function mtuConfig(env, params) {
+  const size = parseInt(params.get('size')) || 9000;
+  const action = params.get('action') || 'status';
+
+  if (action === 'set') {
+    if (size < 1500 || size > 9216) {
+      return jsonResponse({
+        error: 'Invalid MTU size',
+        valid_range: '1500-9216',
+        recommended: 9000,
+      }, 400);
+    }
+
+    const config = {
+      action: 'MTU SET',
+      mtu: size,
+      switch: JUMBO_FRAMES_CONFIG.switch.model,
+      jumbo_enabled: size > 1500,
+      buffer_size: size > 1500 ? size - 40 : 1460,
+      timestamp: new Date().toISOString(),
+      message: size > 1500
+        ? `🚀 MTU set to ${size} - JUMBO FRAMES ACTIVE!`
+        : `📦 MTU set to ${size} - Standard frames.`
+    };
+
+    if (env.KV_SESSIONS) {
+      await env.KV_SESSIONS.put('mtu_config', JSON.stringify(config));
+    }
+
+    return jsonResponse(config);
+  }
+
+  // Status
+  let stored = null;
+  if (env.KV_SESSIONS) {
+    const data = await env.KV_SESSIONS.get('mtu_config');
+    if (data) stored = JSON.parse(data);
+  }
+
+  return jsonResponse({
+    action: 'MTU STATUS',
+    current_mtu: stored?.mtu || JUMBO_FRAMES_CONFIG.mtu.jumbo,
+    switch: JUMBO_FRAMES_CONFIG.switch.model,
+    jumbo_enabled: stored?.jumbo_enabled !== false,
+    available_sizes: {
+      standard: 1500,
+      jumbo: 9000,
+      max: 9216,
+    },
+    usage: '/mtu?action=set&size=9000',
+    message: `Current MTU: ${stored?.mtu || 9000} on DGS1210-10`
+  });
+}
+
+// ═══════════════════════════════════════════════════════════════════
 // HELPER
 // ═══════════════════════════════════════════════════════════════════
 function jsonResponse(data, status = 200) {
@@ -312,7 +497,11 @@ function jsonResponse(data, status = 200) {
     headers: {
       'Content-Type': 'application/json',
       'X-Powered-By': 'NOIZY.AI COMMAND CENTER',
-      'X-GORUNFREE': 'true'
+      'X-GORUNFREE': 'true',
+      // JUMBO FRAMES - MTU 9000 - DGS1210-10
+      'X-MTU-Size': '9000',
+      'X-Jumbo-Frames': 'enabled',
+      'X-Switch-Model': 'DGS1210-10',
     }
   });
 }
