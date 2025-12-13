@@ -15,19 +15,26 @@
 # ═══════════════════════════════════════════════════════════════════════════════
 
 name = "heaven"
+main = "worker.js"
 compatibility_date = "2024-12-01"
-main = "apps/portal/worker.js"
 
-# Account & Zone
+# Account
 account_id = "2446d788cc4280f5ea22a9948410c355"
 
 # ═══════════════════════════════════════════════════════════════════════════════
-# ROUTES — Map subdomains to workers
+# ROUTES — Map domains to workers
 # ═══════════════════════════════════════════════════════════════════════════════
 
 routes = [
   { pattern = "noizy.ai/*", zone_name = "noizy.ai" },
-  { pattern = "www.noizy.ai/*", zone_name = "noizy.ai" }
+  { pattern = "www.noizy.ai/*", zone_name = "noizy.ai" },
+  { pattern = "noizylab.ca/*", zone_name = "noizylab.ca" },
+  { pattern = "www.noizylab.ca/*", zone_name = "noizylab.ca" },
+  { pattern = "lab.noizy.ai/*", zone_name = "noizy.ai" },
+  { pattern = "vox.noizy.ai/*", zone_name = "noizy.ai" },
+  { pattern = "books.noizy.ai/*", zone_name = "noizy.ai" },
+  { pattern = "codemaster.noizy.ai/*", zone_name = "noizy.ai" },
+  { pattern = "admin.noizy.ai/*", zone_name = "noizy.ai" }
 ]
 
 # ═══════════════════════════════════════════════════════════════════════════════
@@ -49,9 +56,52 @@ binding = "DB_MEMORY"
 database_name = "agent-memory"
 database_id = "7b813205-fd12-4a23-84a6-ce83bc49ec70"
 
+[[d1_databases]]
+binding = "DB_EMAIL"
+database_name = "email-command-center"
+database_id = "313df650-60db-4392-b048-f5972c57903d"
+
+[[d1_databases]]
+binding = "DB_MC96"
+database_name = "mc96-command-central"
+database_id = "ef4eda10-7dda-4c31-839d-5d79d76da43f"
+
+[[d1_databases]]
+binding = "DB_GODADDY"
+database_name = "godaddy-escape-tracker"
+database_id = "dfe9343e-c84c-49fd-8a02-052f37a7155b"
+
+[[d1_databases]]
+binding = "DB_ROUTER"
+database_name = "ai-router-brain"
+database_id = "df931d37-b367-4f81-ae32-149e05166cb6"
+
+[[d1_databases]]
+binding = "DB_SUBSCRIPTIONS"
+database_name = "subscription-killer"
+database_id = "145b3abb-8647-4514-b39e-79f3a9f03c6a"
+
+[[d1_databases]]
+binding = "DB_TENCC"
+database_name = "tencc-pipeline"
+database_id = "d1a5c748-6e27-43a6-b5f1-394e748da0dc"
+
+[[d1_databases]]
+binding = "DB_BUDGET"
+database_name = "rsp-master-budget"
+database_id = "74e6b824-5c10-4b02-8060-3c20217a8ba9"
+
 # ═══════════════════════════════════════════════════════════════════════════════
 # KV NAMESPACES
 # ═══════════════════════════════════════════════════════════════════════════════
+
+[[kv_namespaces]]
+binding = "KV_CONFIG"
+id = "58c254f29cc34ea3b8c0d7f932793f65"
+
+[[kv_namespaces]]
+binding = "KV_SESSIONS"
+id = "36120a47f04d409a89817d071f56b51d"
 
 [[kv_namespaces]]
 binding = "KV_SIGNUPS"
@@ -66,12 +116,40 @@ binding = "KV_GUILD"
 id = "8a15ed31fea8462da7c92a8237d6f854"
 
 [[kv_namespaces]]
-binding = "KV_SESSIONS"
-id = "36120a47f04d409a89817d071f56b51d"
-
-[[kv_namespaces]]
 binding = "KV_SUBMISSIONS"
 id = "6e888a017ebe4ba78ed7497c4929439b"
+
+[[kv_namespaces]]
+binding = "KV_CACHE"
+id = "997243c430bd4fa1ab2bf196efa81eda"
+
+[[kv_namespaces]]
+binding = "KV_LOG"
+id = "99d2dd87f4b54a97bb57afa1d8f55965"
+
+[[kv_namespaces]]
+binding = "KV_QUEUE"
+id = "41d546e3361a40e4a54913aa1ccd060e"
+
+[[kv_namespaces]]
+binding = "KV_ALERTS"
+id = "5fb15b70a3224864bdfbf9b3606c084b"
+
+[[kv_namespaces]]
+binding = "KV_FLAGS"
+id = "7d688ad29c29433c89c59c56f51edf34"
+
+[[kv_namespaces]]
+binding = "KV_RATE_LIMIT"
+id = "83fdd2e927104c59947bd3dbf31c401f"
+
+[[kv_namespaces]]
+binding = "KV_AGENT_STATE"
+id = "150a3c324a204ff0b9a7959b1804c1d0"
+
+[[kv_namespaces]]
+binding = "KV_VOICE"
+id = "9041960ebdd04ae3a0da77858de0be0b"
 
 # ═══════════════════════════════════════════════════════════════════════════════
 # ENVIRONMENT VARIABLES
@@ -83,6 +161,24 @@ GALAXY = "NOIZY.AI"
 GORUNFREE = "true"
 
 # ═══════════════════════════════════════════════════════════════════════════════
+# WORKERS AI
+# ═══════════════════════════════════════════════════════════════════════════════
+
+[ai]
+binding = "AI"
+
+# ═══════════════════════════════════════════════════════════════════════════════
+# CRON TRIGGERS
+# ═══════════════════════════════════════════════════════════════════════════════
+
+[triggers]
+crons = [
+  "0 * * * *",
+  "0 11 * * *",
+  "*/15 * * * *"
+]
+
+# ═══════════════════════════════════════════════════════════════════════════════
 # ENVIRONMENT CONFIGS
 # ═══════════════════════════════════════════════════════════════════════════════
 
@@ -90,7 +186,9 @@ GORUNFREE = "true"
 name = "heaven"
 routes = [
   { pattern = "noizy.ai/*", zone_name = "noizy.ai" },
-  { pattern = "www.noizy.ai/*", zone_name = "noizy.ai" }
+  { pattern = "www.noizy.ai/*", zone_name = "noizy.ai" },
+  { pattern = "noizylab.ca/*", zone_name = "noizylab.ca" },
+  { pattern = "www.noizylab.ca/*", zone_name = "noizylab.ca" }
 ]
 
 [env.staging]
@@ -98,3 +196,19 @@ name = "heaven-staging"
 routes = [
   { pattern = "staging.noizy.ai/*", zone_name = "noizy.ai" }
 ]
+
+# ═══════════════════════════════════════════════════════════════════════════════
+# SECRETS (Set via: npx wrangler secret put SECRET_NAME)
+# ═══════════════════════════════════════════════════════════════════════════════
+#
+# Required secrets:
+#   ANTHROPIC_API_KEY    - For Gabriel AI agent
+#   STRIPE_SECRET_KEY    - For payment processing
+#   STRIPE_WEBHOOK_SECRET - For Stripe webhooks
+#
+# Optional secrets:
+#   CF_API_TOKEN         - For Cloudflare API access
+#   TWILIO_ACCOUNT_SID   - For SMS notifications
+#   TWILIO_AUTH_TOKEN    - For SMS notifications
+#
+# ═══════════════════════════════════════════════════════════════════════════════

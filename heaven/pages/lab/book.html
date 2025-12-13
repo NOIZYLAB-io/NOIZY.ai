@@ -1,0 +1,373 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Book a Repair - NOIZYLAB</title>
+  <meta name="description" content="Book your $89 flat-rate CPU repair at NOIZYLAB. Fast, fair, fixed.">
+  <link rel="canonical" href="https://noizylab.ca/book">
+  <script src="https://cdn.tailwindcss.com"></script>
+  <style>
+    :root { --brand: #10b981; }
+    .brand-bg { background-color: var(--brand); }
+    .brand-text { color: var(--brand); }
+    *:focus { outline: 3px solid var(--brand); outline-offset: 2px; }
+    .skip-link { position: absolute; top: -40px; left: 0; background: #000; color: #fff; padding: 8px; z-index: 100; }
+    .skip-link:focus { top: 0; }
+    /* Form validation styles */
+    input:invalid:not(:placeholder-shown), textarea:invalid:not(:placeholder-shown), select:invalid {
+      border-color: #ef4444;
+    }
+    input:valid:not(:placeholder-shown), textarea:valid:not(:placeholder-shown), select:valid {
+      border-color: var(--brand);
+    }
+    /* Loading spinner */
+    @keyframes spin {
+      to { transform: rotate(360deg); }
+    }
+    .spinner {
+      display: inline-block;
+      width: 20px;
+      height: 20px;
+      border: 3px solid rgba(255,255,255,0.3);
+      border-radius: 50%;
+      border-top-color: #fff;
+      animation: spin 1s ease-in-out infinite;
+    }
+  </style>
+</head>
+<body class="bg-gray-900 text-white min-h-screen">
+  <a href="#main" class="skip-link">Skip to main content</a>
+
+  <nav class="p-4 flex justify-between items-center max-w-4xl mx-auto">
+    <a href="/" class="text-2xl font-bold brand-text">NOIZYLAB</a>
+    <a href="/status" class="hover:underline">Track Existing Repair</a>
+  </nav>
+
+  <main id="main" class="max-w-2xl mx-auto px-4 py-8">
+    <h1 class="text-4xl font-bold mb-2">Book Your Repair</h1>
+    <p class="text-gray-400 mb-8">$89 flat rate. No surprises. Fill out the form below.</p>
+
+    <!-- Error Alert -->
+    <div id="error-alert" class="hidden mb-6 p-4 bg-red-900/50 border border-red-500 rounded-lg text-red-200" role="alert">
+      <strong>Error:</strong> <span id="error-message"></span>
+    </div>
+
+    <form id="repair-form" class="space-y-6" aria-label="Repair booking form" novalidate>
+      <!-- Name -->
+      <div>
+        <label for="name" class="block text-sm font-medium mb-2">Your Name <span class="text-red-400">*</span></label>
+        <input type="text" id="name" name="name" required autocomplete="name"
+          class="w-full p-3 rounded-lg bg-gray-800 border border-gray-700 focus:border-green-500 transition"
+          placeholder="Jane Smith"
+          aria-describedby="name-error">
+        <p id="name-error" class="hidden text-red-400 text-sm mt-1">Please enter your name</p>
+      </div>
+
+      <!-- Email -->
+      <div>
+        <label for="email" class="block text-sm font-medium mb-2">Email <span class="text-red-400">*</span></label>
+        <input type="email" id="email" name="email" required autocomplete="email"
+          class="w-full p-3 rounded-lg bg-gray-800 border border-gray-700 focus:border-green-500 transition"
+          placeholder="jane@example.com"
+          aria-describedby="email-error">
+        <p id="email-error" class="hidden text-red-400 text-sm mt-1">Please enter a valid email address</p>
+      </div>
+
+      <!-- Phone -->
+      <div>
+        <label for="phone" class="block text-sm font-medium mb-2">Phone <span class="text-red-400">*</span></label>
+        <input type="tel" id="phone" name="phone" required autocomplete="tel"
+          class="w-full p-3 rounded-lg bg-gray-800 border border-gray-700 focus:border-green-500 transition"
+          placeholder="(613) 555-1234"
+          pattern="[\d\s\-\(\)\+]+"
+          aria-describedby="phone-error">
+        <p id="phone-error" class="hidden text-red-400 text-sm mt-1">Please enter a valid phone number</p>
+      </div>
+
+      <!-- Device Type -->
+      <div>
+        <label for="device" class="block text-sm font-medium mb-2">Device Type <span class="text-red-400">*</span></label>
+        <select id="device" name="device" required
+          class="w-full p-3 rounded-lg bg-gray-800 border border-gray-700 focus:border-green-500 transition"
+          aria-describedby="device-error">
+          <option value="">Select your device...</option>
+          <option value="desktop">Desktop PC</option>
+          <option value="laptop">Laptop</option>
+          <option value="macbook">MacBook</option>
+          <option value="imac">iMac</option>
+          <option value="mac-mini">Mac Mini</option>
+          <option value="mac-studio">Mac Studio</option>
+          <option value="mac-pro">Mac Pro</option>
+          <option value="chromebook">Chromebook</option>
+          <option value="other">Other</option>
+        </select>
+        <p id="device-error" class="hidden text-red-400 text-sm mt-1">Please select a device type</p>
+      </div>
+
+      <!-- Issue -->
+      <div>
+        <label for="issue" class="block text-sm font-medium mb-2">What's wrong? <span class="text-red-400">*</span></label>
+        <textarea id="issue" name="issue" required rows="4"
+          class="w-full p-3 rounded-lg bg-gray-800 border border-gray-700 focus:border-green-500 transition"
+          placeholder="Describe the issue... (won't turn on, slow, blue screen, etc.)"
+          aria-describedby="issue-error issue-hint"
+          minlength="10"></textarea>
+        <p id="issue-hint" class="text-gray-500 text-sm mt-1">Be as specific as possible - when did it start? Any error messages?</p>
+        <p id="issue-error" class="hidden text-red-400 text-sm mt-1">Please describe the issue (at least 10 characters)</p>
+      </div>
+
+      <!-- Urgency -->
+      <div>
+        <label for="urgency" class="block text-sm font-medium mb-2">How urgent?</label>
+        <select id="urgency" name="urgency"
+          class="w-full p-3 rounded-lg bg-gray-800 border border-gray-700 focus:border-green-500 transition">
+          <option value="normal">Normal ($89) - Within a week</option>
+          <option value="rush">Rush ($119) - 24-48 hours</option>
+        </select>
+        <p class="text-gray-500 text-sm mt-1">Rush service adds $30 for priority handling</p>
+      </div>
+
+      <!-- Pickup/Dropoff -->
+      <div>
+        <label for="service-type" class="block text-sm font-medium mb-2">Service Type</label>
+        <select id="service-type" name="service_type"
+          class="w-full p-3 rounded-lg bg-gray-800 border border-gray-700 focus:border-green-500 transition">
+          <option value="dropoff">I'll drop off (Free)</option>
+          <option value="pickup">Pickup from my location (+$20)</option>
+        </select>
+      </div>
+
+      <!-- Address (shown only for pickup) -->
+      <div id="address-section" class="hidden">
+        <label for="address" class="block text-sm font-medium mb-2">Pickup Address</label>
+        <textarea id="address" name="address" rows="2"
+          class="w-full p-3 rounded-lg bg-gray-800 border border-gray-700 focus:border-green-500 transition"
+          placeholder="123 Main St, Ottawa, ON K1A 0A1"></textarea>
+      </div>
+
+      <!-- Price Summary -->
+      <div class="bg-gray-800 p-4 rounded-lg">
+        <div class="flex justify-between mb-2">
+          <span>Repair (flat rate)</span>
+          <span id="base-price">$89</span>
+        </div>
+        <div id="rush-line" class="hidden flex justify-between mb-2 text-yellow-400">
+          <span>Rush service</span>
+          <span>+$30</span>
+        </div>
+        <div id="pickup-line" class="hidden flex justify-between mb-2">
+          <span>Pickup service</span>
+          <span>+$20</span>
+        </div>
+        <div class="border-t border-gray-700 pt-2 mt-2 flex justify-between font-bold text-lg">
+          <span>Total</span>
+          <span class="brand-text" id="total-price">$89</span>
+        </div>
+      </div>
+
+      <!-- Terms -->
+      <div class="flex items-start gap-2">
+        <input type="checkbox" id="terms" name="terms" required
+          class="mt-1 w-4 h-4 rounded bg-gray-800 border-gray-700">
+        <label for="terms" class="text-sm text-gray-400">
+          I understand the $89 covers diagnosis and labor. Parts are extra if needed (quoted before work begins).
+        </label>
+      </div>
+
+      <!-- Submit -->
+      <div class="pt-4">
+        <button type="submit" id="submit-btn"
+          class="w-full brand-bg text-white text-xl font-bold py-4 rounded-lg hover:opacity-90 transition disabled:opacity-50 disabled:cursor-not-allowed flex items-center justify-center gap-2">
+          <span id="btn-text">Continue to Payment</span>
+          <span id="btn-spinner" class="spinner hidden"></span>
+        </button>
+        <p class="text-gray-500 text-sm mt-2 text-center">Secure payment via Stripe. You'll only be charged after we confirm your repair.</p>
+      </div>
+    </form>
+
+    <!-- Success Message -->
+    <div id="success-message" class="hidden text-center py-12">
+      <div class="text-6xl mb-4" aria-hidden="true">&#10003;</div>
+      <h2 class="text-3xl font-bold mb-2">Repair Booked!</h2>
+      <p class="text-gray-400 mb-4">Check your email for confirmation and next steps.</p>
+      <p class="text-gray-400">Your repair ID: <span id="repair-id" class="brand-text font-mono text-lg"></span></p>
+      <div class="mt-6 space-x-4">
+        <a href="/status" class="inline-block brand-text hover:underline">Track Your Repair</a>
+        <span class="text-gray-600">|</span>
+        <a href="/" class="inline-block text-gray-400 hover:underline">Back to Home</a>
+      </div>
+    </div>
+  </main>
+
+  <footer class="max-w-4xl mx-auto px-4 py-8 text-center text-gray-500">
+    <p>Questions? Email <a href="mailto:help@noizylab.ca" class="brand-text hover:underline">help@noizylab.ca</a></p>
+  </footer>
+
+  <script>
+    // Price calculation
+    const urgencySelect = document.getElementById('urgency');
+    const serviceTypeSelect = document.getElementById('service-type');
+    const addressSection = document.getElementById('address-section');
+    const rushLine = document.getElementById('rush-line');
+    const pickupLine = document.getElementById('pickup-line');
+    const totalPrice = document.getElementById('total-price');
+    const basePrice = document.getElementById('base-price');
+
+    function calculatePrice() {
+      let total = 89;
+
+      if (urgencySelect.value === 'rush') {
+        total += 30;
+        rushLine.classList.remove('hidden');
+        basePrice.textContent = '$89';
+      } else {
+        rushLine.classList.add('hidden');
+      }
+
+      if (serviceTypeSelect.value === 'pickup') {
+        total += 20;
+        pickupLine.classList.remove('hidden');
+        addressSection.classList.remove('hidden');
+      } else {
+        pickupLine.classList.add('hidden');
+        addressSection.classList.add('hidden');
+      }
+
+      totalPrice.textContent = '$' + total;
+      return total;
+    }
+
+    urgencySelect.addEventListener('change', calculatePrice);
+    serviceTypeSelect.addEventListener('change', calculatePrice);
+
+    // Form validation and submission
+    const form = document.getElementById('repair-form');
+    const submitBtn = document.getElementById('submit-btn');
+    const btnText = document.getElementById('btn-text');
+    const btnSpinner = document.getElementById('btn-spinner');
+    const errorAlert = document.getElementById('error-alert');
+    const errorMessage = document.getElementById('error-message');
+
+    function showError(message) {
+      errorMessage.textContent = message;
+      errorAlert.classList.remove('hidden');
+      errorAlert.scrollIntoView({ behavior: 'smooth', block: 'center' });
+    }
+
+    function hideError() {
+      errorAlert.classList.add('hidden');
+    }
+
+    function setLoading(loading) {
+      submitBtn.disabled = loading;
+      btnText.textContent = loading ? 'Processing...' : 'Continue to Payment';
+      btnSpinner.classList.toggle('hidden', !loading);
+    }
+
+    // Field validation
+    const fields = ['name', 'email', 'phone', 'device', 'issue'];
+    fields.forEach(field => {
+      const input = document.getElementById(field);
+      const error = document.getElementById(field + '-error');
+
+      if (input && error) {
+        input.addEventListener('blur', () => {
+          if (!input.validity.valid) {
+            error.classList.remove('hidden');
+          } else {
+            error.classList.add('hidden');
+          }
+        });
+
+        input.addEventListener('input', () => {
+          if (input.validity.valid) {
+            error.classList.add('hidden');
+          }
+        });
+      }
+    });
+
+    form.addEventListener('submit', async (e) => {
+      e.preventDefault();
+      hideError();
+
+      // Validate all fields
+      let isValid = true;
+      fields.forEach(field => {
+        const input = document.getElementById(field);
+        const error = document.getElementById(field + '-error');
+        if (input && !input.validity.valid) {
+          error.classList.remove('hidden');
+          isValid = false;
+        }
+      });
+
+      // Check terms
+      const terms = document.getElementById('terms');
+      if (!terms.checked) {
+        showError('Please accept the terms to continue');
+        return;
+      }
+
+      if (!isValid) {
+        showError('Please fill in all required fields correctly');
+        return;
+      }
+
+      setLoading(true);
+
+      const total = calculatePrice();
+
+      const data = {
+        customer_name: form.name.value.trim(),
+        customer_email: form.email.value.trim(),
+        customer_phone: form.phone.value.trim(),
+        device_type: form.device.value,
+        issue: form.issue.value.trim(),
+        urgency: form.urgency.value,
+        service_type: form['service_type'].value,
+        address: form.address?.value?.trim() || '',
+        price: total
+      };
+
+      try {
+        const response = await fetch('/api/repairs', {
+          method: 'POST',
+          headers: { 'Content-Type': 'application/json' },
+          body: JSON.stringify(data)
+        });
+
+        const result = await response.json();
+
+        if (!response.ok) {
+          throw new Error(result.error || 'Server error');
+        }
+
+        if (result.success && result.checkout_url) {
+          // Redirect to Stripe checkout
+          window.location.href = result.checkout_url;
+        } else if (result.success) {
+          // No payment needed or payment handled differently
+          document.getElementById('repair-id').textContent = result.repair_id;
+          form.classList.add('hidden');
+          document.getElementById('success-message').classList.remove('hidden');
+          window.scrollTo({ top: 0, behavior: 'smooth' });
+        } else {
+          throw new Error(result.error || 'Something went wrong');
+        }
+      } catch (error) {
+        console.error('Booking error:', error);
+        showError(error.message || 'Failed to submit. Please try again or email help@noizylab.ca');
+        setLoading(false);
+      }
+    });
+
+    // Check for cancelled payment
+    const urlParams = new URLSearchParams(window.location.search);
+    if (urlParams.get('cancelled') === 'true') {
+      showError('Payment was cancelled. You can try again or contact us for help.');
+    }
+  </script>
+</body>
+</html>
