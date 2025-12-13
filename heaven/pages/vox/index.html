@@ -1,0 +1,580 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <meta name="description" content="NOIZYVOX — The Voice AI Guild. Industry-leading 75/25 artist split. Your voice, your rules, your future.">
+  <meta name="theme-color" content="#0a0a12">
+  <title>NOIZYVOX — The Voice AI Guild | 75/25 Artist Split</title>
+  <style>
+    *, *::before, *::after { margin: 0; padding: 0; box-sizing: border-box; }
+
+    :root {
+      --bg: #0a0a12;
+      --card-bg: rgba(255,255,255,0.03);
+      --text: #ffffff;
+      --text-secondary: rgba(255,255,255,0.7);
+      --accent: #ff3366;
+      --accent-light: #ff6b8a;
+      --accent-gold: #ffd700;
+      --success: #00ff88;
+      --border: rgba(255,255,255,0.1);
+    }
+
+    html { scroll-behavior: smooth; }
+
+    body {
+      font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif;
+      background: var(--bg);
+      color: var(--text);
+      min-height: 100vh;
+      line-height: 1.6;
+    }
+
+    .skip-link {
+      position: absolute;
+      top: -40px;
+      left: 0;
+      background: var(--accent);
+      color: var(--bg);
+      padding: 8px 16px;
+      z-index: 100;
+    }
+    .skip-link:focus { top: 0; }
+
+    :focus-visible {
+      outline: 3px solid var(--accent-gold);
+      outline-offset: 3px;
+    }
+
+    .bg-glow {
+      position: fixed;
+      inset: 0;
+      background:
+        radial-gradient(circle at 20% 30%, rgba(255,51,102,0.15) 0%, transparent 50%),
+        radial-gradient(circle at 80% 70%, rgba(255,107,138,0.1) 0%, transparent 50%);
+      pointer-events: none;
+    }
+
+    .container {
+      position: relative;
+      z-index: 1;
+      max-width: 1200px;
+      margin: 0 auto;
+      padding: 0 2rem;
+    }
+
+    /* Hero */
+    header {
+      text-align: center;
+      padding: 6rem 2rem 4rem;
+      min-height: 80vh;
+      display: flex;
+      flex-direction: column;
+      justify-content: center;
+    }
+
+    .logo {
+      font-size: clamp(3rem, 8vw, 5rem);
+      font-weight: 900;
+      background: linear-gradient(135deg, var(--accent), var(--accent-light));
+      -webkit-background-clip: text;
+      -webkit-text-fill-color: transparent;
+    }
+
+    .tagline {
+      font-size: 1.8rem;
+      color: var(--text-secondary);
+      margin: 1rem 0;
+    }
+
+    .hero-badge {
+      display: inline-block;
+      background: linear-gradient(135deg, var(--accent-gold), #ffaa00);
+      color: #000;
+      padding: 1rem 2.5rem;
+      border-radius: 50px;
+      font-size: 2rem;
+      font-weight: 900;
+      margin: 2rem 0;
+    }
+
+    .hero-desc {
+      font-size: 1.3rem;
+      color: var(--text-secondary);
+      max-width: 600px;
+      margin: 0 auto 2rem;
+    }
+
+    .cta-btn {
+      display: inline-block;
+      padding: 1.2rem 3rem;
+      background: var(--accent);
+      color: var(--text);
+      border-radius: 50px;
+      text-decoration: none;
+      font-weight: 700;
+      font-size: 1.2rem;
+      transition: transform 0.3s, box-shadow 0.3s;
+    }
+
+    .cta-btn:hover {
+      transform: translateY(-3px);
+      box-shadow: 0 15px 40px rgba(255,51,102,0.3);
+    }
+
+    /* Calculator */
+    .calculator-section {
+      background: var(--card-bg);
+      border: 1px solid var(--border);
+      border-radius: 24px;
+      padding: 3rem;
+      margin: 4rem 0;
+    }
+
+    .calculator-section h2 {
+      font-size: 2rem;
+      margin-bottom: 0.5rem;
+      color: var(--accent-gold);
+    }
+
+    .calculator-section p {
+      color: var(--text-secondary);
+      margin-bottom: 2rem;
+    }
+
+    .calculator {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 2rem;
+      align-items: start;
+    }
+
+    @media (max-width: 768px) {
+      .calculator { grid-template-columns: 1fr; }
+    }
+
+    .calc-input {
+      display: flex;
+      flex-direction: column;
+      gap: 1rem;
+    }
+
+    .calc-input label {
+      font-weight: 600;
+    }
+
+    .calc-input input[type="range"] {
+      width: 100%;
+      height: 8px;
+      border-radius: 4px;
+      background: var(--border);
+      appearance: none;
+    }
+
+    .calc-input input[type="range"]::-webkit-slider-thumb {
+      appearance: none;
+      width: 24px;
+      height: 24px;
+      border-radius: 50%;
+      background: var(--accent-gold);
+      cursor: pointer;
+    }
+
+    .calc-display {
+      text-align: right;
+      font-size: 1.2rem;
+      color: var(--text-secondary);
+    }
+
+    .calc-result {
+      background: rgba(0,0,0,0.3);
+      border-radius: 16px;
+      padding: 2rem;
+      text-align: center;
+    }
+
+    .calc-result .artist-share {
+      font-size: 3rem;
+      font-weight: 900;
+      color: var(--accent-gold);
+    }
+
+    .calc-result .platform-share {
+      font-size: 1.5rem;
+      color: var(--text-secondary);
+      margin-top: 1rem;
+    }
+
+    .split-visual {
+      display: flex;
+      height: 20px;
+      border-radius: 10px;
+      overflow: hidden;
+      margin: 1.5rem 0;
+    }
+
+    .split-visual .artist {
+      background: var(--accent-gold);
+      width: 75%;
+    }
+
+    .split-visual .platform {
+      background: var(--accent);
+      width: 25%;
+    }
+
+    /* Signup Form */
+    .signup-section {
+      background: var(--card-bg);
+      border: 1px solid var(--border);
+      border-radius: 24px;
+      padding: 3rem;
+      margin: 4rem 0;
+    }
+
+    .signup-section h2 {
+      font-size: 2rem;
+      margin-bottom: 1rem;
+      color: var(--accent);
+    }
+
+    .form-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(280px, 1fr));
+      gap: 1.5rem;
+    }
+
+    .form-group {
+      display: flex;
+      flex-direction: column;
+    }
+
+    .form-group label {
+      font-weight: 600;
+      margin-bottom: 0.5rem;
+    }
+
+    .form-group input,
+    .form-group select {
+      padding: 1rem;
+      border: 2px solid var(--border);
+      border-radius: 12px;
+      background: rgba(0,0,0,0.3);
+      color: var(--text);
+      font-size: 1rem;
+    }
+
+    .form-group input:focus,
+    .form-group select:focus {
+      border-color: var(--accent);
+      outline: none;
+    }
+
+    .form-group.full-width {
+      grid-column: 1 / -1;
+    }
+
+    .upload-area {
+      border: 2px dashed var(--border);
+      border-radius: 12px;
+      padding: 2rem;
+      text-align: center;
+      cursor: pointer;
+      transition: border-color 0.3s;
+    }
+
+    .upload-area:hover {
+      border-color: var(--accent);
+    }
+
+    .upload-area input[type="file"] {
+      display: none;
+    }
+
+    .submit-btn {
+      grid-column: 1 / -1;
+      padding: 1.2rem 3rem;
+      background: var(--accent);
+      color: var(--text);
+      border: none;
+      border-radius: 50px;
+      font-size: 1.2rem;
+      font-weight: 700;
+      cursor: pointer;
+      transition: transform 0.3s;
+    }
+
+    .submit-btn:hover {
+      transform: translateY(-3px);
+    }
+
+    /* Features */
+    .features {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(250px, 1fr));
+      gap: 2rem;
+      margin: 4rem 0;
+    }
+
+    .feature {
+      background: var(--card-bg);
+      padding: 2rem;
+      border-radius: 16px;
+      text-align: center;
+    }
+
+    .feature-icon {
+      font-size: 3rem;
+      margin-bottom: 1rem;
+    }
+
+    .feature h3 {
+      font-size: 1.3rem;
+      margin-bottom: 0.5rem;
+      color: var(--accent);
+    }
+
+    .feature p {
+      color: var(--text-secondary);
+    }
+
+    /* Guild Dashboard Preview */
+    .dashboard-preview {
+      background: var(--card-bg);
+      border: 1px solid var(--border);
+      border-radius: 24px;
+      padding: 3rem;
+      margin: 4rem 0;
+    }
+
+    .dashboard-preview h2 {
+      font-size: 2rem;
+      margin-bottom: 2rem;
+    }
+
+    .stats-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(200px, 1fr));
+      gap: 1.5rem;
+    }
+
+    .stat-card {
+      background: rgba(0,0,0,0.2);
+      padding: 1.5rem;
+      border-radius: 12px;
+      text-align: center;
+    }
+
+    .stat-card .value {
+      font-size: 2.5rem;
+      font-weight: 900;
+      color: var(--accent-gold);
+    }
+
+    .stat-card .label {
+      color: var(--text-secondary);
+      font-size: 0.95rem;
+    }
+
+    /* Footer */
+    footer {
+      text-align: center;
+      padding: 3rem 2rem;
+      border-top: 1px solid var(--border);
+    }
+
+    footer p {
+      color: var(--text-secondary);
+      margin: 0.5rem 0;
+    }
+
+    footer a {
+      color: var(--accent);
+      text-decoration: none;
+    }
+
+    .gorunfree {
+      font-size: 2rem;
+      font-weight: 900;
+      background: linear-gradient(135deg, var(--success), var(--accent));
+      -webkit-background-clip: text;
+      -webkit-text-fill-color: transparent;
+      margin-top: 1.5rem;
+      display: inline-block;
+    }
+
+    @media (prefers-reduced-motion: reduce) {
+      * { animation: none !important; transition: none !important; }
+    }
+  </style>
+</head>
+<body>
+  <a href="#main" class="skip-link">Skip to main content</a>
+  <div class="bg-glow" aria-hidden="true"></div>
+
+  <header>
+    <h1 class="logo">🎤 NOIZYVOX</h1>
+    <p class="tagline">The Voice AI Guild</p>
+    <div class="hero-badge">75/25 — Artists First</div>
+    <p class="hero-desc">The world's first artist-owned voice AI guild. Your voice, your rules, your future.</p>
+    <a href="#signup" class="cta-btn">Join the Guild</a>
+  </header>
+
+  <main id="main" class="container">
+    <!-- Split Calculator -->
+    <section class="calculator-section" aria-labelledby="calc-heading">
+      <h2 id="calc-heading">💰 Revenue Calculator</h2>
+      <p>See what you'd earn with NOIZYVOX vs. typical platforms (50/50 or worse)</p>
+
+      <div class="calculator">
+        <div class="calc-input">
+          <label for="revenue">Monthly Voice AI Revenue ($)</label>
+          <input type="range" id="revenue" min="100" max="10000" value="1000" step="100">
+          <div class="calc-display">$<span id="revenue-display">1,000</span> / month</div>
+        </div>
+
+        <div class="calc-result">
+          <div class="split-visual">
+            <div class="artist" title="Your share: 75%"></div>
+            <div class="platform" title="Platform share: 25%"></div>
+          </div>
+          <div class="artist-share">$<span id="artist-share">750</span></div>
+          <p style="color: var(--accent-gold);">Your share (75%)</p>
+          <div class="platform-share">vs. $<span id="other-share">500</span> at 50/50</div>
+        </div>
+      </div>
+    </section>
+
+    <!-- Features -->
+    <section class="features" aria-label="Guild benefits">
+      <div class="feature">
+        <div class="feature-icon">💰</div>
+        <h3>75% to Artists</h3>
+        <p>Industry-leading revenue split. You create, you earn.</p>
+      </div>
+      <div class="feature">
+        <div class="feature-icon">🔐</div>
+        <h3>You Own It</h3>
+        <p>Full control over your voice. Opt out anytime.</p>
+      </div>
+      <div class="feature">
+        <div class="feature-icon">🌍</div>
+        <h3>Global Reach</h3>
+        <p>Apps, games, audiobooks, assistants worldwide.</p>
+      </div>
+      <div class="feature">
+        <div class="feature-icon">🐟</div>
+        <h3>Pro Backed</h3>
+        <p>40 years of Fish Music Inc. expertise.</p>
+      </div>
+    </section>
+
+    <!-- Signup Form -->
+    <section class="signup-section" id="signup" aria-labelledby="signup-heading">
+      <h2 id="signup-heading">Join the Guild</h2>
+      <p style="color: var(--text-secondary); margin-bottom: 2rem;">Start earning from your voice today</p>
+
+      <form id="signup-form" class="form-grid">
+        <div class="form-group">
+          <label for="artist-name">Artist/Stage Name *</label>
+          <input type="text" id="artist-name" name="artist-name" required>
+        </div>
+
+        <div class="form-group">
+          <label for="email">Email *</label>
+          <input type="email" id="email" name="email" required>
+        </div>
+
+        <div class="form-group">
+          <label for="voice-type">Voice Type *</label>
+          <select id="voice-type" name="voice-type" required>
+            <option value="">Select type...</option>
+            <option value="narrator">Narrator</option>
+            <option value="character">Character Voice</option>
+            <option value="singer">Singer</option>
+            <option value="announcer">Announcer</option>
+            <option value="other">Other</option>
+          </select>
+        </div>
+
+        <div class="form-group">
+          <label for="experience">Experience Level</label>
+          <select id="experience" name="experience">
+            <option value="beginner">Beginner</option>
+            <option value="intermediate">Intermediate</option>
+            <option value="professional">Professional</option>
+            <option value="celebrity">Celebrity/Known</option>
+          </select>
+        </div>
+
+        <div class="form-group full-width">
+          <label>Voice Sample (optional)</label>
+          <label class="upload-area" for="voice-sample">
+            <div class="upload-icon">🎙️</div>
+            <p>Click to upload a voice sample</p>
+            <p style="font-size: 0.9rem; color: var(--text-secondary);">MP3, WAV, or M4A (max 10MB)</p>
+            <input type="file" id="voice-sample" name="voice-sample" accept="audio/*">
+          </label>
+        </div>
+
+        <button type="submit" class="submit-btn">Apply to Join</button>
+      </form>
+    </section>
+
+    <!-- Dashboard Preview -->
+    <section class="dashboard-preview" aria-labelledby="dashboard-heading">
+      <h2 id="dashboard-heading">📊 Your Guild Dashboard</h2>
+      <p style="color: var(--text-secondary); margin-bottom: 2rem;">Once you join, you'll have access to:</p>
+
+      <div class="stats-grid">
+        <div class="stat-card">
+          <div class="value">$0</div>
+          <div class="label">Lifetime Earnings</div>
+        </div>
+        <div class="stat-card">
+          <div class="value">0</div>
+          <div class="label">Active Licenses</div>
+        </div>
+        <div class="stat-card">
+          <div class="value">0</div>
+          <div class="label">Voice Samples</div>
+        </div>
+        <div class="stat-card">
+          <div class="value">—</div>
+          <div class="label">Guild Rank</div>
+        </div>
+      </div>
+    </section>
+  </main>
+
+  <footer>
+    <p>Questions? <a href="mailto:guild@noizy.ai">guild@noizy.ai</a></p>
+    <p>Part of <a href="https://noizy.ai">NOIZY.AI</a></p>
+    <div class="gorunfree">GORUNFREE</div>
+  </footer>
+
+  <script>
+    // Revenue calculator
+    const revenueSlider = document.getElementById('revenue');
+    const revenueDisplay = document.getElementById('revenue-display');
+    const artistShare = document.getElementById('artist-share');
+    const otherShare = document.getElementById('other-share');
+
+    revenueSlider.addEventListener('input', (e) => {
+      const value = parseInt(e.target.value);
+      revenueDisplay.textContent = value.toLocaleString();
+      artistShare.textContent = Math.round(value * 0.75).toLocaleString();
+      otherShare.textContent = Math.round(value * 0.50).toLocaleString();
+    });
+
+    // Form submission
+    document.getElementById('signup-form').addEventListener('submit', async (e) => {
+      e.preventDefault();
+      const formData = new FormData(e.target);
+      // Would POST to /api/vox/signup
+      alert('Application submitted! We\'ll review and get back to you soon.');
+    });
+  </script>
+</body>
+</html>

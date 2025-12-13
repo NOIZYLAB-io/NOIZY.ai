@@ -1,0 +1,566 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <meta name="description" content="NOIZYLAB — $89 Flat Rate CPU Repairs. Mac & PC repair services with real-time tracking and guaranteed results.">
+  <meta name="theme-color" content="#0a0a14">
+  <title>NOIZYLAB — $89 Flat Rate CPU Repairs</title>
+  <style>
+    *, *::before, *::after { margin: 0; padding: 0; box-sizing: border-box; }
+
+    :root {
+      --bg: #0a0a14;
+      --card-bg: rgba(255,255,255,0.03);
+      --text: #ffffff;
+      --text-secondary: rgba(255,255,255,0.7);
+      --accent: #00aaff;
+      --accent-bright: #00ff88;
+      --success: #00ff88;
+      --warning: #ffaa00;
+      --error: #ff4444;
+      --border: rgba(255,255,255,0.1);
+    }
+
+    html { scroll-behavior: smooth; }
+
+    body {
+      font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif;
+      background: var(--bg);
+      color: var(--text);
+      min-height: 100vh;
+      line-height: 1.6;
+    }
+
+    .skip-link {
+      position: absolute;
+      top: -40px;
+      left: 0;
+      background: var(--accent);
+      color: var(--bg);
+      padding: 8px 16px;
+      z-index: 100;
+    }
+    .skip-link:focus { top: 0; }
+
+    :focus-visible {
+      outline: 3px solid var(--accent-bright);
+      outline-offset: 3px;
+    }
+
+    .bg-glow {
+      position: fixed;
+      inset: 0;
+      background: radial-gradient(circle at 50% 30%, rgba(0,170,255,0.15) 0%, transparent 50%);
+      pointer-events: none;
+    }
+
+    .container {
+      position: relative;
+      z-index: 1;
+      max-width: 1200px;
+      margin: 0 auto;
+      padding: 0 2rem;
+    }
+
+    /* Header */
+    header {
+      text-align: center;
+      padding: 6rem 2rem 2rem;
+    }
+
+    .logo {
+      font-size: 3.5rem;
+      font-weight: 900;
+      color: var(--accent);
+    }
+
+    .price-hero {
+      font-size: 5rem;
+      font-weight: 900;
+      background: linear-gradient(135deg, var(--accent), var(--accent-bright));
+      -webkit-background-clip: text;
+      -webkit-text-fill-color: transparent;
+      margin: 1rem 0;
+    }
+
+    .tagline {
+      font-size: 1.5rem;
+      color: var(--text-secondary);
+    }
+
+    /* Booking Form */
+    .booking-section {
+      background: var(--card-bg);
+      border: 1px solid var(--border);
+      border-radius: 24px;
+      padding: 3rem;
+      margin: 3rem 0;
+    }
+
+    .booking-section h2 {
+      font-size: 2rem;
+      margin-bottom: 2rem;
+      color: var(--accent);
+    }
+
+    .form-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(280px, 1fr));
+      gap: 1.5rem;
+    }
+
+    .form-group {
+      display: flex;
+      flex-direction: column;
+    }
+
+    .form-group label {
+      font-weight: 600;
+      margin-bottom: 0.5rem;
+      color: var(--text);
+    }
+
+    .form-group input,
+    .form-group select,
+    .form-group textarea {
+      padding: 1rem;
+      border: 2px solid var(--border);
+      border-radius: 12px;
+      background: rgba(0,0,0,0.3);
+      color: var(--text);
+      font-size: 1rem;
+      transition: border-color 0.3s;
+    }
+
+    .form-group input:focus,
+    .form-group select:focus,
+    .form-group textarea:focus {
+      border-color: var(--accent);
+      outline: none;
+    }
+
+    .form-group.full-width {
+      grid-column: 1 / -1;
+    }
+
+    .submit-btn {
+      grid-column: 1 / -1;
+      padding: 1.2rem 3rem;
+      background: var(--accent);
+      color: var(--bg);
+      border: none;
+      border-radius: 50px;
+      font-size: 1.2rem;
+      font-weight: 700;
+      cursor: pointer;
+      transition: transform 0.3s, box-shadow 0.3s;
+    }
+
+    .submit-btn:hover {
+      transform: translateY(-3px);
+      box-shadow: 0 10px 30px rgba(0,170,255,0.3);
+    }
+
+    /* Repair Tracker */
+    .tracker-section {
+      background: var(--card-bg);
+      border: 1px solid var(--border);
+      border-radius: 24px;
+      padding: 3rem;
+      margin: 3rem 0;
+    }
+
+    .tracker-section h2 {
+      font-size: 2rem;
+      margin-bottom: 1rem;
+      color: var(--accent-bright);
+    }
+
+    .tracker-input-group {
+      display: flex;
+      gap: 1rem;
+      margin-bottom: 2rem;
+    }
+
+    .tracker-input-group input {
+      flex: 1;
+      padding: 1rem;
+      border: 2px solid var(--border);
+      border-radius: 12px;
+      background: rgba(0,0,0,0.3);
+      color: var(--text);
+      font-size: 1rem;
+    }
+
+    .track-btn {
+      padding: 1rem 2rem;
+      background: var(--accent-bright);
+      color: var(--bg);
+      border: none;
+      border-radius: 12px;
+      font-weight: 700;
+      cursor: pointer;
+    }
+
+    .repair-status {
+      display: none;
+      background: rgba(0,0,0,0.2);
+      border-radius: 16px;
+      padding: 2rem;
+    }
+
+    .repair-status.visible { display: block; }
+
+    .status-header {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      margin-bottom: 1.5rem;
+    }
+
+    .status-id {
+      font-size: 1.5rem;
+      font-weight: 700;
+    }
+
+    .status-badge {
+      padding: 0.5rem 1rem;
+      border-radius: 20px;
+      font-weight: 600;
+    }
+
+    .status-badge.pending { background: var(--warning); color: var(--bg); }
+    .status-badge.in-progress { background: var(--accent); color: var(--bg); }
+    .status-badge.completed { background: var(--success); color: var(--bg); }
+
+    .status-timeline {
+      display: flex;
+      justify-content: space-between;
+      position: relative;
+      padding: 1rem 0;
+    }
+
+    .status-timeline::before {
+      content: '';
+      position: absolute;
+      top: 50%;
+      left: 0;
+      right: 0;
+      height: 4px;
+      background: var(--border);
+      transform: translateY(-50%);
+    }
+
+    .timeline-step {
+      position: relative;
+      text-align: center;
+      z-index: 1;
+    }
+
+    .timeline-step .dot {
+      width: 24px;
+      height: 24px;
+      border-radius: 50%;
+      background: var(--border);
+      margin: 0 auto 0.5rem;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+    }
+
+    .timeline-step.active .dot {
+      background: var(--accent);
+    }
+
+    .timeline-step.completed .dot {
+      background: var(--success);
+    }
+
+    .timeline-step label {
+      font-size: 0.85rem;
+      color: var(--text-secondary);
+    }
+
+    /* Features */
+    .features {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(200px, 1fr));
+      gap: 2rem;
+      margin: 4rem 0;
+    }
+
+    .feature {
+      text-align: center;
+      padding: 2rem;
+      background: var(--card-bg);
+      border-radius: 16px;
+    }
+
+    .feature-icon {
+      font-size: 3rem;
+      margin-bottom: 1rem;
+    }
+
+    .feature h3 {
+      font-size: 1.2rem;
+      margin-bottom: 0.5rem;
+      color: var(--accent);
+    }
+
+    .feature p {
+      color: var(--text-secondary);
+      font-size: 0.95rem;
+    }
+
+    /* Pricing */
+    .pricing {
+      text-align: center;
+      padding: 4rem 2rem;
+      background: var(--card-bg);
+      border-radius: 24px;
+      margin: 4rem 0;
+    }
+
+    .pricing h2 {
+      font-size: 2rem;
+      margin-bottom: 2rem;
+    }
+
+    .price-list {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(250px, 1fr));
+      gap: 1.5rem;
+      max-width: 800px;
+      margin: 0 auto;
+    }
+
+    .price-item {
+      padding: 1.5rem;
+      background: rgba(0,0,0,0.2);
+      border-radius: 12px;
+      text-align: left;
+    }
+
+    .price-item strong {
+      color: var(--accent);
+      font-size: 1.5rem;
+    }
+
+    /* Footer */
+    footer {
+      text-align: center;
+      padding: 3rem 2rem;
+      border-top: 1px solid var(--border);
+      margin-top: 4rem;
+    }
+
+    footer p {
+      color: var(--text-secondary);
+      margin: 0.5rem 0;
+    }
+
+    footer a {
+      color: var(--accent);
+      text-decoration: none;
+    }
+
+    .gorunfree {
+      font-size: 2rem;
+      font-weight: 900;
+      background: linear-gradient(135deg, var(--accent-bright), var(--accent));
+      -webkit-background-clip: text;
+      -webkit-text-fill-color: transparent;
+      margin-top: 1.5rem;
+      display: inline-block;
+    }
+
+    @media (prefers-reduced-motion: reduce) {
+      * { animation: none !important; transition: none !important; }
+    }
+  </style>
+</head>
+<body>
+  <a href="#main" class="skip-link">Skip to main content</a>
+  <div class="bg-glow" aria-hidden="true"></div>
+
+  <header>
+    <h1 class="logo">💻 NOIZYLAB</h1>
+    <div class="price-hero">$89</div>
+    <p class="tagline">Flat rate. Any repair. Done right.</p>
+  </header>
+
+  <main id="main" class="container">
+    <!-- Booking Form -->
+    <section class="booking-section" aria-labelledby="booking-heading">
+      <h2 id="booking-heading">Book a Repair</h2>
+      <form id="repair-form" class="form-grid">
+        <div class="form-group">
+          <label for="name">Your Name *</label>
+          <input type="text" id="name" name="name" required autocomplete="name">
+        </div>
+
+        <div class="form-group">
+          <label for="email">Email *</label>
+          <input type="email" id="email" name="email" required autocomplete="email">
+        </div>
+
+        <div class="form-group">
+          <label for="phone">Phone</label>
+          <input type="tel" id="phone" name="phone" autocomplete="tel">
+        </div>
+
+        <div class="form-group">
+          <label for="device">Device Type *</label>
+          <select id="device" name="device" required>
+            <option value="">Select device...</option>
+            <option value="mac-laptop">Mac Laptop</option>
+            <option value="mac-desktop">Mac Desktop</option>
+            <option value="pc-laptop">PC Laptop</option>
+            <option value="pc-desktop">PC Desktop</option>
+            <option value="other">Other</option>
+          </select>
+        </div>
+
+        <div class="form-group">
+          <label for="model">Device Model</label>
+          <input type="text" id="model" name="model" placeholder="e.g., MacBook Pro 2021">
+        </div>
+
+        <div class="form-group">
+          <label for="priority">Priority</label>
+          <select id="priority" name="priority">
+            <option value="normal">Normal</option>
+            <option value="high">High (+$20)</option>
+            <option value="urgent">Urgent (+$40)</option>
+          </select>
+        </div>
+
+        <div class="form-group full-width">
+          <label for="issue">Describe the Issue *</label>
+          <textarea id="issue" name="issue" rows="4" required placeholder="Tell us what's wrong with your device..."></textarea>
+        </div>
+
+        <button type="submit" class="submit-btn">Book Repair — $89</button>
+      </form>
+    </section>
+
+    <!-- Repair Tracker -->
+    <section class="tracker-section" aria-labelledby="tracker-heading">
+      <h2 id="tracker-heading">Track Your Repair</h2>
+      <p style="color: var(--text-secondary); margin-bottom: 1.5rem;">Enter your repair ID to check status</p>
+
+      <div class="tracker-input-group">
+        <input type="text" id="repair-id" placeholder="e.g., REP-ABC123" aria-label="Repair ID">
+        <button type="button" class="track-btn" onclick="trackRepair()">Track</button>
+      </div>
+
+      <div class="repair-status" id="repair-status">
+        <div class="status-header">
+          <span class="status-id" id="status-id">REP-ABC123</span>
+          <span class="status-badge in-progress" id="status-badge">In Progress</span>
+        </div>
+
+        <div class="status-timeline">
+          <div class="timeline-step completed">
+            <div class="dot">✓</div>
+            <label>Received</label>
+          </div>
+          <div class="timeline-step completed">
+            <div class="dot">✓</div>
+            <label>Diagnosed</label>
+          </div>
+          <div class="timeline-step active">
+            <div class="dot">●</div>
+            <label>Repairing</label>
+          </div>
+          <div class="timeline-step">
+            <div class="dot"></div>
+            <label>Testing</label>
+          </div>
+          <div class="timeline-step">
+            <div class="dot"></div>
+            <label>Ready</label>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- Features -->
+    <section class="features" aria-label="Why choose NOIZYLAB">
+      <div class="feature">
+        <div class="feature-icon">🔧</div>
+        <h3>Mac & PC</h3>
+        <p>All brands, all problems</p>
+      </div>
+      <div class="feature">
+        <div class="feature-icon">🌐</div>
+        <h3>Remote Fix</h3>
+        <p>Many issues solved online</p>
+      </div>
+      <div class="feature">
+        <div class="feature-icon">✅</div>
+        <h3>Guaranteed</h3>
+        <p>Fixed or you don't pay</p>
+      </div>
+      <div class="feature">
+        <div class="feature-icon">⚡</div>
+        <h3>Fast</h3>
+        <p>Most repairs same day</p>
+      </div>
+    </section>
+
+    <!-- Pricing -->
+    <section class="pricing" aria-labelledby="pricing-heading">
+      <h2 id="pricing-heading">Simple, Honest Pricing</h2>
+      <div class="price-list">
+        <div class="price-item">
+          <strong>$89</strong>
+          <p>Standard repair - most issues</p>
+        </div>
+        <div class="price-item">
+          <strong>$109</strong>
+          <p>High priority - faster turnaround</p>
+        </div>
+        <div class="price-item">
+          <strong>$129</strong>
+          <p>Urgent - same day if possible</p>
+        </div>
+        <div class="price-item">
+          <strong>Parts</strong>
+          <p>At cost + no markup</p>
+        </div>
+      </div>
+    </section>
+  </main>
+
+  <footer>
+    <p>Questions? <a href="mailto:help@noizylab.ca">help@noizylab.ca</a></p>
+    <p>Part of <a href="https://noizy.ai">NOIZY.AI</a></p>
+    <div class="gorunfree">GORUNFREE</div>
+  </footer>
+
+  <script>
+    // Form submission
+    document.getElementById('repair-form').addEventListener('submit', async (e) => {
+      e.preventDefault();
+      const formData = new FormData(e.target);
+      const data = Object.fromEntries(formData);
+
+      // Would POST to /api/repairs
+      alert('Repair booked! You\'ll receive a confirmation email shortly.');
+    });
+
+    // Repair tracker
+    function trackRepair() {
+      const id = document.getElementById('repair-id').value.trim();
+      if (!id) return;
+
+      document.getElementById('status-id').textContent = id;
+      document.getElementById('repair-status').classList.add('visible');
+
+      // Would GET from /api/repairs/{id}
+    }
+  </script>
+</body>
+</html>

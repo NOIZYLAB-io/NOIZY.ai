@@ -1,0 +1,527 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <meta name="description" content="FISHYBOOKS — Audiobooks for Munchkins. Kid-friendly stories with magical voices and parental controls.">
+  <meta name="theme-color" content="#0f1629">
+  <title>FISHYBOOKS — Stories for Munchkins ✨</title>
+  <style>
+    *, *::before, *::after { margin: 0; padding: 0; box-sizing: border-box; }
+
+    :root {
+      --bg: #0f1629;
+      --bg-purple: #1e1b4b;
+      --card-bg: rgba(255,255,255,0.05);
+      --text: #ffffff;
+      --text-secondary: rgba(255,255,255,0.8);
+      --accent: #ff9500;
+      --accent-pink: #ec4899;
+      --accent-purple: #8b5cf6;
+      --accent-blue: #3b82f6;
+      --border: rgba(255,255,255,0.1);
+    }
+
+    html { scroll-behavior: smooth; }
+
+    body {
+      font-family: 'Comic Sans MS', 'Chalkboard', cursive, sans-serif;
+      background: linear-gradient(180deg, var(--bg), var(--bg-purple));
+      color: var(--text);
+      min-height: 100vh;
+      line-height: 1.7;
+    }
+
+    .skip-link {
+      position: absolute;
+      top: -40px;
+      left: 0;
+      background: var(--accent);
+      color: var(--bg);
+      padding: 8px 16px;
+      z-index: 100;
+    }
+    .skip-link:focus { top: 0; }
+
+    :focus-visible {
+      outline: 3px solid var(--accent);
+      outline-offset: 3px;
+    }
+
+    .stars {
+      position: fixed;
+      inset: 0;
+      background-image:
+        radial-gradient(2px 2px at 20px 30px, white, transparent),
+        radial-gradient(1px 1px at 90px 40px, white, transparent),
+        radial-gradient(2px 2px at 130px 80px, white, transparent);
+      background-size: 200px 200px;
+      animation: twinkle 5s ease-in-out infinite;
+      pointer-events: none;
+      opacity: 0.5;
+    }
+    @keyframes twinkle { 0%, 100% { opacity: 0.3; } 50% { opacity: 0.7; } }
+
+    .container {
+      position: relative;
+      z-index: 1;
+      max-width: 1200px;
+      margin: 0 auto;
+      padding: 0 2rem;
+    }
+
+    /* Header */
+    header {
+      text-align: center;
+      padding: 4rem 2rem;
+    }
+
+    .logo {
+      font-size: clamp(2.5rem, 8vw, 4rem);
+      font-weight: normal;
+    }
+
+    .logo span {
+      background: linear-gradient(135deg, var(--accent), var(--accent-pink));
+      -webkit-background-clip: text;
+      -webkit-text-fill-color: transparent;
+    }
+
+    .tagline {
+      font-size: 1.5rem;
+      color: var(--text-secondary);
+      margin-top: 0.5rem;
+    }
+
+    /* Book Player */
+    .player-section {
+      background: var(--card-bg);
+      border-radius: 30px;
+      padding: 2rem;
+      margin: 2rem 0;
+      border: 1px solid var(--border);
+    }
+
+    .now-playing {
+      display: flex;
+      align-items: center;
+      gap: 2rem;
+      flex-wrap: wrap;
+      justify-content: center;
+    }
+
+    .book-cover {
+      width: 200px;
+      height: 200px;
+      background: linear-gradient(135deg, var(--accent-purple), var(--accent-pink));
+      border-radius: 20px;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      font-size: 5rem;
+      box-shadow: 0 20px 40px rgba(139, 92, 246, 0.3);
+    }
+
+    .book-info {
+      flex: 1;
+      min-width: 250px;
+    }
+
+    .book-info h2 {
+      font-size: 1.8rem;
+      margin-bottom: 0.5rem;
+      color: var(--accent);
+    }
+
+    .book-info .author {
+      color: var(--text-secondary);
+      margin-bottom: 1rem;
+    }
+
+    .progress-bar {
+      height: 10px;
+      background: rgba(255,255,255,0.1);
+      border-radius: 5px;
+      margin: 1rem 0;
+      overflow: hidden;
+    }
+
+    .progress-bar .fill {
+      height: 100%;
+      width: 35%;
+      background: linear-gradient(90deg, var(--accent), var(--accent-pink));
+      border-radius: 5px;
+    }
+
+    .time-display {
+      display: flex;
+      justify-content: space-between;
+      font-size: 0.9rem;
+      color: var(--text-secondary);
+    }
+
+    .player-controls {
+      display: flex;
+      justify-content: center;
+      gap: 1rem;
+      margin-top: 1.5rem;
+    }
+
+    .player-controls button {
+      width: 60px;
+      height: 60px;
+      border-radius: 50%;
+      border: none;
+      background: var(--card-bg);
+      color: var(--text);
+      font-size: 1.5rem;
+      cursor: pointer;
+      transition: transform 0.2s, background 0.2s;
+    }
+
+    .player-controls button:hover {
+      transform: scale(1.1);
+      background: var(--accent);
+    }
+
+    .player-controls button.play-btn {
+      width: 80px;
+      height: 80px;
+      font-size: 2rem;
+      background: var(--accent);
+    }
+
+    /* Books Library */
+    .library-section {
+      margin: 4rem 0;
+    }
+
+    .library-section h2 {
+      font-size: 2rem;
+      margin-bottom: 2rem;
+      text-align: center;
+    }
+
+    .books-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fill, minmax(180px, 1fr));
+      gap: 2rem;
+    }
+
+    .book-card {
+      background: var(--card-bg);
+      border-radius: 20px;
+      padding: 1.5rem;
+      text-align: center;
+      cursor: pointer;
+      transition: transform 0.3s, box-shadow 0.3s;
+      border: 2px solid transparent;
+    }
+
+    .book-card:hover, .book-card:focus {
+      transform: translateY(-10px) rotate(-2deg);
+      box-shadow: 0 20px 40px rgba(139, 92, 246, 0.2);
+      border-color: var(--accent-purple);
+    }
+
+    .book-card .icon {
+      font-size: 3.5rem;
+      margin-bottom: 1rem;
+    }
+
+    .book-card h3 {
+      font-size: 1.1rem;
+      margin-bottom: 0.3rem;
+      color: var(--text);
+    }
+
+    .book-card p {
+      font-size: 0.9rem;
+      color: var(--text-secondary);
+    }
+
+    .book-card .age-badge {
+      display: inline-block;
+      background: var(--accent);
+      color: var(--bg);
+      padding: 0.2rem 0.6rem;
+      border-radius: 20px;
+      font-size: 0.75rem;
+      margin-top: 0.5rem;
+    }
+
+    /* Parental Controls */
+    .parental-section {
+      background: var(--card-bg);
+      border-radius: 30px;
+      padding: 3rem;
+      margin: 4rem 0;
+      border: 1px solid var(--border);
+    }
+
+    .parental-section h2 {
+      font-size: 1.8rem;
+      margin-bottom: 1rem;
+      color: var(--accent-purple);
+    }
+
+    .controls-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(250px, 1fr));
+      gap: 1.5rem;
+      margin-top: 2rem;
+    }
+
+    .control-item {
+      background: rgba(0,0,0,0.2);
+      padding: 1.5rem;
+      border-radius: 16px;
+    }
+
+    .control-item h3 {
+      font-size: 1.1rem;
+      margin-bottom: 0.5rem;
+      display: flex;
+      align-items: center;
+      gap: 0.5rem;
+    }
+
+    .control-item p {
+      font-size: 0.9rem;
+      color: var(--text-secondary);
+    }
+
+    .toggle {
+      width: 50px;
+      height: 26px;
+      background: rgba(255,255,255,0.2);
+      border-radius: 13px;
+      position: relative;
+      cursor: pointer;
+      float: right;
+    }
+
+    .toggle::after {
+      content: '';
+      position: absolute;
+      width: 22px;
+      height: 22px;
+      background: white;
+      border-radius: 50%;
+      top: 2px;
+      left: 2px;
+      transition: transform 0.2s;
+    }
+
+    .toggle.active {
+      background: var(--accent);
+    }
+
+    .toggle.active::after {
+      transform: translateX(24px);
+    }
+
+    /* Footer */
+    footer {
+      text-align: center;
+      padding: 3rem 2rem;
+      border-top: 1px solid var(--border);
+    }
+
+    footer p {
+      color: var(--text-secondary);
+      margin: 0.5rem 0;
+    }
+
+    footer a {
+      color: var(--accent);
+      text-decoration: none;
+    }
+
+    .powered-by {
+      margin-top: 1rem;
+      font-size: 0.9rem;
+    }
+
+    .gorunfree {
+      font-size: 1.5rem;
+      font-weight: bold;
+      background: linear-gradient(135deg, var(--accent), var(--accent-pink));
+      -webkit-background-clip: text;
+      -webkit-text-fill-color: transparent;
+      margin-top: 1rem;
+      display: inline-block;
+    }
+
+    @media (prefers-reduced-motion: reduce) {
+      * { animation: none !important; transition: none !important; }
+      .stars { animation: none; opacity: 0.3; }
+    }
+  </style>
+</head>
+<body>
+  <a href="#main" class="skip-link">Skip to main content</a>
+  <div class="stars" aria-hidden="true"></div>
+
+  <header>
+    <h1 class="logo">📚 <span>FISHYBOOKS</span></h1>
+    <p class="tagline">Stories for Munchkins ✨</p>
+  </header>
+
+  <main id="main" class="container">
+    <!-- Audio Player -->
+    <section class="player-section" aria-labelledby="player-heading">
+      <h2 id="player-heading" class="visually-hidden">Now Playing</h2>
+      <div class="now-playing">
+        <div class="book-cover" aria-hidden="true">🐠</div>
+        <div class="book-info">
+          <h2>Finley's First Day</h2>
+          <p class="author">By Marina Waters • Read by Sarah Voice</p>
+          <div class="progress-bar">
+            <div class="fill" role="progressbar" aria-valuenow="35" aria-valuemin="0" aria-valuemax="100"></div>
+          </div>
+          <div class="time-display">
+            <span>3:24</span>
+            <span>9:45</span>
+          </div>
+          <div class="player-controls">
+            <button type="button" aria-label="Previous chapter">⏮️</button>
+            <button type="button" aria-label="Rewind 15 seconds">⏪</button>
+            <button type="button" class="play-btn" aria-label="Play">▶️</button>
+            <button type="button" aria-label="Forward 15 seconds">⏩</button>
+            <button type="button" aria-label="Next chapter">⏭️</button>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- Book Library -->
+    <section class="library-section" aria-labelledby="library-heading">
+      <h2 id="library-heading">📖 Story Library</h2>
+      <div class="books-grid">
+        <div class="book-card" tabindex="0" role="button" aria-label="Play Finley's First Day">
+          <div class="icon">🐠</div>
+          <h3>Finley's First Day</h3>
+          <p>A fish finds courage</p>
+          <span class="age-badge">Ages 3-5</span>
+        </div>
+
+        <div class="book-card" tabindex="0" role="button" aria-label="Play Space Puppy Quest">
+          <div class="icon">🚀🐕</div>
+          <h3>Space Puppy Quest</h3>
+          <p>Stars & adventure</p>
+          <span class="age-badge">Ages 4-7</span>
+        </div>
+
+        <div class="book-card" tabindex="0" role="button" aria-label="Play Sparkle Dreams">
+          <div class="icon">🦄✨</div>
+          <h3>Sparkle Dreams</h3>
+          <p>Magical bedtime</p>
+          <span class="age-badge">Ages 2-4</span>
+        </div>
+
+        <div class="book-card" tabindex="0" role="button" aria-label="Play Bear's Journey">
+          <div class="icon">🐻🌲</div>
+          <h3>Bear's Journey</h3>
+          <p>Finding home</p>
+          <span class="age-badge">Ages 3-6</span>
+        </div>
+
+        <div class="book-card" tabindex="0" role="button" aria-label="Play Dragon Friends">
+          <div class="icon">🐉💜</div>
+          <h3>Dragon Friends</h3>
+          <p>Unlikely buddies</p>
+          <span class="age-badge">Ages 5-8</span>
+        </div>
+
+        <div class="book-card" tabindex="0" role="button" aria-label="Play Ocean Lullaby">
+          <div class="icon">🌊🌙</div>
+          <h3>Ocean Lullaby</h3>
+          <p>Sleep sounds</p>
+          <span class="age-badge">Ages 0-3</span>
+        </div>
+
+        <div class="book-card" tabindex="0" role="button" aria-label="Play Robot Helpers">
+          <div class="icon">🤖💖</div>
+          <h3>Robot Helpers</h3>
+          <p>Kindness & tech</p>
+          <span class="age-badge">Ages 4-7</span>
+        </div>
+
+        <div class="book-card" tabindex="0" role="button" aria-label="Play Jungle Safari">
+          <div class="icon">🦁🌴</div>
+          <h3>Jungle Safari</h3>
+          <p>Wild adventure</p>
+          <span class="age-badge">Ages 3-6</span>
+        </div>
+      </div>
+    </section>
+
+    <!-- Parental Controls -->
+    <section class="parental-section" aria-labelledby="parental-heading">
+      <h2 id="parental-heading">👨‍👩‍👧 Parental Controls</h2>
+      <p style="color: var(--text-secondary);">Keep story time safe and sound</p>
+
+      <div class="controls-grid">
+        <div class="control-item">
+          <h3>⏰ Bedtime Timer <div class="toggle active" role="switch" aria-checked="true" tabindex="0"></div></h3>
+          <p>Auto-stop after 30 minutes</p>
+        </div>
+
+        <div class="control-item">
+          <h3>🔒 Age Filter <div class="toggle active" role="switch" aria-checked="true" tabindex="0"></div></h3>
+          <p>Only show age-appropriate content</p>
+        </div>
+
+        <div class="control-item">
+          <h3>📊 Listening History <div class="toggle" role="switch" aria-checked="false" tabindex="0"></div></h3>
+          <p>Track what they're enjoying</p>
+        </div>
+
+        <div class="control-item">
+          <h3>🔇 No Ads <div class="toggle active" role="switch" aria-checked="true" tabindex="0"></div></h3>
+          <p>Always ad-free experience</p>
+        </div>
+      </div>
+    </section>
+  </main>
+
+  <footer>
+    <p>Voices by <a href="https://vox.noizy.ai">NOIZYVOX</a> • Stories from the heart</p>
+    <p class="powered-by">Part of <a href="https://noizy.ai">NOIZY.AI</a></p>
+    <div class="gorunfree">GORUNFREE</div>
+  </footer>
+
+  <script>
+    // Toggle switches
+    document.querySelectorAll('.toggle').forEach(toggle => {
+      toggle.addEventListener('click', () => {
+        toggle.classList.toggle('active');
+        const isActive = toggle.classList.contains('active');
+        toggle.setAttribute('aria-checked', isActive);
+      });
+
+      toggle.addEventListener('keypress', (e) => {
+        if (e.key === 'Enter' || e.key === ' ') {
+          e.preventDefault();
+          toggle.click();
+        }
+      });
+    });
+
+    // Book card clicks
+    document.querySelectorAll('.book-card').forEach(card => {
+      card.addEventListener('click', () => {
+        const title = card.querySelector('h3').textContent;
+        alert(`Now playing: ${title}`);
+      });
+
+      card.addEventListener('keypress', (e) => {
+        if (e.key === 'Enter') {
+          card.click();
+        }
+      });
+    });
+  </script>
+</body>
+</html>

@@ -98,3 +98,60 @@ name = "heaven-staging"
 routes = [
   { pattern = "staging.noizy.ai/*", zone_name = "noizy.ai" }
 ]
+
+# ═══════════════════════════════════════════════════════════════════════════════
+# EMAIL ROUTING — CATCH-ALL FOR THE GALAXY
+# ═══════════════════════════════════════════════════════════════════════════════
+
+[[email_routing]]
+enabled = true
+
+[[email_routing.rules]]
+name = "noizylab-catchall"
+enabled = true
+matchers = [{ type = "all", field = "@noizylab.ca" }]
+actions = [{ type = "worker", name = "heaven" }]
+
+[[email_routing.rules]]
+name = "noizy-catchall"
+enabled = true
+matchers = [{ type = "all", field = "@noizy.ai" }]
+actions = [{ type = "worker", name = "heaven" }]
+
+[[email_routing.rules]]
+name = "fishmusic-catchall"
+enabled = true
+matchers = [{ type = "all", field = "@fishmusicinc.com" }]
+actions = [{ type = "worker", name = "heaven" }]
+
+# ═══════════════════════════════════════════════════════════════════════════════
+# R2 STORAGE — AUDIO ASSETS & VOICE SAMPLES
+# ═══════════════════════════════════════════════════════════════════════════════
+
+[[r2_buckets]]
+binding = "R2_AQUARIUM"
+bucket_name = "aquarium-archive"
+
+[[r2_buckets]]
+binding = "R2_VOICE_SAMPLES"
+bucket_name = "voice-samples"
+
+[[r2_buckets]]
+binding = "R2_AUDIOBOOKS"
+bucket_name = "fishybooks-audio"
+
+# ═══════════════════════════════════════════════════════════════════════════════
+# DURABLE OBJECTS — STATEFUL SESSIONS
+# ═══════════════════════════════════════════════════════════════════════════════
+
+[[durable_objects.bindings]]
+name = "REPAIR_TRACKER"
+class_name = "RepairTracker"
+
+[[durable_objects.bindings]]
+name = "AGENT_SESSION"
+class_name = "AgentSession"
+
+[[migrations]]
+tag = "v1"
+new_classes = ["RepairTracker", "AgentSession"]

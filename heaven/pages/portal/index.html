@@ -1,0 +1,447 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <meta name="description" content="NOIZY.AI — Where Sound is the Soul of Everything. Professional audio, voice AI, and creative technology from Rob Plowman and Fish Music Inc.">
+  <meta name="theme-color" content="#050510">
+  <title>NOIZY.AI — Where Sound is the Soul of Everything</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <style>
+    /* WCAG AAA Compliant - Accessibility First */
+    *, *::before, *::after { margin: 0; padding: 0; box-sizing: border-box; }
+
+    :root {
+      --bg-dark: #050510;
+      --bg-card: rgba(255,255,255,0.03);
+      --text-primary: #ffffff;
+      --text-secondary: rgba(255,255,255,0.7);
+      --text-muted: rgba(255,255,255,0.5);
+      --accent-vox: #ff3366;
+      --accent-code: #00ff88;
+      --accent-books: #ff9500;
+      --accent-lab: #00aaff;
+      --accent-purple: #8855ff;
+      --focus-ring: #00ff88;
+      --border-subtle: rgba(255,255,255,0.1);
+      --font-system: -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, Oxygen, Ubuntu, sans-serif;
+    }
+
+    html { scroll-behavior: smooth; }
+
+    body {
+      font-family: var(--font-system);
+      background: var(--bg-dark);
+      color: var(--text-primary);
+      min-height: 100vh;
+      line-height: 1.6;
+      font-size: 18px;
+    }
+
+    /* Skip Link for Screen Readers */
+    .skip-link {
+      position: absolute;
+      top: -40px;
+      left: 0;
+      background: var(--accent-code);
+      color: var(--bg-dark);
+      padding: 8px 16px;
+      z-index: 100;
+      font-weight: 600;
+    }
+    .skip-link:focus { top: 0; }
+
+    /* Focus States - WCAG AAA */
+    :focus-visible {
+      outline: 3px solid var(--focus-ring);
+      outline-offset: 3px;
+    }
+
+    /* Starfield Background */
+    .stars {
+      position: fixed;
+      inset: 0;
+      background-image:
+        radial-gradient(2px 2px at 20px 30px, rgba(255,255,255,0.3), transparent),
+        radial-gradient(2px 2px at 40px 70px, rgba(255,255,255,0.2), transparent),
+        radial-gradient(1px 1px at 90px 40px, rgba(255,255,255,0.3), transparent),
+        radial-gradient(2px 2px at 160px 120px, rgba(255,255,255,0.2), transparent);
+      background-size: 200px 200px;
+      animation: twinkle 4s ease-in-out infinite;
+      pointer-events: none;
+      z-index: 0;
+    }
+    @keyframes twinkle { 0%, 100% { opacity: 0.5; } 50% { opacity: 1; } }
+
+    /* Content Container */
+    .container {
+      position: relative;
+      z-index: 1;
+      max-width: 1400px;
+      margin: 0 auto;
+      padding: 0 2rem;
+    }
+
+    /* Header */
+    header {
+      text-align: center;
+      padding: 6rem 2rem 4rem;
+    }
+
+    .logo {
+      font-size: clamp(3rem, 8vw, 6rem);
+      font-weight: 900;
+      background: linear-gradient(135deg, var(--accent-vox), var(--accent-purple), var(--accent-code));
+      -webkit-background-clip: text;
+      -webkit-text-fill-color: transparent;
+      background-clip: text;
+      animation: float 6s ease-in-out infinite;
+    }
+    @keyframes float {
+      0%, 100% { transform: translateY(0); }
+      50% { transform: translateY(-15px); }
+    }
+
+    .tagline {
+      font-size: clamp(1.2rem, 3vw, 1.8rem);
+      color: var(--text-secondary);
+      margin-top: 1rem;
+      font-weight: 300;
+    }
+
+    /* Galaxy Navigation */
+    .galaxy {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(300px, 1fr));
+      gap: 2rem;
+      padding: 2rem 0 4rem;
+    }
+
+    .planet {
+      background: var(--bg-card);
+      border: 2px solid transparent;
+      border-radius: 24px;
+      padding: 2.5rem;
+      text-align: center;
+      text-decoration: none;
+      color: var(--text-primary);
+      transition: all 0.4s ease;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+    }
+
+    .planet:hover, .planet:focus {
+      transform: translateY(-8px);
+      border-color: var(--planet-glow);
+      box-shadow: 0 20px 60px -20px var(--planet-glow);
+    }
+
+    .planet.vox { --planet-glow: var(--accent-vox); }
+    .planet.code { --planet-glow: var(--accent-code); }
+    .planet.books { --planet-glow: var(--accent-books); }
+    .planet.lab { --planet-glow: var(--accent-lab); }
+
+    .planet-icon {
+      font-size: 4rem;
+      margin-bottom: 1rem;
+      display: block;
+    }
+
+    .planet h2 {
+      font-size: 1.8rem;
+      margin-bottom: 0.5rem;
+      color: var(--planet-glow);
+    }
+
+    .planet p {
+      color: var(--text-secondary);
+      font-size: 1rem;
+    }
+
+    .planet .badge {
+      background: var(--planet-glow);
+      color: var(--bg-dark);
+      padding: 0.3rem 0.8rem;
+      border-radius: 20px;
+      font-size: 0.85rem;
+      font-weight: 600;
+      margin-top: 1rem;
+    }
+
+    /* Rob's Story Section */
+    .story {
+      background: var(--bg-card);
+      border-radius: 24px;
+      padding: 4rem;
+      margin: 4rem 0;
+      border: 1px solid var(--border-subtle);
+    }
+
+    .story h2 {
+      font-size: 2.5rem;
+      margin-bottom: 1.5rem;
+      background: linear-gradient(135deg, var(--accent-code), var(--accent-vox));
+      -webkit-background-clip: text;
+      -webkit-text-fill-color: transparent;
+      background-clip: text;
+    }
+
+    .story p {
+      font-size: 1.1rem;
+      color: var(--text-secondary);
+      margin-bottom: 1.5rem;
+      max-width: 800px;
+    }
+
+    .story .highlight {
+      color: var(--accent-code);
+      font-weight: 600;
+    }
+
+    /* Aquarium Preview */
+    .aquarium-preview {
+      background: linear-gradient(135deg, rgba(0,255,136,0.1), rgba(255,51,102,0.1));
+      border-radius: 24px;
+      padding: 4rem;
+      margin: 4rem 0;
+      text-align: center;
+      border: 1px solid var(--border-subtle);
+    }
+
+    .aquarium-preview h2 {
+      font-size: 2.5rem;
+      margin-bottom: 1rem;
+    }
+
+    .aquarium-preview .counter {
+      font-size: 4rem;
+      font-weight: 900;
+      background: linear-gradient(135deg, var(--accent-code), var(--accent-books));
+      -webkit-background-clip: text;
+      -webkit-text-fill-color: transparent;
+      background-clip: text;
+    }
+
+    .aquarium-preview p {
+      color: var(--text-secondary);
+      font-size: 1.2rem;
+      margin: 1rem 0;
+    }
+
+    .aquarium-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(150px, 1fr));
+      gap: 1rem;
+      margin-top: 2rem;
+    }
+
+    .aquarium-tag {
+      background: var(--bg-card);
+      padding: 1rem;
+      border-radius: 12px;
+      font-size: 0.9rem;
+      color: var(--text-secondary);
+    }
+
+    /* Credits */
+    .credits {
+      text-align: center;
+      padding: 4rem 2rem;
+      border-top: 1px solid var(--border-subtle);
+    }
+
+    .credits h3 {
+      font-size: 1.5rem;
+      margin-bottom: 1rem;
+      color: var(--accent-books);
+    }
+
+    .credits-list {
+      display: flex;
+      flex-wrap: wrap;
+      justify-content: center;
+      gap: 0.5rem;
+      max-width: 900px;
+      margin: 0 auto;
+    }
+
+    .credit {
+      padding: 0.4rem 0.8rem;
+      background: var(--bg-card);
+      border-radius: 20px;
+      font-size: 0.85rem;
+      color: var(--text-muted);
+    }
+
+    /* Footer */
+    footer {
+      text-align: center;
+      padding: 4rem 2rem;
+      border-top: 1px solid var(--border-subtle);
+    }
+
+    footer p {
+      color: var(--text-muted);
+      margin: 0.5rem 0;
+      font-size: 1rem;
+    }
+
+    footer a {
+      color: var(--accent-code);
+      text-decoration: none;
+    }
+
+    footer a:hover { text-decoration: underline; }
+
+    .gorunfree {
+      font-size: 2.5rem;
+      font-weight: 900;
+      background: linear-gradient(135deg, var(--accent-code), var(--accent-vox));
+      -webkit-background-clip: text;
+      -webkit-text-fill-color: transparent;
+      background-clip: text;
+      margin-top: 2rem;
+      display: inline-block;
+    }
+
+    /* Reduced Motion */
+    @media (prefers-reduced-motion: reduce) {
+      *, *::before, *::after {
+        animation-duration: 0.01ms !important;
+        animation-iteration-count: 1 !important;
+        transition-duration: 0.01ms !important;
+      }
+      .stars { animation: none; opacity: 0.5; }
+      .logo { animation: none; }
+    }
+
+    /* High Contrast Mode */
+    @media (prefers-contrast: more) {
+      .planet { border: 2px solid var(--text-primary); }
+      .story, .aquarium-preview { border: 2px solid var(--text-primary); }
+    }
+
+    /* Print Styles */
+    @media print {
+      .stars { display: none; }
+      body { background: white; color: black; }
+      .planet { border: 1px solid black; break-inside: avoid; }
+    }
+  </style>
+</head>
+<body>
+  <a href="#main" class="skip-link">Skip to main content</a>
+  <div class="stars" aria-hidden="true"></div>
+
+  <header role="banner">
+    <h1 class="logo">NOIZY.AI</h1>
+    <p class="tagline">Where Sound is the Soul of Everything</p>
+  </header>
+
+  <main id="main" class="container" role="main">
+    <nav class="galaxy" aria-label="Products and services">
+      <a href="https://vox.noizy.ai" class="planet vox">
+        <span class="planet-icon" aria-hidden="true">🎤</span>
+        <h2>NOIZYVOX</h2>
+        <p>The Voice AI Guild</p>
+        <span class="badge">75/25 Artist Split</span>
+      </a>
+
+      <a href="https://codemaster.noizy.ai" class="planet code">
+        <span class="planet-icon" aria-hidden="true">🖥️</span>
+        <h2>CODEMASTER</h2>
+        <p>Voice-First Infrastructure</p>
+        <span class="badge">One Command. Total Control.</span>
+      </a>
+
+      <a href="https://books.noizy.ai" class="planet books">
+        <span class="planet-icon" aria-hidden="true">📚</span>
+        <h2>FISHYBOOKS</h2>
+        <p>Audiobooks for Munchkins</p>
+        <span class="badge">Stories That Sparkle</span>
+      </a>
+
+      <a href="https://lab.noizy.ai" class="planet lab">
+        <span class="planet-icon" aria-hidden="true">💻</span>
+        <h2>NOIZYLAB</h2>
+        <p>Expert CPU Repairs</p>
+        <span class="badge">$89 Flat Rate</span>
+      </a>
+    </nav>
+
+    <section class="story" aria-labelledby="story-heading">
+      <h2 id="story-heading">The Story</h2>
+      <p>
+        For over <span class="highlight">40 years</span>, Rob Plowman has been crafting sounds that bring
+        stories to life. From the chaotic joy of <span class="highlight">Ed, Edd n Eddy</span> to the
+        magic of <span class="highlight">Dragon Tales</span>, from transforming robots to dancing dolls —
+        the sounds of childhood have flowed through Fish Music Inc.
+      </p>
+      <p>
+        In 2018, a C3/C4 spinal cord injury changed everything — and nothing. Voice became the new
+        instrument. AI became the new collaborator. And from that transformation, <span class="highlight">NOIZY.AI</span>
+        was born.
+      </p>
+      <p>
+        Today, NOIZY.AI is building the future of audio: voice AI that respects artists, tools that
+        prioritize accessibility, and technology that remembers that <span class="highlight">nobody died —
+        everybody LIVES here</span>.
+      </p>
+    </section>
+
+    <section class="aquarium-preview" aria-labelledby="aquarium-heading">
+      <h2 id="aquarium-heading">🐟 THE AQUARIUM</h2>
+      <div class="counter" aria-label="Over 400,000 sounds">400,000+</div>
+      <p>Professional sound effects from four decades of film, animation & gaming</p>
+
+      <div class="aquarium-grid" role="list" aria-label="Sound categories">
+        <div class="aquarium-tag" role="listitem">Footsteps</div>
+        <div class="aquarium-tag" role="listitem">Vehicles</div>
+        <div class="aquarium-tag" role="listitem">Weather</div>
+        <div class="aquarium-tag" role="listitem">Creatures</div>
+        <div class="aquarium-tag" role="listitem">Impacts</div>
+        <div class="aquarium-tag" role="listitem">Ambiences</div>
+        <div class="aquarium-tag" role="listitem">Sci-Fi</div>
+        <div class="aquarium-tag" role="listitem">Cartoon</div>
+      </div>
+    </section>
+
+    <section class="credits" aria-labelledby="credits-heading">
+      <h3 id="credits-heading">🐟 Powered by Fish Music Inc.</h3>
+      <p style="color: var(--text-secondary); margin-bottom: 1.5rem;">
+        40 years of professional audio for film, animation & gaming
+      </p>
+      <div class="credits-list" role="list" aria-label="Notable projects">
+        <span class="credit" role="listitem">Ed Edd n Eddy</span>
+        <span class="credit" role="listitem">Dragon Tales</span>
+        <span class="credit" role="listitem">Johnny Test</span>
+        <span class="credit" role="listitem">Transformers</span>
+        <span class="credit" role="listitem">Barbie Films</span>
+        <span class="credit" role="listitem">Bratz</span>
+        <span class="credit" role="listitem">Krypto</span>
+        <span class="credit" role="listitem">Madeline</span>
+        <span class="credit" role="listitem">Polly Pocket</span>
+        <span class="credit" role="listitem">Max Steel</span>
+        <span class="credit" role="listitem">+ Hundreds More</span>
+      </div>
+    </section>
+  </main>
+
+  <footer role="contentinfo">
+    <p>Built by Rob Plowman • C3 injury • Still creating</p>
+    <p>Voice-first. Accessibility-native. No excuses.</p>
+    <p><a href="mailto:info@noizy.ai">info@noizy.ai</a></p>
+    <div class="gorunfree" aria-label="Go Run Free">GORUNFREE</div>
+  </footer>
+
+  <!-- Minimal JS for accessibility announcements -->
+  <script>
+    // Announce page load for screen readers
+    if (window.speechSynthesis) {
+      // Page is ready
+    }
+  </script>
+</body>
+</html>

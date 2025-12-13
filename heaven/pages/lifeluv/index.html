@@ -1,0 +1,489 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+  <meta name="description" content="LifeLuv — M3's AI Companion. Voice-first, accessibility-native personal assistant.">
+  <meta name="theme-color" content="#1a1025">
+  <title>LifeLuv — Always Here</title>
+  <style>
+    /* WCAG AAA + Voice-First + Quadriplegic-Aware Design */
+    *, *::before, *::after { margin: 0; padding: 0; box-sizing: border-box; }
+
+    :root {
+      --bg: #1a1025;
+      --bg-light: #251835;
+      --card-bg: rgba(255,255,255,0.05);
+      --text: #ffffff;
+      --text-secondary: rgba(255,255,255,0.8);
+      --accent: #7c3aed;
+      --accent-light: #a78bfa;
+      --accent-warm: #ec4899;
+      --success: #10b981;
+      --emergency: #ef4444;
+      --border: rgba(255,255,255,0.1);
+      --touch-target: 60px; /* Minimum touch target for accessibility */
+    }
+
+    html {
+      scroll-behavior: smooth;
+      font-size: 20px; /* Larger base for readability */
+    }
+
+    body {
+      font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif;
+      background: var(--bg);
+      color: var(--text);
+      min-height: 100vh;
+      line-height: 1.8;
+      -webkit-font-smoothing: antialiased;
+    }
+
+    /* Skip Link */
+    .skip-link {
+      position: absolute;
+      top: -100px;
+      left: 50%;
+      transform: translateX(-50%);
+      background: var(--accent);
+      color: white;
+      padding: 1rem 2rem;
+      border-radius: 0 0 12px 12px;
+      z-index: 1000;
+      font-size: 1.2rem;
+    }
+    .skip-link:focus { top: 0; }
+
+    /* High contrast focus */
+    :focus-visible {
+      outline: 4px solid var(--accent-light);
+      outline-offset: 4px;
+    }
+
+    /* Gentle gradient background */
+    .bg-gradient {
+      position: fixed;
+      inset: 0;
+      background: radial-gradient(circle at 50% 30%, rgba(124, 58, 237, 0.15) 0%, transparent 50%);
+      pointer-events: none;
+    }
+
+    .container {
+      position: relative;
+      z-index: 1;
+      max-width: 800px;
+      margin: 0 auto;
+      padding: 2rem;
+      min-height: 100vh;
+      display: flex;
+      flex-direction: column;
+    }
+
+    /* Header - Simple and Clear */
+    header {
+      text-align: center;
+      padding: 2rem 0;
+    }
+
+    .logo {
+      font-size: 2.5rem;
+      font-weight: 700;
+      color: var(--accent-light);
+    }
+
+    .greeting {
+      font-size: 1.8rem;
+      color: var(--text);
+      margin-top: 1rem;
+    }
+
+    .time-display {
+      font-size: 3rem;
+      font-weight: 300;
+      color: var(--text);
+      margin: 1rem 0;
+    }
+
+    .date-display {
+      font-size: 1.2rem;
+      color: var(--text-secondary);
+    }
+
+    /* Main Voice Interface */
+    .voice-interface {
+      flex: 1;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      padding: 2rem 0;
+    }
+
+    .voice-button {
+      width: 200px;
+      height: 200px;
+      border-radius: 50%;
+      background: linear-gradient(135deg, var(--accent), var(--accent-warm));
+      border: none;
+      cursor: pointer;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      font-size: 4rem;
+      color: white;
+      box-shadow: 0 20px 60px rgba(124, 58, 237, 0.4);
+      transition: transform 0.3s, box-shadow 0.3s;
+      position: relative;
+    }
+
+    .voice-button:hover, .voice-button:focus {
+      transform: scale(1.05);
+      box-shadow: 0 30px 80px rgba(124, 58, 237, 0.5);
+    }
+
+    .voice-button.listening {
+      animation: pulse 1.5s ease-in-out infinite;
+    }
+
+    @keyframes pulse {
+      0%, 100% { transform: scale(1); box-shadow: 0 20px 60px rgba(124, 58, 237, 0.4); }
+      50% { transform: scale(1.05); box-shadow: 0 30px 80px rgba(124, 58, 237, 0.6); }
+    }
+
+    .voice-status {
+      margin-top: 2rem;
+      font-size: 1.3rem;
+      color: var(--text-secondary);
+      text-align: center;
+    }
+
+    .voice-transcript {
+      margin-top: 1rem;
+      padding: 1.5rem;
+      background: var(--card-bg);
+      border-radius: 16px;
+      min-height: 60px;
+      text-align: center;
+      font-size: 1.2rem;
+    }
+
+    /* Quick Actions - Large Touch Targets */
+    .quick-actions {
+      display: grid;
+      grid-template-columns: repeat(2, 1fr);
+      gap: 1rem;
+      padding: 2rem 0;
+    }
+
+    .action-btn {
+      min-height: var(--touch-target);
+      padding: 1.5rem;
+      background: var(--card-bg);
+      border: 2px solid var(--border);
+      border-radius: 20px;
+      color: var(--text);
+      font-size: 1.1rem;
+      font-weight: 600;
+      cursor: pointer;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      gap: 0.5rem;
+      transition: all 0.3s;
+    }
+
+    .action-btn:hover, .action-btn:focus {
+      background: var(--accent);
+      border-color: var(--accent);
+      transform: translateY(-3px);
+    }
+
+    .action-btn .icon {
+      font-size: 2rem;
+    }
+
+    /* Emergency Button - Always Visible */
+    .emergency-btn {
+      width: 100%;
+      min-height: 80px;
+      padding: 1.5rem;
+      background: var(--emergency);
+      border: none;
+      border-radius: 20px;
+      color: white;
+      font-size: 1.5rem;
+      font-weight: 700;
+      cursor: pointer;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      gap: 1rem;
+      margin-top: 2rem;
+      box-shadow: 0 10px 30px rgba(239, 68, 68, 0.3);
+    }
+
+    .emergency-btn:hover, .emergency-btn:focus {
+      background: #dc2626;
+      transform: scale(1.02);
+    }
+
+    /* Response Area */
+    .response-area {
+      background: var(--bg-light);
+      border-radius: 24px;
+      padding: 2rem;
+      margin-top: 2rem;
+      display: none;
+    }
+
+    .response-area.visible {
+      display: block;
+    }
+
+    .response-text {
+      font-size: 1.3rem;
+      line-height: 1.8;
+    }
+
+    .response-actions {
+      display: flex;
+      gap: 1rem;
+      margin-top: 1.5rem;
+      flex-wrap: wrap;
+    }
+
+    .response-btn {
+      flex: 1;
+      min-width: 120px;
+      min-height: var(--touch-target);
+      padding: 1rem;
+      background: var(--accent);
+      border: none;
+      border-radius: 12px;
+      color: white;
+      font-size: 1.1rem;
+      font-weight: 600;
+      cursor: pointer;
+    }
+
+    /* Footer - Simple */
+    footer {
+      text-align: center;
+      padding: 2rem 0;
+      color: var(--text-secondary);
+      font-size: 0.95rem;
+    }
+
+    footer a {
+      color: var(--accent-light);
+      text-decoration: none;
+    }
+
+    /* Reduced Motion */
+    @media (prefers-reduced-motion: reduce) {
+      *, *::before, *::after {
+        animation: none !important;
+        transition: none !important;
+      }
+    }
+
+    /* High Contrast Mode */
+    @media (prefers-contrast: more) {
+      :root {
+        --bg: #000000;
+        --text: #ffffff;
+        --accent: #9f7aea;
+      }
+      .action-btn, .voice-button {
+        border: 3px solid white;
+      }
+    }
+
+    /* Large Text Mode */
+    @media (min-width: 768px) {
+      html { font-size: 22px; }
+      .time-display { font-size: 4rem; }
+      .voice-button { width: 250px; height: 250px; font-size: 5rem; }
+    }
+  </style>
+</head>
+<body>
+  <a href="#main" class="skip-link">Skip to main content</a>
+  <div class="bg-gradient" aria-hidden="true"></div>
+
+  <div class="container">
+    <header>
+      <h1 class="logo">💜 LifeLuv</h1>
+      <p class="greeting" id="greeting">Good morning, M3</p>
+      <div class="time-display" id="time" aria-live="polite">--:--</div>
+      <div class="date-display" id="date"></div>
+    </header>
+
+    <main id="main" class="voice-interface">
+      <button type="button" class="voice-button" id="voice-btn" aria-label="Tap to speak">
+        🎙️
+      </button>
+      <p class="voice-status" id="voice-status">Tap to speak</p>
+      <div class="voice-transcript" id="transcript" aria-live="polite">
+        I'm here and listening
+      </div>
+
+      <div class="response-area" id="response-area">
+        <p class="response-text" id="response-text"></p>
+        <div class="response-actions">
+          <button type="button" class="response-btn" id="yes-btn">Yes</button>
+          <button type="button" class="response-btn" id="no-btn">No</button>
+        </div>
+      </div>
+
+      <nav class="quick-actions" aria-label="Quick actions">
+        <button type="button" class="action-btn" data-action="call-rob">
+          <span class="icon">📞</span>
+          <span>Call Rob</span>
+        </button>
+        <button type="button" class="action-btn" data-action="play-music">
+          <span class="icon">🎵</span>
+          <span>Play Music</span>
+        </button>
+        <button type="button" class="action-btn" data-action="read-book">
+          <span class="icon">📚</span>
+          <span>Read to Me</span>
+        </button>
+        <button type="button" class="action-btn" data-action="check-time">
+          <span class="icon">⏰</span>
+          <span>What Time</span>
+        </button>
+      </nav>
+
+      <button type="button" class="emergency-btn" id="emergency-btn">
+        🆘 Emergency Help
+      </button>
+    </main>
+
+    <footer>
+      <p>Always here for you 💜</p>
+      <p>Part of <a href="https://noizy.ai">NOIZY.AI</a></p>
+    </footer>
+  </div>
+
+  <script>
+    // Time display
+    function updateTime() {
+      const now = new Date();
+      const hours = now.getHours();
+      const minutes = now.getMinutes().toString().padStart(2, '0');
+      const ampm = hours >= 12 ? 'PM' : 'AM';
+      const displayHours = hours % 12 || 12;
+
+      document.getElementById('time').textContent = `${displayHours}:${minutes} ${ampm}`;
+
+      const options = { weekday: 'long', month: 'long', day: 'numeric' };
+      document.getElementById('date').textContent = now.toLocaleDateString('en-US', options);
+
+      // Update greeting based on time
+      const greetingEl = document.getElementById('greeting');
+      if (hours < 12) {
+        greetingEl.textContent = 'Good morning, M3';
+      } else if (hours < 17) {
+        greetingEl.textContent = 'Good afternoon, M3';
+      } else if (hours < 21) {
+        greetingEl.textContent = 'Good evening, M3';
+      } else {
+        greetingEl.textContent = 'Rest well, M3';
+      }
+    }
+
+    updateTime();
+    setInterval(updateTime, 1000);
+
+    // Voice button
+    const voiceBtn = document.getElementById('voice-btn');
+    const voiceStatus = document.getElementById('voice-status');
+    const transcript = document.getElementById('transcript');
+    let isListening = false;
+
+    voiceBtn.addEventListener('click', () => {
+      if (isListening) {
+        stopListening();
+      } else {
+        startListening();
+      }
+    });
+
+    function startListening() {
+      isListening = true;
+      voiceBtn.classList.add('listening');
+      voiceStatus.textContent = 'Listening...';
+      transcript.textContent = '';
+
+      // Simulate listening (would integrate with Web Speech API)
+      setTimeout(() => {
+        transcript.textContent = 'I heard you. How can I help?';
+        stopListening();
+      }, 3000);
+    }
+
+    function stopListening() {
+      isListening = false;
+      voiceBtn.classList.remove('listening');
+      voiceStatus.textContent = 'Tap to speak';
+    }
+
+    // Quick actions
+    document.querySelectorAll('.action-btn').forEach(btn => {
+      btn.addEventListener('click', () => {
+        const action = btn.dataset.action;
+        handleAction(action);
+      });
+    });
+
+    function handleAction(action) {
+      const responseArea = document.getElementById('response-area');
+      const responseText = document.getElementById('response-text');
+
+      switch (action) {
+        case 'call-rob':
+          responseText.textContent = 'Calling Rob now...';
+          break;
+        case 'play-music':
+          responseText.textContent = 'Playing your favorite music...';
+          break;
+        case 'read-book':
+          responseText.textContent = 'Would you like to continue where you left off?';
+          responseArea.classList.add('visible');
+          break;
+        case 'check-time':
+          const now = new Date();
+          const hours = now.getHours() % 12 || 12;
+          const minutes = now.getMinutes().toString().padStart(2, '0');
+          const ampm = now.getHours() >= 12 ? 'PM' : 'AM';
+          responseText.textContent = `It's ${hours}:${minutes} ${ampm}`;
+          break;
+      }
+
+      if (action !== 'read-book') {
+        transcript.textContent = responseText.textContent;
+      }
+    }
+
+    // Emergency button
+    document.getElementById('emergency-btn').addEventListener('click', () => {
+      if (confirm('This will alert Rob and emergency contacts. Continue?')) {
+        alert('Emergency alert sent. Help is on the way. Stay calm.');
+        // Would trigger actual emergency protocol
+      }
+    });
+
+    // Response buttons
+    document.getElementById('yes-btn').addEventListener('click', () => {
+      document.getElementById('response-area').classList.remove('visible');
+      document.getElementById('transcript').textContent = 'Resuming your audiobook...';
+    });
+
+    document.getElementById('no-btn').addEventListener('click', () => {
+      document.getElementById('response-area').classList.remove('visible');
+      document.getElementById('transcript').textContent = 'OK, what would you like instead?';
+    });
+  </script>
+</body>
+</html>
