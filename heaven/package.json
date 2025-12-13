@@ -1,23 +1,55 @@
 {
   "name": "heaven",
-  "version": "1.0.0",
+  "version": "2.0.0",
   "description": "NOIZY.AI Galaxy — Where Sound is the Soul of Everything",
-  "main": "worker.js",
+  "main": "apps/portal/worker.js",
+  "type": "module",
   "scripts": {
     "deploy": "wrangler deploy",
+    "deploy:staging": "wrangler deploy --env staging",
     "dev": "wrangler dev",
-    "tail": "wrangler tail"
+    "dev:local": "wrangler dev --local",
+    "tail": "wrangler tail",
+    "test": "vitest run",
+    "test:watch": "vitest",
+    "test:coverage": "vitest run --coverage",
+    "lint": "eslint .",
+    "typecheck": "tsc --noEmit",
+    "db:migrate": "wrangler d1 execute DB_REPAIRS --file=./db/schema.sql",
+    "db:migrate:local": "wrangler d1 execute DB_REPAIRS --local --file=./db/schema.sql",
+    "clean": "rm -rf node_modules .wrangler dist"
   },
   "keywords": [
     "noizy",
     "cloudflare",
     "workers",
     "voice-ai",
-    "gorunfree"
+    "gorunfree",
+    "accessibility",
+    "fish-music"
   ],
   "author": "Rob Plowman <rp@fishmusicinc.com>",
   "license": "UNLICENSED",
+  "private": true,
+  "engines": {
+    "node": ">=18.0.0"
+  },
   "devDependencies": {
-    "wrangler": "^3.0.0"
-  }
+    "@cloudflare/workers-types": "^4.20241127.0",
+    "@typescript-eslint/eslint-plugin": "^8.0.0",
+    "@typescript-eslint/parser": "^8.0.0",
+    "@vitest/coverage-v8": "^2.0.0",
+    "eslint": "^9.0.0",
+    "typescript": "^5.0.0",
+    "vitest": "^2.0.0",
+    "wrangler": "^3.91.0"
+  },
+  "repository": {
+    "type": "git",
+    "url": "https://github.com/NOIZYLAB-io/NOIZY.ai.git"
+  },
+  "bugs": {
+    "url": "https://github.com/NOIZYLAB-io/NOIZY.ai/issues"
+  },
+  "homepage": "https://noizy.ai"
 }

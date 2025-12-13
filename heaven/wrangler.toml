@@ -7,8 +7,13 @@
 #   ██║  ██║███████╗██║  ██║ ╚████╔╝ ███████╗██║ ╚████║
 #   ╚═╝  ╚═╝╚══════╝╚═╝  ╚═╝  ╚═══╝  ╚══════╝╚═╝  ╚═══╝
 #
-#   THE NOIZY.AI GALAXY — MASTER DEPLOYMENT CONFIG
+#   THE NOIZY.AI GALAXY — MASTER DEPLOYMENT CONFIG v2.0
 #   "Nobody Died. Everybody LIVES Here."
+#
+#   SECURITY NOTICE:
+#   - Account ID should be set via CLOUDFLARE_ACCOUNT_ID environment variable
+#   - API tokens should be stored as secrets (wrangler secret put)
+#   - Never commit sensitive credentials to version control
 #
 #   GORUNFREE - Rob Plowman + Claude - December 2025
 #
@@ -18,20 +23,23 @@ name = "heaven"
 compatibility_date = "2024-12-01"
 main = "apps/portal/worker.js"
 
-# Account & Zone
-account_id = "2446d788cc4280f5ea22a9948410c355"
-
 # ═══════════════════════════════════════════════════════════════════════════════
 # ROUTES — Map subdomains to workers
 # ═══════════════════════════════════════════════════════════════════════════════
 
 routes = [
   { pattern = "noizy.ai/*", zone_name = "noizy.ai" },
-  { pattern = "www.noizy.ai/*", zone_name = "noizy.ai" }
+  { pattern = "www.noizy.ai/*", zone_name = "noizy.ai" },
+  { pattern = "vox.noizy.ai/*", zone_name = "noizy.ai" },
+  { pattern = "codemaster.noizy.ai/*", zone_name = "noizy.ai" },
+  { pattern = "books.noizy.ai/*", zone_name = "noizy.ai" },
+  { pattern = "lab.noizy.ai/*", zone_name = "noizy.ai" },
+  { pattern = "admin.noizy.ai/*", zone_name = "noizy.ai" }
 ]
 
 # ═══════════════════════════════════════════════════════════════════════════════
 # D1 DATABASES
+# Use: wrangler d1 create <database-name>
 # ═══════════════════════════════════════════════════════════════════════════════
 
 [[d1_databases]]
@@ -51,6 +59,7 @@ database_id = "7b813205-fd12-4a23-84a6-ce83bc49ec70"
 
 # ═══════════════════════════════════════════════════════════════════════════════
 # KV NAMESPACES
+# Use: wrangler kv:namespace create <namespace-name>
 # ═══════════════════════════════════════════════════════════════════════════════
 
 [[kv_namespaces]]
@@ -73,28 +82,115 @@ id = "36120a47f04d409a89817d071f56b51d"
 binding = "KV_SUBMISSIONS"
 id = "6e888a017ebe4ba78ed7497c4929439b"
 
+[[kv_namespaces]]
+binding = "KV_CACHE"
+id = "cache-namespace-id"
+
 # ═══════════════════════════════════════════════════════════════════════════════
-# ENVIRONMENT VARIABLES
+# ENVIRONMENT VARIABLES (Non-sensitive)
+# For secrets, use: wrangler secret put <SECRET_NAME>
 # ═══════════════════════════════════════════════════════════════════════════════
 
 [vars]
 ENVIRONMENT = "production"
 GALAXY = "NOIZY.AI"
 GORUNFREE = "true"
+VERSION = "2.0.0"
+LOG_LEVEL = "info"
+
+# Rate limiting defaults (per minute)
+RATE_LIMIT_REQUESTS = "100"
+RATE_LIMIT_WINDOW_MS = "60000"
 
 # ═══════════════════════════════════════════════════════════════════════════════
-# ENVIRONMENT CONFIGS
+# SECRETS (Set via CLI, not in config)
+#
+# Required secrets for production:
+#   wrangler secret put ADMIN_SECRET     # Admin API authentication
+#   wrangler secret put CF_API_TOKEN     # Cloudflare API token for admin
+#   wrangler secret put ZONE_ID          # Cloudflare zone ID
+#
+# ═══════════════════════════════════════════════════════════════════════════════
+
+# ═══════════════════════════════════════════════════════════════════════════════
+# PRODUCTION ENVIRONMENT
 # ═══════════════════════════════════════════════════════════════════════════════
 
 [env.production]
 name = "heaven"
 routes = [
   { pattern = "noizy.ai/*", zone_name = "noizy.ai" },
-  { pattern = "www.noizy.ai/*", zone_name = "noizy.ai" }
+  { pattern = "www.noizy.ai/*", zone_name = "noizy.ai" },
+  { pattern = "vox.noizy.ai/*", zone_name = "noizy.ai" },
+  { pattern = "codemaster.noizy.ai/*", zone_name = "noizy.ai" },
+  { pattern = "books.noizy.ai/*", zone_name = "noizy.ai" },
+  { pattern = "lab.noizy.ai/*", zone_name = "noizy.ai" },
+  { pattern = "admin.noizy.ai/*", zone_name = "noizy.ai" }
 ]
+
+[env.production.vars]
+ENVIRONMENT = "production"
+LOG_LEVEL = "warn"
+
+# ═══════════════════════════════════════════════════════════════════════════════
+# STAGING ENVIRONMENT
+# ═══════════════════════════════════════════════════════════════════════════════
 
 [env.staging]
 name = "heaven-staging"
 routes = [
   { pattern = "staging.noizy.ai/*", zone_name = "noizy.ai" }
 ]
+
+[env.staging.vars]
+ENVIRONMENT = "staging"
+LOG_LEVEL = "debug"
+
+# ═══════════════════════════════════════════════════════════════════════════════
+# DEVELOPMENT ENVIRONMENT
+# ═══════════════════════════════════════════════════════════════════════════════
+
+[env.development]
+name = "heaven-dev"
+
+[env.development.vars]
+ENVIRONMENT = "development"
+LOG_LEVEL = "debug"
+
+# ═══════════════════════════════════════════════════════════════════════════════
+# BUILD & DEPLOYMENT SETTINGS
+# ═══════════════════════════════════════════════════════════════════════════════
+
+# Enable node.js compatibility
+node_compat = true
+
+# Logpush for production analytics
+# logpush = true
+
+# Tail workers for debugging
+# tail_consumers = []
+
+# ═══════════════════════════════════════════════════════════════════════════════
+# OBSERVABILITY
+# ═══════════════════════════════════════════════════════════════════════════════
+
+# Uncomment to enable Analytics Engine
+# [[analytics_engine_datasets]]
+# binding = "ANALYTICS"
+
+# ═══════════════════════════════════════════════════════════════════════════════
+# DURABLE OBJECTS (Future use)
+# ═══════════════════════════════════════════════════════════════════════════════
+
+# Uncomment when implementing Durable Objects
+# [[durable_objects.bindings]]
+# name = "SESSION"
+# class_name = "SessionDO"
+
+# [[migrations]]
+# tag = "v1"
+# new_classes = ["SessionDO"]
+
+# ═══════════════════════════════════════════════════════════════════════════════
+# END OF CONFIG
+# ═══════════════════════════════════════════════════════════════════════════════
