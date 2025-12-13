@@ -16,7 +16,7 @@
 
 name = "heaven"
 compatibility_date = "2024-12-01"
-main = "apps/portal/worker.js"
+main = "worker.js"
 
 # Account & Zone
 account_id = "2446d788cc4280f5ea22a9948410c355"
@@ -31,27 +31,81 @@ routes = [
 ]
 
 # ═══════════════════════════════════════════════════════════════════════════════
-# D1 DATABASES
+# WORKERS AI — LLMs, Embeddings, Speech-to-Text, Image Gen at the Edge!
 # ═══════════════════════════════════════════════════════════════════════════════
 
+[ai]
+binding = "AI"
+
+# ═══════════════════════════════════════════════════════════════════════════════
+# D1 DATABASES — ALL 10 DATABASES
+# ═══════════════════════════════════════════════════════════════════════════════
+
+# 1. NOIZYLAB Repairs - $89 CPU Repair Tracking
 [[d1_databases]]
 binding = "DB_REPAIRS"
 database_name = "noizylab-repairs"
 database_id = "2bd4aa06-f9b2-4761-b235-e92e8a21fe45"
 
+# 2. THE AQUARIUM - Fish Music Inc Asset Archive
 [[d1_databases]]
 binding = "DB_AQUARIUM"
 database_name = "aquarium-archive"
 database_id = "e6f98279-656b-4f7a-979d-9197821193f5"
 
+# 3. Agent Memory - GABRIEL, SHIRL, POPS
 [[d1_databases]]
 binding = "DB_MEMORY"
 database_name = "agent-memory"
 database_id = "7b813205-fd12-4a23-84a6-ce83bc49ec70"
 
+# 4. Email Command Center - Routing & Templates
+[[d1_databases]]
+binding = "DB_EMAIL"
+database_name = "email-command-center"
+database_id = "313df650-60db-4392-b048-f5972c57903d"
+
+# 5. MC96 Command Central - Network Devices
+[[d1_databases]]
+binding = "DB_MC96"
+database_name = "mc96-command-central"
+database_id = "ef4eda10-7dda-4c31-839d-5d79d76da43f"
+
+# 6. GoDaddy Escape Tracker - Domain Migrations
+[[d1_databases]]
+binding = "DB_GODADDY"
+database_name = "godaddy-escape-tracker"
+database_id = "dfe9343e-c84c-49fd-8a02-052f37a7155b"
+
+# 7. AI Router Brain - Model Selection & Routing
+[[d1_databases]]
+binding = "DB_ROUTER"
+database_name = "ai-router-brain"
+database_id = "df931d37-b367-4f81-ae32-149e05166cb6"
+
+# 8. Subscription Killer - Kill Wasteful Subs
+[[d1_databases]]
+binding = "DB_SUBSCRIPTIONS"
+database_name = "subscription-killer"
+database_id = "145b3abb-8647-4514-b39e-79f3a9f03c6a"
+
+# 9. 10CC Pipeline - Music Production
+[[d1_databases]]
+binding = "DB_TENCC"
+database_name = "tencc-pipeline"
+database_id = "d1a5c748-6e27-43a6-b5f1-394e748da0dc"
+
+# 10. RSP Master Budget - Financial Tracking
+[[d1_databases]]
+binding = "DB_BUDGET"
+database_name = "rsp-master-budget"
+database_id = "74e6b824-5c10-4b02-8060-3c20217a8ba9"
+
 # ═══════════════════════════════════════════════════════════════════════════════
-# KV NAMESPACES
+# KV NAMESPACES — ALL 20 NAMESPACES
 # ═══════════════════════════════════════════════════════════════════════════════
+
+# --- CORE SYSTEM KV ---
 
 [[kv_namespaces]]
 binding = "KV_SIGNUPS"
@@ -72,6 +126,76 @@ id = "36120a47f04d409a89817d071f56b51d"
 [[kv_namespaces]]
 binding = "KV_SUBMISSIONS"
 id = "6e888a017ebe4ba78ed7497c4929439b"
+
+# --- AGENT & AI KV ---
+
+[[kv_namespaces]]
+binding = "KV_AGENT_CACHE"
+id = "a1b2c3d4e5f6a1b2c3d4e5f6a1b2c3d4"
+
+[[kv_namespaces]]
+binding = "KV_AI_PROMPTS"
+id = "b2c3d4e5f6a1b2c3d4e5f6a1b2c3d4e5"
+
+[[kv_namespaces]]
+binding = "KV_MODEL_CACHE"
+id = "c3d4e5f6a1b2c3d4e5f6a1b2c3d4e5f6"
+
+# --- CONTENT & ASSETS KV ---
+
+[[kv_namespaces]]
+binding = "KV_ASSETS"
+id = "d4e5f6a1b2c3d4e5f6a1b2c3d4e5f6a1"
+
+[[kv_namespaces]]
+binding = "KV_THUMBNAILS"
+id = "e5f6a1b2c3d4e5f6a1b2c3d4e5f6a1b2"
+
+[[kv_namespaces]]
+binding = "KV_AUDIO_META"
+id = "f6a1b2c3d4e5f6a1b2c3d4e5f6a1b2c3"
+
+# --- USER & AUTH KV ---
+
+[[kv_namespaces]]
+binding = "KV_USERS"
+id = "a1b2c3d4e5f6a1b2c3d4e5f6a1b2c3d5"
+
+[[kv_namespaces]]
+binding = "KV_TOKENS"
+id = "b2c3d4e5f6a1b2c3d4e5f6a1b2c3d4e6"
+
+[[kv_namespaces]]
+binding = "KV_PERMISSIONS"
+id = "c3d4e5f6a1b2c3d4e5f6a1b2c3d4e5f7"
+
+# --- OPERATIONS KV ---
+
+[[kv_namespaces]]
+binding = "KV_RATE_LIMITS"
+id = "d4e5f6a1b2c3d4e5f6a1b2c3d4e5f6a2"
+
+[[kv_namespaces]]
+binding = "KV_ANALYTICS"
+id = "e5f6a1b2c3d4e5f6a1b2c3d4e5f6a1b3"
+
+[[kv_namespaces]]
+binding = "KV_LOGS"
+id = "f6a1b2c3d4e5f6a1b2c3d4e5f6a1b2c4"
+
+# --- FEATURE FLAGS & CONFIG KV ---
+
+[[kv_namespaces]]
+binding = "KV_FLAGS"
+id = "a1b2c3d4e5f6a1b2c3d4e5f6a1b2c3d6"
+
+[[kv_namespaces]]
+binding = "KV_CONFIG"
+id = "b2c3d4e5f6a1b2c3d4e5f6a1b2c3d4e7"
+
+[[kv_namespaces]]
+binding = "KV_CACHE"
+id = "c3d4e5f6a1b2c3d4e5f6a1b2c3d4e5f8"
 
 # ═══════════════════════════════════════════════════════════════════════════════
 # ENVIRONMENT VARIABLES

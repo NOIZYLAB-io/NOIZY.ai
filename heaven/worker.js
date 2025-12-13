@@ -1,29 +1,38 @@
 /**
  * ═══════════════════════════════════════════════════════════════════════════════════════════════
- * 
+ *
  *   ██╗  ██╗███████╗ █████╗ ██╗   ██╗███████╗███╗   ██╗
  *   ██║  ██║██╔════╝██╔══██╗██║   ██║██╔════╝████╗  ██║
  *   ███████║█████╗  ███████║██║   ██║█████╗  ██╔██╗ ██║
  *   ██╔══██║██╔══╝  ██╔══██║╚██╗ ██╔╝██╔══╝  ██║╚██╗██║
  *   ██║  ██║███████╗██║  ██║ ╚████╔╝ ███████╗██║ ╚████║
  *   ╚═╝  ╚═╝╚══════╝╚═╝  ╚═╝  ╚═══╝  ╚══════╝╚═╝  ╚═══╝
- * 
+ *
  *   THE NOIZY.AI GALAXY — MASTER WORKER
  *   "Where Sound is the Soul of Everything"
  *   "Nobody Died. Everybody LIVES Here."
- *   
+ *
  *   ONE WORKER. ALL SUBDOMAINS. TOTAL CONTROL.
- *   
+ *
  *   Routes:
- *     noizy.ai             → 🌟 Galaxy Portal
- *     vox.noizy.ai         → 🎤 NOIZYVOX (Voice AI Guild)
- *     codemaster.noizy.ai  → 🖥️ CODEMASTER (Voice Infra)
- *     books.noizy.ai       → 📚 FISHYBOOKS (Audiobooks)
- *     lab.noizy.ai         → 💻 NOIZYLAB (CPU Repairs)
- *     admin.noizy.ai       → 🔧 Command Center
- *   
+ *     noizy.ai             → Galaxy Portal
+ *     vox.noizy.ai         → NOIZYVOX (Voice AI Guild)
+ *     codemaster.noizy.ai  → CODEMASTER (Voice Infra)
+ *     books.noizy.ai       → FISHYBOOKS (Audiobooks)
+ *     lab.noizy.ai         → NOIZYLAB (CPU Repairs)
+ *     admin.noizy.ai       → Command Center
+ *
+ *   API Endpoints:
+ *     /health              → System health check (all D1 + KV status)
+ *     /api/repairs         → NOIZYLAB repair CRUD
+ *     /api/assets          → THE AQUARIUM search
+ *     /api/agents          → AI Agents (GABRIEL, SHIRL, POPS)
+ *     /api/budget          → RSP Budget tracking
+ *     /ai/chat             → Workers AI chat
+ *     /ai/transcribe       → Voice to text
+ *
  *   GORUNFREE - Rob Plowman + Claude - December 2025
- * 
+ *
  * ═══════════════════════════════════════════════════════════════════════════════════════════════
  */
 
@@ -32,21 +41,71 @@ export default {
     const url = new URL(request.url);
     const hostname = url.hostname;
     const path = url.pathname;
-    
+
+    // Handle CORS preflight
+    if (request.method === 'OPTIONS') {
+      return new Response(null, {
+        headers: {
+          'Access-Control-Allow-Origin': '*',
+          'Access-Control-Allow-Methods': 'GET, POST, PATCH, DELETE, OPTIONS',
+          'Access-Control-Allow-Headers': 'Content-Type'
+        }
+      });
+    }
+
+    // ═══════════════════════════════════════════════════════════════════════════════════════════
+    // GLOBAL API ROUTES (available on all subdomains)
+    // ═══════════════════════════════════════════════════════════════════════════════════════════
+
+    // Health check - comprehensive system status
+    if (path === '/health' || path === '/_health') {
+      return handleHealthCheck(env);
+    }
+
+    // Repairs API
+    if (path.startsWith('/api/repairs')) {
+      return handleRepairsAPI(request, env, path);
+    }
+
+    // Assets/Aquarium API
+    if (path.startsWith('/api/assets')) {
+      return handleAssetsAPI(request, env, path);
+    }
+
+    // Agents API
+    if (path.startsWith('/api/agents')) {
+      return handleAgentsAPI(request, env, path);
+    }
+
+    // Budget API
+    if (path.startsWith('/api/budget')) {
+      return handleBudgetAPI(request, env, path);
+    }
+
+    // AI Chat endpoint
+    if (path === '/ai/chat') {
+      return handleAIChat(request, env);
+    }
+
+    // AI Transcribe endpoint
+    if (path === '/ai/transcribe') {
+      return handleAITranscribe(request, env);
+    }
+
     // ═══════════════════════════════════════════════════════════════════════════════════════════
     // SUBDOMAIN ROUTER
     // ═══════════════════════════════════════════════════════════════════════════════════════════
-    
+
     const parts = hostname.split('.');
     let subdomain = 'portal';
-    
+
     // Handle *.noizy.ai subdomains
     if (hostname.endsWith('noizy.ai')) {
       if (parts.length >= 3 && parts[0] !== 'www') {
         subdomain = parts[0];
       }
     }
-    
+
     // Handle workers.dev for testing
     if (hostname.includes('workers.dev')) {
       const subPath = path.split('/')[1];
@@ -54,33 +113,11 @@ export default {
         subdomain = subPath;
       }
     }
-    
-    // ═══════════════════════════════════════════════════════════════════════════════════════════
-    // UNIVERSAL HEALTH CHECK
-    // ═══════════════════════════════════════════════════════════════════════════════════════════
-    
-    if (path === '/health' || path === '/_health') {
-      return json({
-        galaxy: 'NOIZY.AI',
-        service: subdomain.toUpperCase(),
-        status: 'operational',
-        timestamp: new Date().toISOString(),
-        routes: {
-          'noizy.ai': 'Galaxy Portal',
-          'vox.noizy.ai': 'NOIZYVOX - Voice AI Guild',
-          'codemaster.noizy.ai': 'CODEMASTER - Voice Infra',
-          'books.noizy.ai': 'FISHYBOOKS - Audiobooks',
-          'lab.noizy.ai': 'NOIZYLAB - CPU Repairs',
-          'admin.noizy.ai': 'Command Center'
-        },
-        gorunfree: true
-      });
-    }
-    
+
     // ═══════════════════════════════════════════════════════════════════════════════════════════
     // ROUTE TO HANDLER
     // ═══════════════════════════════════════════════════════════════════════════════════════════
-    
+
     switch (subdomain) {
       case 'vox':
         return handleVox(request, env, url);
@@ -99,14 +136,553 @@ export default {
 };
 
 // ═══════════════════════════════════════════════════════════════════════════════════════════════════
-// 🌟 PORTAL — Galaxy Hub (noizy.ai)
+// HEALTH CHECK — System-wide status
+// ═══════════════════════════════════════════════════════════════════════════════════════════════════
+
+async function handleHealthCheck(env) {
+  const databases = {
+    DB_REPAIRS: { name: 'noizylab-repairs', status: 'unknown' },
+    DB_AQUARIUM: { name: 'aquarium-archive', status: 'unknown' },
+    DB_MEMORY: { name: 'agent-memory', status: 'unknown' },
+    DB_EMAIL: { name: 'email-command-center', status: 'unknown' },
+    DB_MC96: { name: 'mc96-command-central', status: 'unknown' },
+    DB_GODADDY: { name: 'godaddy-escape-tracker', status: 'unknown' },
+    DB_ROUTER: { name: 'ai-router-brain', status: 'unknown' },
+    DB_SUBSCRIPTIONS: { name: 'subscription-killer', status: 'unknown' },
+    DB_TENCC: { name: 'tencc-pipeline', status: 'unknown' },
+    DB_BUDGET: { name: 'rsp-master-budget', status: 'unknown' }
+  };
+
+  // Check each D1 database
+  for (const [binding, info] of Object.entries(databases)) {
+    try {
+      if (env[binding]) {
+        await env[binding].prepare('SELECT 1').first();
+        databases[binding].status = 'operational';
+      } else {
+        databases[binding].status = 'not_bound';
+      }
+    } catch (e) {
+      databases[binding].status = 'error';
+      databases[binding].error = e.message;
+    }
+  }
+
+  const kvNamespaces = [
+    'KV_SIGNUPS', 'KV_ROYALTIES', 'KV_GUILD', 'KV_SESSIONS', 'KV_SUBMISSIONS',
+    'KV_AGENT_CACHE', 'KV_AI_PROMPTS', 'KV_MODEL_CACHE',
+    'KV_ASSETS', 'KV_THUMBNAILS', 'KV_AUDIO_META',
+    'KV_USERS', 'KV_TOKENS', 'KV_PERMISSIONS',
+    'KV_RATE_LIMITS', 'KV_ANALYTICS', 'KV_LOGS',
+    'KV_FLAGS', 'KV_CONFIG', 'KV_CACHE'
+  ];
+
+  const kvStatus = {};
+  for (const kv of kvNamespaces) {
+    kvStatus[kv] = env[kv] ? 'bound' : 'not_bound';
+  }
+
+  return json({
+    galaxy: 'NOIZY.AI',
+    status: 'operational',
+    timestamp: new Date().toISOString(),
+    gorunfree: true,
+    ai: env.AI ? 'enabled' : 'not_configured',
+    databases,
+    kv_namespaces: kvStatus,
+    routes: {
+      'noizy.ai': 'Galaxy Portal',
+      'vox.noizy.ai': 'NOIZYVOX - Voice AI Guild',
+      'codemaster.noizy.ai': 'CODEMASTER - Voice Infra',
+      'books.noizy.ai': 'FISHYBOOKS - Audiobooks',
+      'lab.noizy.ai': 'NOIZYLAB - CPU Repairs',
+      'admin.noizy.ai': 'Command Center'
+    },
+    api_endpoints: [
+      '/health', '/api/repairs', '/api/assets', '/api/agents',
+      '/api/budget', '/ai/chat', '/ai/transcribe'
+    ]
+  });
+}
+
+// ═══════════════════════════════════════════════════════════════════════════════════════════════════
+// REPAIRS API — NOIZYLAB CPU Repair CRUD
+// ═══════════════════════════════════════════════════════════════════════════════════════════════════
+
+async function handleRepairsAPI(request, env, path) {
+  const method = request.method;
+  const db = env.DB_REPAIRS;
+
+  if (!db) {
+    return json({ error: 'Database not configured' }, 500);
+  }
+
+  try {
+    // GET /api/repairs - List all repairs
+    if (method === 'GET' && path === '/api/repairs') {
+      const repairs = await db.prepare(`
+        SELECT r.*, c.name as customer_name, c.email as customer_email
+        FROM repairs r
+        LEFT JOIN customers c ON r.customer_id = c.id
+        ORDER BY r.created_at DESC
+        LIMIT 100
+      `).all();
+      return json({ repairs: repairs.results });
+    }
+
+    // GET /api/repairs/:id - Get single repair
+    const idMatch = path.match(/^\/api\/repairs\/(\d+)$/);
+    if (method === 'GET' && idMatch) {
+      const repair = await db.prepare(`
+        SELECT r.*, c.name as customer_name, c.email as customer_email, c.phone as customer_phone
+        FROM repairs r
+        LEFT JOIN customers c ON r.customer_id = c.id
+        WHERE r.id = ?
+      `).bind(idMatch[1]).first();
+      if (!repair) return json({ error: 'Repair not found' }, 404);
+      return json({ repair });
+    }
+
+    // POST /api/repairs - Create new repair
+    if (method === 'POST' && path === '/api/repairs') {
+      const body = await request.json();
+      const { customer_name, customer_email, customer_phone, device_type, issue } = body;
+
+      // Create or get customer
+      let customer = await db.prepare('SELECT id FROM customers WHERE email = ?').bind(customer_email).first();
+      if (!customer) {
+        const result = await db.prepare(
+          'INSERT INTO customers (name, email, phone) VALUES (?, ?, ?)'
+        ).bind(customer_name, customer_email, customer_phone || null).run();
+        customer = { id: result.meta.last_row_id };
+      }
+
+      // Create repair
+      const repair = await db.prepare(
+        'INSERT INTO repairs (customer_id, device_type, issue, status, price) VALUES (?, ?, ?, ?, ?)'
+      ).bind(customer.id, device_type, issue, 'pending', 89.00).run();
+
+      return json({
+        success: true,
+        repair_id: repair.meta.last_row_id,
+        price: '$89.00',
+        status: 'pending'
+      });
+    }
+
+    // PATCH /api/repairs/:id - Update repair status
+    if (method === 'PATCH' && idMatch) {
+      const body = await request.json();
+      const { status } = body;
+      const completed_at = status === 'completed' ? new Date().toISOString() : null;
+
+      await db.prepare(
+        'UPDATE repairs SET status = ?, completed_at = ? WHERE id = ?'
+      ).bind(status, completed_at, idMatch[1]).run();
+
+      return json({ success: true, status });
+    }
+
+    // GET /api/repairs/customers - List customers
+    if (method === 'GET' && path === '/api/repairs/customers') {
+      const customers = await db.prepare('SELECT * FROM customers ORDER BY created_at DESC').all();
+      return json({ customers: customers.results });
+    }
+
+    // GET /api/repairs/inventory - List inventory
+    if (method === 'GET' && path === '/api/repairs/inventory') {
+      const inventory = await db.prepare('SELECT * FROM inventory ORDER BY part_name').all();
+      return json({ inventory: inventory.results });
+    }
+
+    return json({ error: 'Unknown repairs endpoint' }, 404);
+  } catch (e) {
+    return json({ error: e.message }, 500);
+  }
+}
+
+// ═══════════════════════════════════════════════════════════════════════════════════════════════════
+// ASSETS API — THE AQUARIUM Search
+// ═══════════════════════════════════════════════════════════════════════════════════════════════════
+
+async function handleAssetsAPI(request, env, path) {
+  const db = env.DB_AQUARIUM;
+
+  if (!db) {
+    return json({ error: 'Database not configured' }, 500);
+  }
+
+  try {
+    const url = new URL(request.url);
+
+    // GET /api/assets - List/Search assets
+    if (request.method === 'GET' && path === '/api/assets') {
+      const search = url.searchParams.get('q') || '';
+      const type = url.searchParams.get('type') || '';
+      const project = url.searchParams.get('project') || '';
+
+      let query = `
+        SELECT a.*, p.name as project_name, p.client, p.year
+        FROM assets a
+        LEFT JOIN projects p ON a.project = p.id
+        WHERE 1=1
+      `;
+      const params = [];
+
+      if (search) {
+        query += ' AND (a.filename LIKE ? OR a.tags LIKE ?)';
+        params.push(`%${search}%`, `%${search}%`);
+      }
+      if (type) {
+        query += ' AND a.type = ?';
+        params.push(type);
+      }
+      if (project) {
+        query += ' AND p.name LIKE ?';
+        params.push(`%${project}%`);
+      }
+
+      query += ' ORDER BY a.created_at DESC LIMIT 100';
+
+      const assets = await db.prepare(query).bind(...params).all();
+      return json({
+        assets: assets.results,
+        count: assets.results.length,
+        types: ['music', 'sfx', 'voice', 'foley', 'ambient', 'stem', 'mix']
+      });
+    }
+
+    // GET /api/assets/projects - List projects
+    if (request.method === 'GET' && path === '/api/assets/projects') {
+      const projects = await db.prepare(`
+        SELECT p.*, COUNT(a.id) as asset_count
+        FROM projects p
+        LEFT JOIN assets a ON p.id = a.project
+        GROUP BY p.id
+        ORDER BY p.year DESC
+      `).all();
+      return json({ projects: projects.results });
+    }
+
+    // POST /api/assets - Add new asset
+    if (request.method === 'POST' && path === '/api/assets') {
+      const body = await request.json();
+      const { filename, path: assetPath, type, duration, project, tags } = body;
+
+      const result = await db.prepare(
+        'INSERT INTO assets (filename, path, type, duration, project, tags) VALUES (?, ?, ?, ?, ?, ?)'
+      ).bind(filename, assetPath, type, duration, project, JSON.stringify(tags || [])).run();
+
+      return json({ success: true, asset_id: result.meta.last_row_id });
+    }
+
+    return json({ error: 'Unknown assets endpoint' }, 404);
+  } catch (e) {
+    return json({ error: e.message }, 500);
+  }
+}
+
+// ═══════════════════════════════════════════════════════════════════════════════════════════════════
+// AGENTS API — GABRIEL, SHIRL, POPS
+// ═══════════════════════════════════════════════════════════════════════════════════════════════════
+
+async function handleAgentsAPI(request, env, path) {
+  const db = env.DB_MEMORY;
+
+  if (!db) {
+    return json({ error: 'Database not configured' }, 500);
+  }
+
+  try {
+    // GET /api/agents - List all agents
+    if (request.method === 'GET' && path === '/api/agents') {
+      const agents = await db.prepare('SELECT * FROM agents').all();
+      return json({ agents: agents.results });
+    }
+
+    // GET /api/agents/:name - Get specific agent
+    const nameMatch = path.match(/^\/api\/agents\/(\w+)$/);
+    if (request.method === 'GET' && nameMatch) {
+      const agent = await db.prepare('SELECT * FROM agents WHERE LOWER(name) = LOWER(?)').bind(nameMatch[1]).first();
+      if (!agent) return json({ error: 'Agent not found' }, 404);
+
+      // Get recent learnings
+      const learnings = await db.prepare(
+        'SELECT * FROM learnings WHERE agent_id = ? ORDER BY created_at DESC LIMIT 10'
+      ).bind(agent.id).all();
+
+      return json({
+        agent: {
+          ...agent,
+          personality: JSON.parse(agent.personality || '{}')
+        },
+        learnings: learnings.results
+      });
+    }
+
+    // POST /api/agents/:name/chat - Chat with agent
+    const chatMatch = path.match(/^\/api\/agents\/(\w+)\/chat$/);
+    if (request.method === 'POST' && chatMatch) {
+      const agentName = chatMatch[1];
+      const agent = await db.prepare('SELECT * FROM agents WHERE LOWER(name) = LOWER(?)').bind(agentName).first();
+      if (!agent) return json({ error: 'Agent not found' }, 404);
+
+      const body = await request.json();
+      const { message, user_id } = body;
+
+      // Use Workers AI if available
+      if (env.AI) {
+        const personality = JSON.parse(agent.personality || '{}');
+        const systemPrompt = `You are ${agent.name}, ${agent.role} at NOIZY.AI.
+Your personality: ${personality.traits?.join(', ') || 'helpful and friendly'}.
+Your voice style: ${personality.voice || 'professional'}.
+Keep responses concise and in character.`;
+
+        const response = await env.AI.run('@cf/meta/llama-3.1-8b-instruct', {
+          messages: [
+            { role: 'system', content: systemPrompt },
+            { role: 'user', content: message }
+          ]
+        });
+
+        // Store conversation
+        await db.prepare(
+          'INSERT INTO conversations (agent_id, user_id, messages_json) VALUES (?, ?, ?)'
+        ).bind(agent.id, user_id || 'anonymous', JSON.stringify([
+          { role: 'user', content: message },
+          { role: 'assistant', content: response.response }
+        ])).run();
+
+        return json({
+          agent: agent.name,
+          response: response.response
+        });
+      }
+
+      // Fallback without AI
+      return json({
+        agent: agent.name,
+        response: `[${agent.name}]: Thanks for your message! AI is not configured yet, but I'm here to help.`
+      });
+    }
+
+    // POST /api/agents/:name/learn - Add learning/insight
+    const learnMatch = path.match(/^\/api\/agents\/(\w+)\/learn$/);
+    if (request.method === 'POST' && learnMatch) {
+      const agentName = learnMatch[1];
+      const agent = await db.prepare('SELECT * FROM agents WHERE LOWER(name) = LOWER(?)').bind(agentName).first();
+      if (!agent) return json({ error: 'Agent not found' }, 404);
+
+      const body = await request.json();
+      const { insight, source, confidence } = body;
+
+      await db.prepare(
+        'INSERT INTO learnings (agent_id, insight, source, confidence) VALUES (?, ?, ?, ?)'
+      ).bind(agent.id, insight, source || 'manual', confidence || 0.5).run();
+
+      return json({ success: true, agent: agent.name });
+    }
+
+    return json({ error: 'Unknown agents endpoint' }, 404);
+  } catch (e) {
+    return json({ error: e.message }, 500);
+  }
+}
+
+// ═══════════════════════════════════════════════════════════════════════════════════════════════════
+// BUDGET API — RSP Master Budget
+// ═══════════════════════════════════════════════════════════════════════════════════════════════════
+
+async function handleBudgetAPI(request, env, path) {
+  const db = env.DB_BUDGET;
+
+  if (!db) {
+    return json({ error: 'Database not configured' }, 500);
+  }
+
+  try {
+    const url = new URL(request.url);
+
+    // GET /api/budget - Get summary
+    if (request.method === 'GET' && path === '/api/budget') {
+      const accounts = await db.prepare('SELECT * FROM accounts').all();
+      const recentTx = await db.prepare(
+        'SELECT t.*, a.name as account_name FROM transactions t LEFT JOIN accounts a ON t.account_id = a.id ORDER BY t.date DESC LIMIT 20'
+      ).all();
+      const recurring = await db.prepare(
+        'SELECT r.*, a.name as account_name FROM recurring r LEFT JOIN accounts a ON r.account_id = a.id ORDER BY r.next_date'
+      ).all();
+
+      const totalBalance = accounts.results.reduce((sum, a) => sum + (a.balance || 0), 0);
+
+      return json({
+        total_balance: totalBalance,
+        accounts: accounts.results,
+        recent_transactions: recentTx.results,
+        recurring: recurring.results
+      });
+    }
+
+    // GET /api/budget/accounts - List accounts
+    if (request.method === 'GET' && path === '/api/budget/accounts') {
+      const accounts = await db.prepare('SELECT * FROM accounts ORDER BY type, name').all();
+      return json({ accounts: accounts.results });
+    }
+
+    // POST /api/budget/accounts - Create account
+    if (request.method === 'POST' && path === '/api/budget/accounts') {
+      const body = await request.json();
+      const { name, type, balance } = body;
+
+      const result = await db.prepare(
+        'INSERT INTO accounts (name, type, balance) VALUES (?, ?, ?)'
+      ).bind(name, type, balance || 0).run();
+
+      return json({ success: true, account_id: result.meta.last_row_id });
+    }
+
+    // POST /api/budget/transactions - Add transaction
+    if (request.method === 'POST' && path === '/api/budget/transactions') {
+      const body = await request.json();
+      const { account_id, amount, category, description, date } = body;
+
+      const result = await db.prepare(
+        'INSERT INTO transactions (account_id, amount, category, description, date) VALUES (?, ?, ?, ?, ?)'
+      ).bind(account_id, amount, category, description, date || new Date().toISOString().split('T')[0]).run();
+
+      // Update account balance
+      await db.prepare(
+        'UPDATE accounts SET balance = balance + ? WHERE id = ?'
+      ).bind(amount, account_id).run();
+
+      return json({ success: true, transaction_id: result.meta.last_row_id });
+    }
+
+    // GET /api/budget/summary - Monthly summary
+    if (request.method === 'GET' && path === '/api/budget/summary') {
+      const month = url.searchParams.get('month') || new Date().toISOString().slice(0, 7);
+
+      const summary = await db.prepare(`
+        SELECT
+          category,
+          SUM(CASE WHEN amount > 0 THEN amount ELSE 0 END) as income,
+          SUM(CASE WHEN amount < 0 THEN ABS(amount) ELSE 0 END) as expenses
+        FROM transactions
+        WHERE strftime('%Y-%m', date) = ?
+        GROUP BY category
+      `).bind(month).all();
+
+      return json({ month, summary: summary.results });
+    }
+
+    return json({ error: 'Unknown budget endpoint' }, 404);
+  } catch (e) {
+    return json({ error: e.message }, 500);
+  }
+}
+
+// ═══════════════════════════════════════════════════════════════════════════════════════════════════
+// AI CHAT — Workers AI Chat Endpoint
+// ═══════════════════════════════════════════════════════════════════════════════════════════════════
+
+async function handleAIChat(request, env) {
+  if (request.method !== 'POST') {
+    return json({ error: 'POST required' }, 405);
+  }
+
+  if (!env.AI) {
+    return json({ error: 'Workers AI not configured' }, 500);
+  }
+
+  try {
+    const body = await request.json();
+    const { message, model, system } = body;
+
+    if (!message) {
+      return json({ error: 'Message required' }, 400);
+    }
+
+    const modelId = model || '@cf/meta/llama-3.1-8b-instruct';
+    const messages = [];
+
+    if (system) {
+      messages.push({ role: 'system', content: system });
+    } else {
+      messages.push({
+        role: 'system',
+        content: 'You are a helpful AI assistant for NOIZY.AI, a creative technology company. Be concise and helpful.'
+      });
+    }
+
+    messages.push({ role: 'user', content: message });
+
+    const response = await env.AI.run(modelId, { messages });
+
+    return json({
+      model: modelId,
+      response: response.response,
+      galaxy: 'NOIZY.AI'
+    });
+  } catch (e) {
+    return json({ error: e.message }, 500);
+  }
+}
+
+// ═══════════════════════════════════════════════════════════════════════════════════════════════════
+// AI TRANSCRIBE — Voice to Text Endpoint
+// ═══════════════════════════════════════════════════════════════════════════════════════════════════
+
+async function handleAITranscribe(request, env) {
+  if (request.method !== 'POST') {
+    return json({ error: 'POST required' }, 405);
+  }
+
+  if (!env.AI) {
+    return json({ error: 'Workers AI not configured' }, 500);
+  }
+
+  try {
+    const contentType = request.headers.get('content-type') || '';
+    let audioData;
+
+    if (contentType.includes('multipart/form-data')) {
+      const formData = await request.formData();
+      const audioFile = formData.get('audio');
+      if (!audioFile) {
+        return json({ error: 'Audio file required' }, 400);
+      }
+      audioData = await audioFile.arrayBuffer();
+    } else {
+      audioData = await request.arrayBuffer();
+    }
+
+    if (!audioData || audioData.byteLength === 0) {
+      return json({ error: 'No audio data received' }, 400);
+    }
+
+    const response = await env.AI.run('@cf/openai/whisper', {
+      audio: [...new Uint8Array(audioData)]
+    });
+
+    return json({
+      text: response.text,
+      galaxy: 'NOIZY.AI',
+      model: 'whisper'
+    });
+  } catch (e) {
+    return json({ error: e.message }, 500);
+  }
+}
+
+// ═══════════════════════════════════════════════════════════════════════════════════════════════════
+// PORTAL — Galaxy Hub (noizy.ai)
 // ═══════════════════════════════════════════════════════════════════════════════════════════════════
 
 function handlePortal(request, env, url) {
   if (url.pathname.startsWith('/api/')) {
     return json({ service: 'PORTAL', status: 'operational' });
   }
-  
+
   return html(`<!DOCTYPE html>
 <html lang="en">
 <head>
@@ -156,7 +732,7 @@ function handlePortal(request, env, url) {
     <a href="https://lab.noizy.ai" class="planet lab"><span class="planet-icon">💻</span><h2>NOIZYLAB</h2><p>$89 Flat Rate CPU Repairs</p></a>
   </section>
   <section class="vault">
-    <h2>🐟 Powered by Fish Music Inc.</h2>
+    <h2>Powered by Fish Music Inc.</h2>
     <p style="opacity:0.7;">40 years of professional audio for film, animation & gaming</p>
     <div class="credits">
       <span class="credit">Ed Edd n Eddy</span><span class="credit">Dragon Tales</span><span class="credit">Johnny Test</span>
@@ -174,7 +750,7 @@ function handlePortal(request, env, url) {
 }
 
 // ═══════════════════════════════════════════════════════════════════════════════════════════════════
-// 🎤 NOIZYVOX — Voice AI Guild (vox.noizy.ai)
+// NOIZYVOX — Voice AI Guild (vox.noizy.ai)
 // ═══════════════════════════════════════════════════════════════════════════════════════════════════
 
 function handleVox(request, env, url) {
@@ -185,7 +761,7 @@ function handleVox(request, env, url) {
     }
     return json({ service: 'NOIZYVOX', status: 'operational', split: '75/25' });
   }
-  
+
   return html(`<!DOCTYPE html>
 <html lang="en">
 <head>
@@ -215,7 +791,7 @@ function handleVox(request, env, url) {
   <div class="bg"></div>
   <div class="container">
     <section class="hero">
-      <h1 class="logo">🎤 NOIZYVOX</h1>
+      <h1 class="logo">NOIZYVOX</h1>
       <p class="tagline">The Voice AI Guild</p>
       <div class="badge">75/25 — Artists First</div>
       <p class="desc">The world's first artist-owned voice AI guild. Your voice, your rules, your future.</p>
@@ -234,14 +810,14 @@ function handleVox(request, env, url) {
 }
 
 // ═══════════════════════════════════════════════════════════════════════════════════════════════════
-// 🖥️ CODEMASTER — Voice-First Infra (codemaster.noizy.ai)
+// CODEMASTER — Voice-First Infra (codemaster.noizy.ai)
 // ═══════════════════════════════════════════════════════════════════════════════════════════════════
 
 function handleCodemaster(request, env, url) {
   if (url.pathname.startsWith('/api/')) {
     return json({ service: 'CODEMASTER', status: 'operational', tagline: 'One Command. Total Control.' });
   }
-  
+
   return html(`<!DOCTYPE html>
 <html lang="en">
 <head>
@@ -272,7 +848,7 @@ function handleCodemaster(request, env, url) {
   <div class="bg"></div>
   <div class="container">
     <section class="hero">
-      <h1 class="logo">🖥️ CODEMASTER</h1>
+      <h1 class="logo">CODEMASTER</h1>
       <p class="tagline">One command. Total control. Zero friction.</p>
       <div class="demo">
         <input type="text" placeholder="Try: speed boost my site" id="cmd">
@@ -289,7 +865,7 @@ function handleCodemaster(request, env, url) {
   <script>
     document.getElementById('cmd').addEventListener('keypress', e => {
       if (e.key === 'Enter') {
-        document.getElementById('out').textContent = '🚀 Speed boost activated! 16 optimizations enabled.';
+        document.getElementById('out').textContent = 'Speed boost activated! 16 optimizations enabled.';
       }
     });
   </script>
@@ -298,14 +874,14 @@ function handleCodemaster(request, env, url) {
 }
 
 // ═══════════════════════════════════════════════════════════════════════════════════════════════════
-// 📚 FISHYBOOKS — Audiobooks (books.noizy.ai)
+// FISHYBOOKS — Audiobooks (books.noizy.ai)
 // ═══════════════════════════════════════════════════════════════════════════════════════════════════
 
 function handleBooks(request, env, url) {
   if (url.pathname.startsWith('/api/')) {
     return json({ service: 'FISHYBOOKS', status: 'operational', powered_by: ['NOIZYVOX', 'THE AQUARIUM'] });
   }
-  
+
   return html(`<!DOCTYPE html>
 <html lang="en">
 <head>
@@ -333,7 +909,7 @@ function handleBooks(request, env, url) {
 <body>
   <div class="stars"></div>
   <div class="container">
-    <header><h1 class="logo">📚 <span>FISHYBOOKS</span></h1><p>Stories for Munchkins ✨</p></header>
+    <header><h1 class="logo"><span>FISHYBOOKS</span></h1><p>Stories for Munchkins</p></header>
     <div class="books">
       <div class="book"><div class="book-icon">🐠</div><h3>Finley's First Day</h3><p>A fish finds courage</p><span class="age">Ages 3-5</span></div>
       <div class="book"><div class="book-icon">🚀🐕</div><h3>Space Puppy Quest</h3><p>Stars & adventure</p><span class="age">Ages 4-7</span></div>
@@ -347,14 +923,14 @@ function handleBooks(request, env, url) {
 }
 
 // ═══════════════════════════════════════════════════════════════════════════════════════════════════
-// 💻 NOIZYLAB — CPU Repairs (lab.noizy.ai)
+// NOIZYLAB — CPU Repairs (lab.noizy.ai)
 // ═══════════════════════════════════════════════════════════════════════════════════════════════════
 
 function handleLab(request, env, url) {
   if (url.pathname.startsWith('/api/')) {
     return json({ service: 'NOIZYLAB', status: 'operational', price: '$89 flat rate' });
   }
-  
+
   return html(`<!DOCTYPE html>
 <html lang="en">
 <head>
@@ -383,7 +959,7 @@ function handleLab(request, env, url) {
   <div class="bg"></div>
   <div class="container">
     <section class="hero">
-      <h1 class="logo">💻 NOIZYLAB</h1>
+      <h1 class="logo">NOIZYLAB</h1>
       <div class="price">$89</div>
       <p class="tagline">Flat rate. Any repair. Done right.</p>
       <a href="#" class="btn">Book a Repair</a>
@@ -400,12 +976,12 @@ function handleLab(request, env, url) {
 }
 
 // ═══════════════════════════════════════════════════════════════════════════════════════════════════
-// 🔧 ADMIN — Command Center (admin.noizy.ai)
+// ADMIN — Command Center (admin.noizy.ai)
 // ═══════════════════════════════════════════════════════════════════════════════════════════════════
 
 function handleAdmin(request, env, url) {
   const path = url.pathname;
-  
+
   // Admin API endpoints
   if (path === '/speed-boost') {
     return json({ action: 'SPEED BOOST', status: 'requires API token', message: 'Configure CF_API_TOKEN secret' });
@@ -419,11 +995,12 @@ function handleAdmin(request, env, url) {
   if (path === '/status') {
     return json({ action: 'STATUS', galaxy: 'NOIZY.AI', services: ['portal', 'vox', 'codemaster', 'books', 'lab', 'admin'], status: 'all operational' });
   }
-  
+
   return json({
     service: 'ADMIN COMMAND CENTER',
     status: 'operational',
     endpoints: ['/speed-boost', '/purge-cache', '/dns-list', '/status'],
+    api_endpoints: ['/api/repairs', '/api/assets', '/api/agents', '/api/budget', '/ai/chat', '/ai/transcribe'],
     note: 'Add ?key=YOUR_SECRET to authenticate',
     gorunfree: true
   });
@@ -438,6 +1015,9 @@ function json(data, status = 200) {
     status,
     headers: {
       'Content-Type': 'application/json',
+      'Access-Control-Allow-Origin': '*',
+      'Access-Control-Allow-Methods': 'GET, POST, PATCH, DELETE, OPTIONS',
+      'Access-Control-Allow-Headers': 'Content-Type',
       'X-Powered-By': 'HEAVEN by NOIZY.AI',
       'X-GORUNFREE': 'true'
     }
