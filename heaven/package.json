@@ -1,23 +1,51 @@
 {
   "name": "heaven",
-  "version": "1.0.0",
-  "description": "NOIZY.AI Galaxy — Where Sound is the Soul of Everything",
+  "version": "2.0.0",
+  "description": "NOIZY.AI Galaxy — Where Sound is the Soul of Everything — GORUNFREE",
   "main": "worker.js",
+  "type": "module",
   "scripts": {
     "deploy": "wrangler deploy",
-    "dev": "wrangler dev",
-    "tail": "wrangler tail"
+    "deploy:production": "wrangler deploy --env production",
+    "deploy:staging": "wrangler deploy --env staging",
+    "dev": "wrangler dev --local",
+    "dev:remote": "wrangler dev",
+    "tail": "wrangler tail",
+    "tail:production": "wrangler tail --env production",
+    "types": "wrangler types",
+    "kv:list": "wrangler kv:namespace list",
+    "d1:list": "wrangler d1 list",
+    "d1:migrations": "wrangler d1 migrations apply DB_REPAIRS",
+    "secret:add": "wrangler secret put",
+    "pages": "wrangler pages",
+    "status": "curl -s https://noizy.ai/health | jq",
+    "galaxy:status": "echo '🌟 Checking NOIZY.AI Galaxy...' && curl -s https://noizy.ai/health && curl -s https://vox.noizy.ai/health && curl -s https://codemaster.noizy.ai/health && curl -s https://books.noizy.ai/health && curl -s https://lab.noizy.ai/health",
+    "gorunfree": "npm run deploy && npm run status",
+    "speed": "wrangler deployments list && echo '⚡ GORUNFREE Speed Check Complete'"
   },
   "keywords": [
     "noizy",
     "cloudflare",
     "workers",
     "voice-ai",
-    "gorunfree"
+    "gorunfree",
+    "audio",
+    "voice-first",
+    "accessibility",
+    "fish-music",
+    "serverless",
+    "edge-computing"
   ],
   "author": "Rob Plowman <rp@fishmusicinc.com>",
   "license": "UNLICENSED",
+  "repository": {
+    "type": "git",
+    "url": "https://github.com/NOIZYLAB-io/NOIZY.ai"
+  },
+  "engines": {
+    "node": ">=18.0.0"
+  },
   "devDependencies": {
-    "wrangler": "^3.0.0"
+    "wrangler": "^3.99.0"
   }
 }

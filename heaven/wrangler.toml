@@ -7,7 +7,7 @@
 #   ██║  ██║███████╗██║  ██║ ╚████╔╝ ███████╗██║ ╚████║
 #   ╚═╝  ╚═╝╚══════╝╚═╝  ╚═╝  ╚═══╝  ╚══════╝╚═╝  ╚═══╝
 #
-#   THE NOIZY.AI GALAXY — MASTER DEPLOYMENT CONFIG
+#   THE NOIZY.AI GALAXY — MASTER DEPLOYMENT CONFIG v2.0
 #   "Nobody Died. Everybody LIVES Here."
 #
 #   GORUNFREE - Rob Plowman + Claude - December 2025
@@ -15,11 +15,19 @@
 # ═══════════════════════════════════════════════════════════════════════════════
 
 name = "heaven"
+main = "worker.js"
 compatibility_date = "2024-12-01"
-main = "apps/portal/worker.js"
+compatibility_flags = ["nodejs_compat"]
 
 # Account & Zone
 account_id = "2446d788cc4280f5ea22a9948410c355"
+
+# ═══════════════════════════════════════════════════════════════════════════════
+# SMART PLACEMENT — Let Cloudflare optimize worker location
+# ═══════════════════════════════════════════════════════════════════════════════
+
+[placement]
+mode = "smart"
 
 # ═══════════════════════════════════════════════════════════════════════════════
 # ROUTES — Map subdomains to workers
@@ -27,8 +35,25 @@ account_id = "2446d788cc4280f5ea22a9948410c355"
 
 routes = [
   { pattern = "noizy.ai/*", zone_name = "noizy.ai" },
-  { pattern = "www.noizy.ai/*", zone_name = "noizy.ai" }
+  { pattern = "www.noizy.ai/*", zone_name = "noizy.ai" },
+  { pattern = "vox.noizy.ai/*", zone_name = "noizy.ai" },
+  { pattern = "codemaster.noizy.ai/*", zone_name = "noizy.ai" },
+  { pattern = "books.noizy.ai/*", zone_name = "noizy.ai" },
+  { pattern = "lab.noizy.ai/*", zone_name = "noizy.ai" },
+  { pattern = "admin.noizy.ai/*", zone_name = "noizy.ai" },
+  { pattern = "api.noizy.ai/*", zone_name = "noizy.ai" }
 ]
+
+# ═══════════════════════════════════════════════════════════════════════════════
+# OBSERVABILITY — Logging and analytics
+# ═══════════════════════════════════════════════════════════════════════════════
+
+[observability]
+enabled = true
+
+[observability.logs]
+enabled = true
+invocation_logs = true
 
 # ═══════════════════════════════════════════════════════════════════════════════
 # D1 DATABASES
@@ -73,6 +98,14 @@ id = "36120a47f04d409a89817d071f56b51d"
 binding = "KV_SUBMISSIONS"
 id = "6e888a017ebe4ba78ed7497c4929439b"
 
+[[kv_namespaces]]
+binding = "KV_CACHE"
+id = "a1b2c3d4e5f6g7h8i9j0k1l2m3n4o5p6"
+
+[[kv_namespaces]]
+binding = "KV_COMMANDS"
+id = "b2c3d4e5f6g7h8i9j0k1l2m3n4o5p6q7"
+
 # ═══════════════════════════════════════════════════════════════════════════════
 # ENVIRONMENT VARIABLES
 # ═══════════════════════════════════════════════════════════════════════════════
@@ -81,6 +114,30 @@ id = "6e888a017ebe4ba78ed7497c4929439b"
 ENVIRONMENT = "production"
 GALAXY = "NOIZY.AI"
 GORUNFREE = "true"
+VERSION = "2.0.0"
+CODENAME = "HEAVEN"
+
+# Cloudflare Zone IDs for multi-zone management
+ZONE_NOIZY_AI = "d801959518bee8d71333263a16b32afd"
+ZONE_NOIZYLAB_CA = "zone_id_here"
+ZONE_NOIZYVOX_COM = "zone_id_here"
+
+# API Endpoints
+API_BASE = "https://api.noizy.ai"
+VOX_API = "https://vox.noizy.ai/api"
+CODEMASTER_API = "https://codemaster.noizy.ai/api"
+
+# Feature Flags
+FEATURE_VOICE_COMMANDS = "true"
+FEATURE_LIVE_TRANSCRIPTION = "true"
+FEATURE_AUTO_DEPLOY = "true"
+
+# ═══════════════════════════════════════════════════════════════════════════════
+# LIMITS — Worker Configuration
+# ═══════════════════════════════════════════════════════════════════════════════
+
+[limits]
+cpu_ms = 50
 
 # ═══════════════════════════════════════════════════════════════════════════════
 # ENVIRONMENT CONFIGS
@@ -90,11 +147,56 @@ GORUNFREE = "true"
 name = "heaven"
 routes = [
   { pattern = "noizy.ai/*", zone_name = "noizy.ai" },
-  { pattern = "www.noizy.ai/*", zone_name = "noizy.ai" }
+  { pattern = "www.noizy.ai/*", zone_name = "noizy.ai" },
+  { pattern = "vox.noizy.ai/*", zone_name = "noizy.ai" },
+  { pattern = "codemaster.noizy.ai/*", zone_name = "noizy.ai" },
+  { pattern = "books.noizy.ai/*", zone_name = "noizy.ai" },
+  { pattern = "lab.noizy.ai/*", zone_name = "noizy.ai" },
+  { pattern = "admin.noizy.ai/*", zone_name = "noizy.ai" },
+  { pattern = "api.noizy.ai/*", zone_name = "noizy.ai" }
 ]
+
+[env.production.vars]
+ENVIRONMENT = "production"
+DEBUG = "false"
 
 [env.staging]
 name = "heaven-staging"
 routes = [
-  { pattern = "staging.noizy.ai/*", zone_name = "noizy.ai" }
+  { pattern = "staging.noizy.ai/*", zone_name = "noizy.ai" },
+  { pattern = "staging-vox.noizy.ai/*", zone_name = "noizy.ai" },
+  { pattern = "staging-codemaster.noizy.ai/*", zone_name = "noizy.ai" }
 ]
+
+[env.staging.vars]
+ENVIRONMENT = "staging"
+DEBUG = "true"
+
+[env.development]
+name = "heaven-dev"
+
+[env.development.vars]
+ENVIRONMENT = "development"
+DEBUG = "true"
+
+# ═══════════════════════════════════════════════════════════════════════════════
+# BUILD CONFIGURATION
+# ═══════════════════════════════════════════════════════════════════════════════
+
+[build]
+command = ""
+
+# ═══════════════════════════════════════════════════════════════════════════════
+# TRIGGERS — Cron Jobs (GORUNFREE Automation)
+# ═══════════════════════════════════════════════════════════════════════════════
+
+[triggers]
+crons = [
+  "0 * * * *",    # Every hour - Health checks
+  "0 0 * * *",    # Daily - Cleanup and optimization
+  "0 0 * * 0"     # Weekly - Full system audit
+]
+
+# ═══════════════════════════════════════════════════════════════════════════════
+# END OF CONFIG — GORUNFREE
+# ═══════════════════════════════════════════════════════════════════════════════
