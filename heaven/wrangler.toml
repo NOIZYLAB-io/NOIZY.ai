@@ -83,6 +83,14 @@ GALAXY = "NOIZY.AI"
 GORUNFREE = "true"
 
 # ═══════════════════════════════════════════════════════════════════════════════
+# FISH MUSIC DASHBOARDS — Conductor & Validator
+# ═══════════════════════════════════════════════════════════════════════════════
+CONDUCTOR_URL = "https://conductor.fishmusicinc.workers.dev"
+VALIDATOR_URL = "https://validator.fishmusicinc.workers.dev"
+AGENT_ID = "noizy-ai-heaven"
+AGENT_NAME = "NOIZY.AI Galaxy"
+
+# ═══════════════════════════════════════════════════════════════════════════════
 # ENVIRONMENT CONFIGS
 # ═══════════════════════════════════════════════════════════════════════════════
 

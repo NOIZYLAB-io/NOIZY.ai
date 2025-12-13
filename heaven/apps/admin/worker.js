@@ -2,22 +2,31 @@
  * ═══════════════════════════════════════════════════════════════════
  * NOIZY.AI COMMAND CENTER - ADMIN WORKER
  * ═══════════════════════════════════════════════════════════════════
- * 
+ *
  * Claude (or you) can call these endpoints to control Cloudflare.
  * All the power of the API, wrapped in simple URLs.
- * 
+ *
  * ENDPOINTS:
- *   /health           - Check if worker is alive
- *   /speed-boost      - Enable ALL speed optimizations
- *   /purge-cache      - Purge entire cache
- *   /dns-list         - List DNS records
- *   /status           - Get current zone settings
- * 
+ *   /health                - Check if worker is alive
+ *   /speed-boost           - Enable ALL speed optimizations
+ *   /purge-cache           - Purge entire cache
+ *   /dns-list              - List DNS records
+ *   /status                - Get current zone settings
+ *   /register-dashboards   - Register with Conductor & Validator
+ *   /dashboard-info        - Show dashboard configuration
+ *
  * SECURITY: Requires X-NOIZY-KEY header or ?key= param
- * 
+ *
  * GORUNFREE - Rob Plowman + Claude - December 2025
  * ═══════════════════════════════════════════════════════════════════
  */
+
+import {
+  registerWithAllDashboards,
+  getDashboardInfo,
+  DASHBOARDS,
+  AGENT_INFO
+} from '../../packages/dashboards/index.js';
 
 const ZONE_ID = "d801959518bee8d71333263a16b32afd";
 
@@ -31,10 +40,16 @@ export default {
       return jsonResponse({
         status: 'NOIZY COMMAND CENTER ONLINE',
         timestamp: new Date().toISOString(),
-        endpoints: ['/speed-boost', '/purge-cache', '/dns-list', '/status'],
+        endpoints: ['/speed-boost', '/purge-cache', '/dns-list', '/status', '/register-dashboards', '/dashboard-info'],
         empire: 'NOIZY.AI',
-        gorunfree: true
+        gorunfree: true,
+        dashboards: DASHBOARDS
       });
+    }
+
+    // Dashboard info - no auth needed (just configuration display)
+    if (path === '/dashboard-info') {
+      return jsonResponse(getDashboardInfo());
     }
     
     // ═══════════════════════════════════════════════════════════════
@@ -72,9 +87,12 @@ export default {
         
       case '/dns-add':
         return await dnsAdd(API_TOKEN, url.searchParams);
-      
+
+      case '/register-dashboards':
+        return await registerDashboards(env);
+
       default:
-        return jsonResponse({ error: 'Unknown command', available: ['/speed-boost', '/purge-cache', '/dns-list', '/status'] }, 404);
+        return jsonResponse({ error: 'Unknown command', available: ['/speed-boost', '/purge-cache', '/dns-list', '/status', '/register-dashboards', '/dashboard-info'] }, 404);
     }
   }
 };
@@ -255,6 +273,36 @@ async function dnsAdd(API_TOKEN, params) {
     });
   } catch (e) {
     return jsonResponse({ action: 'DNS ADD', error: e.message }, 500);
+  }
+}
+
+// ═══════════════════════════════════════════════════════════════════
+// REGISTER DASHBOARDS - Register with Conductor & Validator
+// ═══════════════════════════════════════════════════════════════════
+async function registerDashboards(env) {
+  try {
+    const results = await registerWithAllDashboards(env);
+
+    return jsonResponse({
+      action: 'REGISTER DASHBOARDS',
+      agent: AGENT_INFO.name,
+      agentId: AGENT_INFO.id,
+      results: {
+        conductor: results.conductor,
+        validator: results.validator
+      },
+      allSuccess: results.allSuccess,
+      message: results.allSuccess
+        ? 'NOIZY.AI registered with all dashboards!'
+        : 'Registration partially failed - check results',
+      timestamp: results.timestamp
+    });
+  } catch (e) {
+    return jsonResponse({
+      action: 'REGISTER DASHBOARDS',
+      error: e.message,
+      dashboards: DASHBOARDS
+    }, 500);
   }
 }
 
