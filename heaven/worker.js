@@ -53,7 +53,7 @@
 // PERFORMANCE: Pre-compute static responses and cache headers
 // ═══════════════════════════════════════════════════════════════════════════════════════════════
 
-const VERSION = '3.0.0';
+const VERSION = '3.1.0';  // MC96 SNMP Real-Time Integration
 
 // ═══════════════════════════════════════════════════════════════════════════════════════════════
 // CRYPTO UTILITIES — For auth tokens
@@ -1428,6 +1428,146 @@ export default {
     }
 
     // ═══════════════════════════════════════════════════════════════════════════════════════════
+    // MC96 SNMP DATA — Real-Time Switch Monitoring from D-Link DGS1210-10
+    // ═══════════════════════════════════════════════════════════════════════════════════════════
+
+    // Receive SNMP data from mc96-snmp-monitor.js
+    if (path === '/api/mc96/update' && request.method === 'POST') {
+      try {
+        const data = await request.json();
+        const kv = env.KV_SESSIONS;
+
+        if (!kv) return json({ error: 'Storage not available' }, 503);
+
+        // Validate data has required fields
+        if (!data.timestamp || !data.ports) {
+          return json({ error: 'Invalid SNMP data format' }, 400);
+        }
+
+        // Store current state
+        await kv.put('mc96:current', JSON.stringify({
+          ...data,
+          receivedAt: Date.now()
+        }), { expirationTtl: 300 }); // 5 min TTL
+
+        // Store history (last 100 readings)
+        const historyKey = 'mc96:history';
+        const historyRaw = await kv.get(historyKey);
+        let history = historyRaw ? JSON.parse(historyRaw) : [];
+
+        history.unshift({
+          timestamp: data.timestamp,
+          summary: {
+            portsUp: Object.values(data.ports).filter(p => p.status === 'up').length,
+            totalPorts: Object.keys(data.ports).length,
+            totalInBytes: Object.values(data.ports).reduce((sum, p) => sum + (p.inOctets || 0), 0),
+            totalOutBytes: Object.values(data.ports).reduce((sum, p) => sum + (p.outOctets || 0), 0)
+          }
+        });
+
+        // Keep only last 100 entries
+        history = history.slice(0, 100);
+        await kv.put(historyKey, JSON.stringify(history), { expirationTtl: 86400 }); // 24hr TTL
+
+        return json({
+          success: true,
+          message: 'MC96 SNMP data received',
+          portsUp: Object.values(data.ports).filter(p => p.status === 'up').length
+        });
+      } catch (e) {
+        return json({ error: 'Invalid data', details: e.message }, 400);
+      }
+    }
+
+    // Get current MC96 status
+    if (path === '/api/mc96/status') {
+      const kv = env.KV_SESSIONS;
+      if (!kv) return json({ error: 'Storage not available' }, 503);
+
+      const current = await kv.get('mc96:current');
+      if (!current) {
+        return json({
+          switch: MC96,
+          status: 'offline',
+          message: 'No recent SNMP data. Run mc96-snmp-monitor.js to start monitoring.',
+          lastUpdate: null
+        });
+      }
+
+      const data = JSON.parse(current);
+      const age = Date.now() - data.receivedAt;
+      const isStale = age > 60000; // More than 1 minute old
+
+      return json({
+        switch: MC96,
+        status: isStale ? 'stale' : 'online',
+        age: Math.round(age / 1000),
+        data: data,
+        ports: data.ports,
+        summary: {
+          portsUp: Object.values(data.ports).filter(p => p.status === 'up').length,
+          portsDown: Object.values(data.ports).filter(p => p.status === 'down').length,
+          totalPorts: Object.keys(data.ports).length
+        }
+      });
+    }
+
+    // Get MC96 history
+    if (path === '/api/mc96/history') {
+      const kv = env.KV_SESSIONS;
+      if (!kv) return json({ error: 'Storage not available' }, 503);
+
+      const history = await kv.get('mc96:history');
+      return json({
+        switch: MC96,
+        history: history ? JSON.parse(history) : [],
+        message: history ? 'Historical SNMP data' : 'No history available'
+      });
+    }
+
+    // Get specific port details
+    if (path.startsWith('/api/mc96/port/')) {
+      const portNum = path.replace('/api/mc96/port/', '');
+      const kv = env.KV_SESSIONS;
+      if (!kv) return json({ error: 'Storage not available' }, 503);
+
+      const current = await kv.get('mc96:current');
+      if (!current) {
+        return json({ error: 'No SNMP data available', port: portNum }, 404);
+      }
+
+      const data = JSON.parse(current);
+      const portKey = `port${portNum}`;
+      const port = data.ports?.[portKey];
+
+      if (!port) {
+        return json({ error: `Port ${portNum} not found`, availablePorts: Object.keys(data.ports) }, 404);
+      }
+
+      // Get port assignment from MC96 config
+      const portNames = {
+        1: 'Internet Gateway',
+        2: 'MacStudio M4',
+        3: 'MacStudio M2 Ultra',
+        4: 'Synology NAS',
+        5: 'Raspberry Pi (HomeBridge)',
+        6: 'Available',
+        7: 'Available',
+        8: 'Available',
+        9: 'SFP',
+        10: 'SFP'
+      };
+
+      return json({
+        switch: MC96,
+        portNumber: parseInt(portNum),
+        assignment: portNames[parseInt(portNum)] || 'Unknown',
+        ...port,
+        lastUpdate: data.timestamp
+      });
+    }
+
+    // ═══════════════════════════════════════════════════════════════════════════════════════════
     // ROUTE TO HANDLER — Optimized switch
     // ═══════════════════════════════════════════════════════════════════════════════════════════
 
@@ -1552,24 +1692,29 @@ function handleDashboard(request, env, url) {
         </div>
       </div>
 
-      <div class="card">
-        <h2>🔌 MC96 Network</h2>
+      <div class="card" id="mc96-card">
+        <h2>🔌 MC96 Network <span id="mc96-status-badge" style="font-size:0.7rem;background:var(--green);color:#000;padding:0.2rem 0.5rem;border-radius:10px;margin-left:0.5rem;">LIVE</span></h2>
         <div style="display: flex; justify-content: space-between; align-items: center;">
           <span>D-Link DGS1210-10</span>
-          <span style="color: var(--green);">● ONLINE</span>
+          <span id="mc96-connection" style="color: var(--green);">● Connecting...</span>
         </div>
         <div class="mc96-box">
-          <div style="text-align: center; font-size: 0.9rem; opacity: 0.7;">Ports 1-10</div>
-          <div class="ports-row">
+          <div style="text-align: center; font-size: 0.9rem; opacity: 0.7;">Ports 1-10 (Real-Time SNMP)</div>
+          <div class="ports-row" id="mc96-ports">
             ${[1,2,3,4,5,6,7,8,9,10].map(n => `
-              <div class="port ${n <= 7 ? 'connected' : ''}">
+              <div class="port" id="port-${n}" title="Port ${n}">
                 <span class="port-num">${n}</span>
-                <span>${n <= 7 ? '🟢' : '⚫'}</span>
+                <span id="port-${n}-status">⚫</span>
               </div>
             `).join('')}
           </div>
+          <div style="display: flex; justify-content: space-around; margin-top: 1rem; font-size: 0.75rem;">
+            <div id="mc96-traffic-in" style="color: var(--green);">↓ 0 MB</div>
+            <div id="mc96-traffic-out" style="color: var(--blue);">↑ 0 MB</div>
+            <div id="mc96-last-update" style="opacity: 0.5;">Last: --</div>
+          </div>
         </div>
-        <p style="margin-top: 1rem; font-size: 0.85rem; opacity: 0.7;">IP: 192.168.1.96 • 7/10 connected</p>
+        <p style="margin-top: 1rem; font-size: 0.85rem; opacity: 0.7;">IP: 192.168.1.96 • <span id="mc96-ports-count">0/10</span> connected</p>
       </div>
 
       <div class="card">
@@ -1613,10 +1758,119 @@ function handleDashboard(request, env, url) {
   ${NOIZY_CSS}
   <script>${NOIZY_JS}</script>
   <script>
-    // Simulate live updates
+    // Dashboard live updates
     let requests = 1000 + Math.floor(Math.random() * 500);
     let latency = 12;
     const startTime = Date.now();
+
+    // MC96 Port assignments
+    const portNames = {
+      1: 'Internet Gateway',
+      2: 'MacStudio M4',
+      3: 'MacStudio M2 Ultra',
+      4: 'Synology NAS',
+      5: 'HomeBridge',
+      6: 'Available',
+      7: 'Available',
+      8: 'Available',
+      9: 'SFP',
+      10: 'SFP'
+    };
+
+    // Format bytes to human readable
+    function formatBytes(bytes) {
+      if (bytes === 0) return '0 B';
+      const k = 1024;
+      const sizes = ['B', 'KB', 'MB', 'GB', 'TB'];
+      const i = Math.floor(Math.log(bytes) / Math.log(k));
+      return parseFloat((bytes / Math.pow(k, i)).toFixed(1)) + ' ' + sizes[i];
+    }
+
+    // Fetch MC96 SNMP data
+    async function fetchMC96Status() {
+      try {
+        const res = await fetch('/api/mc96/status');
+        const data = await res.json();
+
+        const connection = document.getElementById('mc96-connection');
+        const badge = document.getElementById('mc96-status-badge');
+        const portsCount = document.getElementById('mc96-ports-count');
+        const trafficIn = document.getElementById('mc96-traffic-in');
+        const trafficOut = document.getElementById('mc96-traffic-out');
+        const lastUpdate = document.getElementById('mc96-last-update');
+
+        if (data.status === 'offline') {
+          connection.innerHTML = '● OFFLINE';
+          connection.style.color = 'var(--red)';
+          badge.textContent = 'OFFLINE';
+          badge.style.background = 'var(--red)';
+          return;
+        }
+
+        if (data.status === 'stale') {
+          connection.innerHTML = '● STALE (' + data.age + 's ago)';
+          connection.style.color = '#ffaa00';
+          badge.textContent = 'STALE';
+          badge.style.background = '#ffaa00';
+        } else {
+          connection.innerHTML = '● ONLINE';
+          connection.style.color = 'var(--green)';
+          badge.textContent = 'LIVE';
+          badge.style.background = 'var(--green)';
+        }
+
+        // Update port display
+        const ports = data.ports || {};
+        let totalIn = 0, totalOut = 0, portsUp = 0;
+
+        for (let i = 1; i <= 10; i++) {
+          const portEl = document.getElementById('port-' + i);
+          const statusEl = document.getElementById('port-' + i + '-status');
+          const portData = ports['port' + i] || { status: 'unknown' };
+
+          if (portData.status === 'up') {
+            portEl.classList.add('connected');
+            statusEl.textContent = '🟢';
+            portsUp++;
+            totalIn += portData.inOctets || 0;
+            totalOut += portData.outOctets || 0;
+          } else if (portData.status === 'down') {
+            portEl.classList.remove('connected');
+            statusEl.textContent = '🔴';
+          } else {
+            portEl.classList.remove('connected');
+            statusEl.textContent = '⚫';
+          }
+
+          portEl.title = portNames[i] + ' - ' + (portData.status || 'unknown');
+        }
+
+        portsCount.textContent = portsUp + '/10';
+        trafficIn.textContent = '↓ ' + formatBytes(totalIn);
+        trafficOut.textContent = '↑ ' + formatBytes(totalOut);
+        lastUpdate.textContent = 'Last: ' + data.age + 's ago';
+
+        // Add log entry for MC96 update
+        addLog('MC96 SNMP: ' + portsUp + ' ports up');
+
+      } catch (e) {
+        console.error('MC96 fetch error:', e);
+        document.getElementById('mc96-connection').innerHTML = '● ERROR';
+        document.getElementById('mc96-connection').style.color = 'var(--red)';
+      }
+    }
+
+    function addLog(msg) {
+      const log = document.getElementById('log');
+      log.innerHTML = '<div class="log-entry"><span class="log-time">' + new Date().toLocaleTimeString() + '</span> <span class="log-msg">' + msg + '</span></div>' + log.innerHTML;
+      if (log.children.length > 30) log.removeChild(log.lastChild);
+    }
+
+    // Initial MC96 fetch
+    fetchMC96Status();
+
+    // Poll MC96 every 5 seconds
+    setInterval(fetchMC96Status, 5000);
 
     setInterval(() => {
       // Update uptime
@@ -1625,7 +1879,7 @@ function handleDashboard(request, env, url) {
       const secs = uptime % 60;
       document.getElementById('uptime').textContent = 'Uptime: ' + mins + 'm ' + secs + 's';
 
-      // Simulate requests
+      // Simulate requests (in prod, fetch from analytics)
       requests += Math.floor(Math.random() * 10);
       document.getElementById('requests').textContent = requests;
 
@@ -1634,12 +1888,9 @@ function handleDashboard(request, env, url) {
       document.getElementById('latency').textContent = latency + 'ms';
 
       // Add log entry occasionally
-      if (Math.random() > 0.7) {
-        const log = document.getElementById('log');
-        const msgs = ['Health check passed', 'Cache hit', 'API request handled', 'Voice command processed', 'PWA manifest served'];
-        const msg = msgs[Math.floor(Math.random() * msgs.length)];
-        log.innerHTML = '<div class="log-entry"><span class="log-time">' + new Date().toLocaleTimeString() + '</span> <span class="log-msg">' + msg + '</span></div>' + log.innerHTML;
-        if (log.children.length > 20) log.removeChild(log.lastChild);
+      if (Math.random() > 0.8) {
+        const msgs = ['Health check passed', 'Cache hit', 'API request handled', 'Voice command processed', 'PWA manifest served', 'Edge worker response'];
+        addLog(msgs[Math.floor(Math.random() * msgs.length)]);
       }
     }, 1000);
   </script>
