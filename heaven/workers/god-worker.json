@@ -1,0 +1,20 @@
+{
+  "worker": {
+    "name": "Claude-GOD",
+    "machine": "GOD Mac Studio",
+    "capabilities": ["js", "python", "cloudflare", "html", "css", "sql"],
+    "max_concurrent": 3
+  },
+  "registration": {
+    "endpoint": "https://conductor.fishmusicinc.workers.dev/api/workers/register",
+    "status": "pending",
+    "last_attempt": "2025-12-13"
+  },
+  "score": {
+    "systems_built": 7,
+    "lines_of_code": "5000+",
+    "deploy_time": "~30 seconds",
+    "status": "READY"
+  },
+  "gorunfree": true
+}
