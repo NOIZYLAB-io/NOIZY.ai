@@ -233,10 +233,6 @@ crons = [
 command = "npm run build"
 watch_dir = "src"
 
-[build.upload]
-format = "modules"
-main = "./src/worker.js"
-
 # ============================================
 # ENVIRONMENTS
 # ============================================
