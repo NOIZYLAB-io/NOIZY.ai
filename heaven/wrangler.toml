@@ -81,6 +81,29 @@ id = "6e888a017ebe4ba78ed7497c4929439b"
 ENVIRONMENT = "production"
 GALAXY = "NOIZY.AI"
 GORUNFREE = "true"
+BASE_URL = "https://noizy.ai"
+
+# ═══════════════════════════════════════════════════════════════════════════════
+# EMAIL CONFIGURATION
+# ═══════════════════════════════════════════════════════════════════════════════
+#
+# Email is sent via MailChannels (free for Cloudflare Workers).
+# No additional configuration required - it works out of the box!
+#
+# For custom domain sending, add these DNS records:
+#   TXT  _mailchannels.noizy.ai  "v=mc1 cfid=noizy.ai"
+#   TXT  _dmarc.noizy.ai         "v=DMARC1; p=none;"
+#
+# ═══════════════════════════════════════════════════════════════════════════════
+# DATABASE MIGRATIONS
+# ═══════════════════════════════════════════════════════════════════════════════
+#
+# To apply migrations to the D1 database:
+#   wrangler d1 execute DB_MEMORY --file=./migrations/0001_email_confirmations.sql
+#
+# Or for remote (production):
+#   wrangler d1 execute DB_MEMORY --file=./migrations/0001_email_confirmations.sql --remote
+#
 
 # ═══════════════════════════════════════════════════════════════════════════════
 # ENVIRONMENT CONFIGS

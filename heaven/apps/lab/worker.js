@@ -1,204 +1,617 @@
 /**
- * NOIZY.AI - MASTER ROUTING WORKER
- * Routes traffic for the NOIZY EMPIRE
- * 
- * vox.noizy.ai  → NOIZYVOX (Voice AI Guild)
- * lab.noizy.ai  → NOIZYLAB (CPU Repairs)
- * noizy.ai      → Main Hub
- * 
- * GORUNFREE - Rob Plowman 2025
+ * ═══════════════════════════════════════════════════════════════════
+ *
+ *   NOIZYLAB — CPU Repair Service
+ *   "$89 Flat Rate. Fast. Fair. Fixed."
+ *
+ *   Part of HEAVEN — The NOIZY.AI Galaxy
+ *   GORUNFREE - Rob Plowman + Claude - December 2025
+ *
+ * ═══════════════════════════════════════════════════════════════════
  */
+
+import {
+  handleSignup,
+  handleEmailVerification,
+  generateBookingCode,
+  sendEmail,
+  bookingConfirmationTemplate,
+  logEmail
+} from '../../packages/email/index.js';
 
 export default {
   async fetch(request, env, ctx) {
     const url = new URL(request.url);
-    const hostname = url.hostname;
-    const subdomain = hostname.split('.')[0];
-    
-    // Health check endpoint - always respond
-    if (url.pathname === '/health' || url.pathname === '/_health') {
-      return new Response(JSON.stringify({
-        status: 'healthy',
-        timestamp: new Date().toISOString(),
-        subdomain: subdomain,
-        hostname: hostname,
-        empire: 'NOIZY.AI',
-        version: '1.0.0'
-      }), {
-        status: 200,
-        headers: { 
-          'Content-Type': 'application/json',
-          'X-Noizy-Empire': 'GORUNFREE'
-        }
+    const path = url.pathname;
+
+    // Health check
+    if (path === '/health') {
+      return jsonResponse({
+        service: 'NOIZYLAB',
+        status: 'operational',
+        tagline: 'Fast. Fair. Fixed.',
+        price: '$89 flat rate',
+        timestamp: new Date().toISOString()
       });
     }
 
-    // Route based on subdomain
-    switch (subdomain) {
-      case 'vox':
-        return handleVox(request, env, url);
-      
-      case 'lab':
-        return handleLab(request, env, url);
-      
-      case 'www':
-      case 'noizy':
-      default:
-        return handleMain(request, env, url);
+    // API Routes
+    if (path.startsWith('/api/')) {
+      return handleAPI(request, env, path);
     }
+
+    // Email confirmation page
+    if (path === '/confirm') {
+      return handleConfirmPage(request, env, url);
+    }
+
+    // Booking status page
+    if (path === '/booking') {
+      return handleBookingPage(request, env, url);
+    }
+
+    // Main landing page
+    return new Response(renderLabPage(), {
+      headers: { 'Content-Type': 'text/html' }
+    });
   }
 };
 
-/**
- * NOIZYVOX - Voice AI Guild
- * "The world's first artist-owned voice AI guild"
- */
-async function handleVox(request, env, url) {
-  // API endpoints for NOIZYVOX
-  if (url.pathname.startsWith('/api/')) {
-    return handleVoxAPI(request, env, url);
-  }
-  
-  // Landing page
-  return new Response(renderVoxPage(), {
-    headers: { 'Content-Type': 'text/html' }
-  });
-}
+async function handleAPI(request, env, path) {
+  const route = path.replace('/api/', '');
 
-/**
- * NOIZYLAB - CPU Repair Service
- * "$89 repairs, 12/day = freedom"
- */
-async function handleLab(request, env, url) {
-  // API endpoints for NOIZYLAB
-  if (url.pathname.startsWith('/api/')) {
-    return handleLabAPI(request, env, url);
-  }
-  
-  // Landing page
-  return new Response(renderLabPage(), {
-    headers: { 'Content-Type': 'text/html' }
-  });
-}
+  switch (route) {
+    case 'book':
+      if (request.method === 'POST') {
+        return handleBooking(request, env);
+      }
+      return jsonResponse({ error: 'POST required' }, 405);
 
-/**
- * NOIZY.AI Main Hub
- * "Everything New, Creative & AI"
- */
-async function handleMain(request, env, url) {
-  return new Response(renderMainPage(), {
-    headers: { 'Content-Type': 'text/html' }
-  });
-}
+    case 'booking-status':
+      return handleBookingStatus(request, env);
 
-/**
- * NOIZYVOX API Handler
- */
-async function handleVoxAPI(request, env, url) {
-  const path = url.pathname.replace('/api/', '');
-  
-  // Add your API routes here
-  switch (path) {
-    case 'voices':
-      return jsonResponse({ message: 'Voice catalog coming soon', artists: [] });
-    case 'status':
-      return jsonResponse({ service: 'NOIZYVOX', status: 'operational' });
-    default:
-      return jsonResponse({ error: 'Not found' }, 404);
-  }
-}
-
-/**
- * NOIZYLAB API Handler
- */
-async function handleLabAPI(request, env, url) {
-  const path = url.pathname.replace('/api/', '');
-  
-  // Add your API routes here
-  switch (path) {
     case 'repairs':
-      return jsonResponse({ message: 'Repair system ready', queue: [] });
+      return jsonResponse({
+        message: 'Repair system ready',
+        queue: [],
+        price: '$89 flat rate'
+      });
+
     case 'status':
       return jsonResponse({ service: 'NOIZYLAB', status: 'operational' });
-    case 'book':
-      // TODO: Connect to D1 database for bookings
-      return jsonResponse({ message: 'Booking endpoint ready' });
+
     default:
       return jsonResponse({ error: 'Not found' }, 404);
   }
 }
 
-function jsonResponse(data, status = 200) {
-  return new Response(JSON.stringify(data), {
-    status,
-    headers: { 
-      'Content-Type': 'application/json',
-      'X-Noizy-Empire': 'GORUNFREE'
+async function handleBooking(request, env) {
+  try {
+    const body = await request.json();
+    const { email, name, phone, deviceType, issueDescription, preferredDate } = body;
+
+    if (!email || !email.includes('@')) {
+      return jsonResponse({ error: 'Valid email required' }, 400);
     }
-  });
+
+    if (!name) {
+      return jsonResponse({ error: 'Name required' }, 400);
+    }
+
+    // Generate booking code
+    const bookingCode = generateBookingCode();
+
+    // Create or get user
+    let userId = null;
+    try {
+      const existingUser = await env.DB_MEMORY.prepare('SELECT id FROM users WHERE email = ?').bind(email).first();
+
+      if (existingUser) {
+        userId = existingUser.id;
+      } else {
+        const result = await env.DB_MEMORY.prepare(`
+          INSERT INTO users (email, name, source, metadata)
+          VALUES (?, ?, 'lab', '{}')
+        `).bind(email, name).run();
+        userId = result.meta.last_row_id;
+      }
+    } catch (e) {
+      console.error('User creation error:', e);
+    }
+
+    // Create booking
+    try {
+      await env.DB_MEMORY.prepare(`
+        INSERT INTO lab_bookings (user_id, email, name, phone, device_type, issue_description, preferred_date, booking_code)
+        VALUES (?, ?, ?, ?, ?, ?, ?, ?)
+      `).bind(userId, email, name, phone || null, deviceType || null, issueDescription || null, preferredDate || null, bookingCode).run();
+    } catch (e) {
+      console.error('Booking creation error:', e);
+      return jsonResponse({ error: 'Failed to create booking' }, 500);
+    }
+
+    // Send confirmation email
+    const emailContent = bookingConfirmationTemplate({
+      name,
+      email,
+      bookingCode,
+      deviceType,
+      issueDescription,
+      preferredDate,
+      price: 89
+    });
+
+    const emailResult = await sendEmail({
+      to: email,
+      toName: name,
+      subject: emailContent.subject,
+      html: emailContent.html,
+      text: emailContent.text
+    });
+
+    // Log the email
+    await logEmail(env.DB_MEMORY, {
+      userId,
+      email,
+      emailType: 'booking',
+      subject: emailContent.subject,
+      status: emailResult.success ? 'sent' : 'failed',
+      metadata: { bookingCode }
+    });
+
+    return jsonResponse({
+      success: true,
+      message: 'Booking confirmed! Check your email for details.',
+      bookingCode,
+      email
+    });
+
+  } catch (e) {
+    console.error('Booking error:', e);
+    return jsonResponse({ error: 'Invalid request', details: e.message }, 400);
+  }
 }
 
-/**
- * NOIZYVOX Landing Page
- */
-function renderVoxPage() {
+async function handleBookingStatus(request, env) {
+  const url = new URL(request.url);
+  const code = url.searchParams.get('code');
+
+  if (!code) {
+    return jsonResponse({ error: 'Booking code required' }, 400);
+  }
+
+  try {
+    const booking = await env.DB_MEMORY.prepare(`
+      SELECT * FROM lab_bookings WHERE booking_code = ?
+    `).bind(code).first();
+
+    if (!booking) {
+      return jsonResponse({ error: 'Booking not found' }, 404);
+    }
+
+    return jsonResponse({
+      success: true,
+      booking: {
+        code: booking.booking_code,
+        status: booking.status,
+        deviceType: booking.device_type,
+        price: booking.price,
+        createdAt: booking.created_at
+      }
+    });
+  } catch (e) {
+    return jsonResponse({ error: 'Failed to fetch booking' }, 500);
+  }
+}
+
+async function handleConfirmPage(request, env, url) {
+  const token = url.searchParams.get('token');
+
+  if (!token) {
+    return new Response(renderConfirmErrorPage('No confirmation token provided'), {
+      headers: { 'Content-Type': 'text/html' }
+    });
+  }
+
+  try {
+    const result = await handleEmailVerification(env.DB_MEMORY, token, {
+      baseUrl: 'https://lab.noizy.ai'
+    });
+
+    if (!result.success) {
+      return new Response(renderConfirmErrorPage(result.error), {
+        headers: { 'Content-Type': 'text/html' }
+      });
+    }
+
+    return new Response(renderConfirmSuccessPage(result.user), {
+      headers: { 'Content-Type': 'text/html' }
+    });
+  } catch (e) {
+    console.error('Confirm error:', e);
+    return new Response(renderConfirmErrorPage('An error occurred. Please try again.'), {
+      headers: { 'Content-Type': 'text/html' }
+    });
+  }
+}
+
+async function handleBookingPage(request, env, url) {
+  const code = url.searchParams.get('code');
+
+  if (!code) {
+    return new Response(renderBookingLookupPage(), {
+      headers: { 'Content-Type': 'text/html' }
+    });
+  }
+
+  try {
+    const booking = await env.DB_MEMORY.prepare(`
+      SELECT * FROM lab_bookings WHERE booking_code = ?
+    `).bind(code).first();
+
+    if (!booking) {
+      return new Response(renderBookingNotFoundPage(), {
+        headers: { 'Content-Type': 'text/html' }
+      });
+    }
+
+    return new Response(renderBookingStatusPage(booking), {
+      headers: { 'Content-Type': 'text/html' }
+    });
+  } catch (e) {
+    return new Response(renderBookingNotFoundPage(), {
+      headers: { 'Content-Type': 'text/html' }
+    });
+  }
+}
+
+function renderConfirmSuccessPage(user) {
   return `<!DOCTYPE html>
 <html lang="en">
 <head>
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
-  <title>NOIZYVOX - Voice AI Guild</title>
+  <title>Email Confirmed — NOIZYLAB</title>
   <style>
     * { margin: 0; padding: 0; box-sizing: border-box; }
     body {
       font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif;
-      background: linear-gradient(135deg, #1a1a2e 0%, #16213e 50%, #0f3460 100%);
-      color: #fff;
+      background: #0d0d0d;
+      color: #ffffff;
       min-height: 100vh;
       display: flex;
-      flex-direction: column;
       align-items: center;
       justify-content: center;
       text-align: center;
       padding: 2rem;
     }
-    .logo { font-size: 4rem; margin-bottom: 1rem; }
-    h1 { font-size: 3rem; margin-bottom: 0.5rem; background: linear-gradient(90deg, #e94560, #ff6b6b); -webkit-background-clip: text; -webkit-text-fill-color: transparent; }
-    .tagline { font-size: 1.5rem; opacity: 0.9; margin-bottom: 2rem; }
-    .split { font-size: 2rem; color: #e94560; font-weight: bold; margin: 1rem 0; }
-    .cta { background: #e94560; color: white; padding: 1rem 2rem; font-size: 1.2rem; border: none; border-radius: 50px; cursor: pointer; margin-top: 2rem; }
-    .cta:hover { background: #ff6b6b; }
-    .powered { margin-top: 3rem; opacity: 0.7; font-size: 0.9rem; }
+    .container { max-width: 500px; }
+    .icon { font-size: 5rem; margin-bottom: 1rem; }
+    h1 { font-size: 2.5rem; color: #00ff88; margin-bottom: 1rem; }
+    p { font-size: 1.2rem; opacity: 0.8; margin-bottom: 2rem; line-height: 1.6; }
+    .btn {
+      display: inline-block;
+      background: #00ff88;
+      color: #0d0d0d;
+      padding: 1rem 2.5rem;
+      font-size: 1.1rem;
+      border-radius: 50px;
+      text-decoration: none;
+      font-weight: 600;
+    }
+    .btn:hover { background: #00cc6a; }
+    .email { color: #00ff88; font-weight: 600; }
   </style>
 </head>
 <body>
-  <div class="logo">🎤</div>
-  <h1>NOIZYVOX</h1>
-  <p class="tagline">The World's First Artist-Owned Voice AI Guild</p>
-  <p class="split">75/25 Revenue Split — Artists First</p>
-  <p>Your voice. Your rules. Your future.</p>
-  <button class="cta">Join the Guild</button>
-  <p class="powered">Powered by 40 years of Fish Music Inc.</p>
+  <div class="container">
+    <div class="icon">✅</div>
+    <h1>Email Confirmed!</h1>
+    <p>Your email <span class="email">${user.email}</span> has been confirmed.</p>
+    <p>You can now book repairs and track your service status.</p>
+    <a href="/" class="btn">Book a Repair</a>
+  </div>
 </body>
 </html>`;
 }
 
-/**
- * NOIZYLAB Landing Page
- */
+function renderConfirmErrorPage(error) {
+  return `<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Confirmation Error — NOIZYLAB</title>
+  <style>
+    * { margin: 0; padding: 0; box-sizing: border-box; }
+    body {
+      font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif;
+      background: #0d0d0d;
+      color: #ffffff;
+      min-height: 100vh;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      text-align: center;
+      padding: 2rem;
+    }
+    .container { max-width: 500px; }
+    .icon { font-size: 5rem; margin-bottom: 1rem; }
+    h1 { font-size: 2rem; color: #ff3366; margin-bottom: 1rem; }
+    p { font-size: 1.1rem; opacity: 0.8; margin-bottom: 2rem; line-height: 1.6; }
+    .btn {
+      display: inline-block;
+      background: #00ff88;
+      color: #0d0d0d;
+      padding: 1rem 2rem;
+      font-size: 1rem;
+      border-radius: 50px;
+      text-decoration: none;
+      font-weight: 600;
+      margin: 0.5rem;
+    }
+    .btn-secondary {
+      background: transparent;
+      color: white;
+      border: 2px solid rgba(255,255,255,0.3);
+    }
+  </style>
+</head>
+<body>
+  <div class="container">
+    <div class="icon">⚠️</div>
+    <h1>Confirmation Failed</h1>
+    <p>${error}</p>
+    <a href="/" class="btn">Go Home</a>
+  </div>
+</body>
+</html>`;
+}
+
+function renderBookingLookupPage() {
+  return `<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Track Your Repair — NOIZYLAB</title>
+  <style>
+    * { margin: 0; padding: 0; box-sizing: border-box; }
+    body {
+      font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif;
+      background: #0d0d0d;
+      color: #ffffff;
+      min-height: 100vh;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      text-align: center;
+      padding: 2rem;
+    }
+    .container { max-width: 500px; width: 100%; }
+    .icon { font-size: 4rem; margin-bottom: 1rem; }
+    h1 { font-size: 2rem; color: #00aaff; margin-bottom: 1rem; }
+    p { font-size: 1.1rem; opacity: 0.8; margin-bottom: 2rem; }
+    form { display: flex; gap: 1rem; flex-wrap: wrap; justify-content: center; }
+    input {
+      flex: 1;
+      min-width: 200px;
+      padding: 1rem 1.5rem;
+      font-size: 1rem;
+      border: 2px solid rgba(255,255,255,0.1);
+      border-radius: 50px;
+      background: rgba(0,0,0,0.5);
+      color: white;
+    }
+    input:focus { outline: none; border-color: #00aaff; }
+    .btn {
+      background: #00aaff;
+      color: #0d0d0d;
+      padding: 1rem 2rem;
+      font-size: 1rem;
+      border-radius: 50px;
+      border: none;
+      cursor: pointer;
+      font-weight: 600;
+    }
+    .btn:hover { background: #0088cc; }
+  </style>
+</head>
+<body>
+  <div class="container">
+    <div class="icon">🔍</div>
+    <h1>Track Your Repair</h1>
+    <p>Enter your booking code to check the status</p>
+    <form action="/booking" method="GET">
+      <input type="text" name="code" placeholder="NOIZY-XXXXXX" required pattern="NOIZY-[A-Z0-9]{6}">
+      <button type="submit" class="btn">Track</button>
+    </form>
+  </div>
+</body>
+</html>`;
+}
+
+function renderBookingNotFoundPage() {
+  return `<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Booking Not Found — NOIZYLAB</title>
+  <style>
+    * { margin: 0; padding: 0; box-sizing: border-box; }
+    body {
+      font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif;
+      background: #0d0d0d;
+      color: #ffffff;
+      min-height: 100vh;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      text-align: center;
+      padding: 2rem;
+    }
+    .container { max-width: 500px; }
+    .icon { font-size: 4rem; margin-bottom: 1rem; }
+    h1 { font-size: 2rem; color: #ff3366; margin-bottom: 1rem; }
+    p { font-size: 1.1rem; opacity: 0.8; margin-bottom: 2rem; }
+    .btn {
+      display: inline-block;
+      background: #00aaff;
+      color: #0d0d0d;
+      padding: 1rem 2rem;
+      font-size: 1rem;
+      border-radius: 50px;
+      text-decoration: none;
+      font-weight: 600;
+    }
+  </style>
+</head>
+<body>
+  <div class="container">
+    <div class="icon">❌</div>
+    <h1>Booking Not Found</h1>
+    <p>We couldn't find a booking with that code. Please check and try again.</p>
+    <a href="/booking" class="btn">Try Again</a>
+  </div>
+</body>
+</html>`;
+}
+
+function renderBookingStatusPage(booking) {
+  const statusColors = {
+    pending: '#ffaa00',
+    confirmed: '#00aaff',
+    in_progress: '#8855ff',
+    completed: '#00ff88',
+    cancelled: '#ff3366'
+  };
+
+  const statusLabels = {
+    pending: 'Pending Confirmation',
+    confirmed: 'Confirmed',
+    in_progress: 'In Progress',
+    completed: 'Completed',
+    cancelled: 'Cancelled'
+  };
+
+  const color = statusColors[booking.status] || '#00aaff';
+  const label = statusLabels[booking.status] || booking.status;
+
+  return `<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Booking ${booking.booking_code} — NOIZYLAB</title>
+  <style>
+    * { margin: 0; padding: 0; box-sizing: border-box; }
+    body {
+      font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif;
+      background: #0d0d0d;
+      color: #ffffff;
+      min-height: 100vh;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      padding: 2rem;
+    }
+    .container { max-width: 500px; width: 100%; }
+    .card {
+      background: rgba(255,255,255,0.05);
+      border-radius: 20px;
+      padding: 2rem;
+    }
+    .header {
+      text-align: center;
+      margin-bottom: 2rem;
+      padding-bottom: 1.5rem;
+      border-bottom: 1px solid rgba(255,255,255,0.1);
+    }
+    .icon { font-size: 3rem; margin-bottom: 1rem; }
+    .code { font-size: 1.5rem; color: #00aaff; font-weight: 900; }
+    .status {
+      display: inline-block;
+      background: ${color}22;
+      color: ${color};
+      padding: 0.5rem 1rem;
+      border-radius: 20px;
+      font-size: 0.9rem;
+      font-weight: 600;
+      margin-top: 1rem;
+    }
+    .details { margin-bottom: 1.5rem; }
+    .detail {
+      display: flex;
+      justify-content: space-between;
+      padding: 0.75rem 0;
+      border-bottom: 1px solid rgba(255,255,255,0.05);
+    }
+    .detail-label { color: #888; }
+    .detail-value { font-weight: 600; }
+    .price { color: #00ff88; font-size: 1.5rem; font-weight: 900; }
+    .btn {
+      display: block;
+      text-align: center;
+      background: #00aaff;
+      color: #0d0d0d;
+      padding: 1rem 2rem;
+      font-size: 1rem;
+      border-radius: 50px;
+      text-decoration: none;
+      font-weight: 600;
+      margin-top: 1.5rem;
+    }
+  </style>
+</head>
+<body>
+  <div class="container">
+    <div class="card">
+      <div class="header">
+        <div class="icon">💻</div>
+        <div class="code">${booking.booking_code}</div>
+        <div class="status">${label}</div>
+      </div>
+      <div class="details">
+        ${booking.device_type ? `<div class="detail"><span class="detail-label">Device</span><span class="detail-value">${booking.device_type}</span></div>` : ''}
+        ${booking.issue_description ? `<div class="detail"><span class="detail-label">Issue</span><span class="detail-value">${booking.issue_description}</span></div>` : ''}
+        <div class="detail"><span class="detail-label">Price</span><span class="detail-value price">$${booking.price}</span></div>
+        <div class="detail"><span class="detail-label">Booked</span><span class="detail-value">${new Date(booking.created_at).toLocaleDateString()}</span></div>
+      </div>
+      <a href="/" class="btn">Back to NOIZYLAB</a>
+    </div>
+  </div>
+</body>
+</html>`;
+}
+
 function renderLabPage() {
   return `<!DOCTYPE html>
 <html lang="en">
 <head>
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
-  <title>NOIZYLAB - CPU Repair Service</title>
+  <title>NOIZYLAB — $89 CPU Repair Service</title>
+  <meta name="description" content="Fast, fair, fixed. $89 flat rate CPU repair service. Same-day service. No hidden fees.">
   <style>
     * { margin: 0; padding: 0; box-sizing: border-box; }
+
+    :root {
+      --bg: #0d0d0d;
+      --text: #ffffff;
+      --accent: #00aaff;
+      --accent2: #00ff88;
+      --gray: #888;
+    }
+
     body {
       font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif;
-      background: linear-gradient(135deg, #0d0d0d 0%, #1a1a1a 50%, #2d2d2d 100%);
-      color: #fff;
+      background: var(--bg);
+      color: var(--text);
+      min-height: 100vh;
+    }
+
+    .hero {
       min-height: 100vh;
       display: flex;
       flex-direction: column;
@@ -206,120 +619,429 @@ function renderLabPage() {
       justify-content: center;
       text-align: center;
       padding: 2rem;
+      background:
+        radial-gradient(circle at 30% 50%, rgba(0,170,255,0.1) 0%, transparent 50%),
+        radial-gradient(circle at 70% 50%, rgba(0,255,136,0.1) 0%, transparent 50%);
     }
-    .logo { font-size: 4rem; margin-bottom: 1rem; }
-    h1 { font-size: 3rem; margin-bottom: 0.5rem; background: linear-gradient(90deg, #00ff88, #00cc6a); -webkit-background-clip: text; -webkit-text-fill-color: transparent; }
-    .tagline { font-size: 1.5rem; opacity: 0.9; margin-bottom: 2rem; }
-    .price { font-size: 3rem; color: #00ff88; font-weight: bold; margin: 1rem 0; }
-    .features { list-style: none; margin: 1rem 0; }
-    .features li { padding: 0.5rem; font-size: 1.1rem; }
-    .features li::before { content: '✓ '; color: #00ff88; }
-    .cta { background: #00ff88; color: #0d0d0d; padding: 1rem 2rem; font-size: 1.2rem; border: none; border-radius: 50px; cursor: pointer; margin-top: 2rem; font-weight: bold; }
-    .cta:hover { background: #00cc6a; }
-    .location { margin-top: 2rem; opacity: 0.7; }
+
+    .logo {
+      font-size: 4rem;
+      margin-bottom: 1rem;
+    }
+
+    h1 {
+      font-size: 3.5rem;
+      background: linear-gradient(135deg, var(--accent), var(--accent2));
+      -webkit-background-clip: text;
+      -webkit-text-fill-color: transparent;
+      margin-bottom: 0.5rem;
+    }
+
+    .tagline {
+      font-size: 1.5rem;
+      color: var(--gray);
+      margin-bottom: 2rem;
+    }
+
+    .price {
+      font-size: 4rem;
+      font-weight: 900;
+      color: var(--accent2);
+      margin-bottom: 0.5rem;
+    }
+
+    .price-note {
+      color: var(--gray);
+      margin-bottom: 3rem;
+    }
+
+    .features {
+      display: flex;
+      gap: 2rem;
+      flex-wrap: wrap;
+      justify-content: center;
+      margin-bottom: 3rem;
+    }
+
+    .feature {
+      display: flex;
+      align-items: center;
+      gap: 0.5rem;
+      font-size: 1.1rem;
+    }
+
+    .feature-icon {
+      font-size: 1.5rem;
+    }
+
+    /* Booking Form */
+    .booking-section {
+      background: rgba(255,255,255,0.03);
+      border-radius: 30px;
+      padding: 2.5rem;
+      max-width: 500px;
+      width: 100%;
+    }
+
+    .booking-section h2 {
+      font-size: 1.8rem;
+      margin-bottom: 1.5rem;
+      color: var(--accent);
+    }
+
+    .form-group {
+      margin-bottom: 1rem;
+    }
+
+    .form-group label {
+      display: block;
+      margin-bottom: 0.5rem;
+      color: var(--gray);
+      font-size: 0.9rem;
+    }
+
+    .form-group input,
+    .form-group select,
+    .form-group textarea {
+      width: 100%;
+      padding: 1rem;
+      border-radius: 15px;
+      border: 2px solid rgba(255,255,255,0.1);
+      background: rgba(0,0,0,0.5);
+      color: white;
+      font-size: 1rem;
+    }
+
+    .form-group input:focus,
+    .form-group select:focus,
+    .form-group textarea:focus {
+      outline: none;
+      border-color: var(--accent);
+    }
+
+    .form-group textarea {
+      min-height: 100px;
+      resize: vertical;
+    }
+
+    .form-row {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 1rem;
+    }
+
+    .btn {
+      width: 100%;
+      padding: 1rem 2rem;
+      font-size: 1.1rem;
+      border: none;
+      border-radius: 50px;
+      cursor: pointer;
+      font-weight: 600;
+      transition: all 0.3s;
+      margin-top: 1rem;
+    }
+
+    .btn-primary {
+      background: var(--accent2);
+      color: var(--bg);
+    }
+
+    .btn-primary:hover {
+      transform: translateY(-2px);
+      box-shadow: 0 10px 40px rgba(0,255,136,0.3);
+    }
+
+    .btn-primary:disabled {
+      opacity: 0.5;
+      cursor: not-allowed;
+      transform: none;
+    }
+
+    #bookingMessage {
+      margin-top: 1rem;
+      padding: 1rem;
+      border-radius: 10px;
+      text-align: center;
+      display: none;
+    }
+
+    #bookingMessage.success {
+      display: block;
+      background: rgba(0,255,136,0.1);
+      color: #00ff88;
+    }
+
+    #bookingMessage.error {
+      display: block;
+      background: rgba(255,51,102,0.1);
+      color: #ff3366;
+    }
+
+    .booking-code {
+      font-size: 1.5rem;
+      font-weight: 900;
+      color: var(--accent);
+    }
+
+    /* Services */
+    .services {
+      padding: 5rem 2rem;
+      max-width: 1000px;
+      margin: 0 auto;
+    }
+
+    .services h2 {
+      text-align: center;
+      font-size: 2.5rem;
+      margin-bottom: 3rem;
+    }
+
+    .services-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(250px, 1fr));
+      gap: 1.5rem;
+    }
+
+    .service-card {
+      background: rgba(255,255,255,0.03);
+      border-radius: 20px;
+      padding: 1.5rem;
+      text-align: center;
+    }
+
+    .service-card .icon {
+      font-size: 2.5rem;
+      margin-bottom: 1rem;
+    }
+
+    .service-card h3 {
+      font-size: 1.2rem;
+      margin-bottom: 0.5rem;
+    }
+
+    .service-card p {
+      color: var(--gray);
+      font-size: 0.95rem;
+    }
+
+    /* Track Booking */
+    .track-section {
+      padding: 3rem 2rem;
+      text-align: center;
+      background: rgba(0,170,255,0.05);
+    }
+
+    .track-section a {
+      color: var(--accent);
+      text-decoration: none;
+      font-size: 1.1rem;
+    }
+
+    .track-section a:hover {
+      text-decoration: underline;
+    }
+
+    /* Footer */
+    footer {
+      padding: 3rem 2rem;
+      text-align: center;
+      border-top: 1px solid rgba(255,255,255,0.1);
+    }
+
+    footer p {
+      color: var(--gray);
+      margin-bottom: 0.5rem;
+    }
+
+    footer a {
+      color: var(--accent);
+      text-decoration: none;
+    }
+
+    .gorunfree {
+      font-size: 1.5rem;
+      font-weight: 900;
+      background: linear-gradient(135deg, var(--accent), var(--accent2));
+      -webkit-background-clip: text;
+      -webkit-text-fill-color: transparent;
+      margin-top: 1rem;
+    }
+
+    @media (max-width: 600px) {
+      h1 { font-size: 2.5rem; }
+      .price { font-size: 3rem; }
+      .form-row { grid-template-columns: 1fr; }
+    }
   </style>
 </head>
 <body>
-  <div class="logo">💻</div>
-  <h1>NOIZYLAB</h1>
-  <p class="tagline">Fast. Fair. Fixed.</p>
-  <p class="price">$89 Flat Rate</p>
-  <ul class="features">
-    <li>Mac & PC Repairs</li>
-    <li>Remote Diagnostics</li>
-    <li>Same-Day Service</li>
-    <li>No Hidden Fees</li>
-  </ul>
-  <button class="cta">Book a Repair</button>
-  <p class="location">📍 Montreal, QC | help@noizy.ai</p>
+  <section class="hero">
+    <div class="logo">💻</div>
+    <h1>NOIZYLAB</h1>
+    <p class="tagline">Fast. Fair. Fixed.</p>
+    <div class="price">$89</div>
+    <p class="price-note">Flat rate. No surprises. Ever.</p>
+
+    <div class="features">
+      <div class="feature"><span class="feature-icon">⚡</span> Same-Day Service</div>
+      <div class="feature"><span class="feature-icon">🔧</span> Mac & PC</div>
+      <div class="feature"><span class="feature-icon">🌐</span> Remote Available</div>
+      <div class="feature"><span class="feature-icon">✅</span> No Hidden Fees</div>
+    </div>
+
+    <div class="booking-section" id="booking">
+      <h2>Book Your Repair</h2>
+      <form id="bookingForm">
+        <div class="form-row">
+          <div class="form-group">
+            <label for="name">Name *</label>
+            <input type="text" id="name" required placeholder="Your name">
+          </div>
+          <div class="form-group">
+            <label for="email">Email *</label>
+            <input type="email" id="email" required placeholder="your@email.com">
+          </div>
+        </div>
+        <div class="form-row">
+          <div class="form-group">
+            <label for="phone">Phone</label>
+            <input type="tel" id="phone" placeholder="(514) 555-1234">
+          </div>
+          <div class="form-group">
+            <label for="deviceType">Device Type</label>
+            <select id="deviceType">
+              <option value="">Select...</option>
+              <option value="mac-desktop">Mac Desktop</option>
+              <option value="mac-laptop">MacBook</option>
+              <option value="pc-desktop">PC Desktop</option>
+              <option value="pc-laptop">PC Laptop</option>
+              <option value="other">Other</option>
+            </select>
+          </div>
+        </div>
+        <div class="form-group">
+          <label for="issue">Describe the Issue</label>
+          <textarea id="issue" placeholder="What's wrong with your device?"></textarea>
+        </div>
+        <div class="form-group">
+          <label for="preferredDate">Preferred Date</label>
+          <input type="date" id="preferredDate">
+        </div>
+        <button type="submit" class="btn btn-primary" id="submitBtn">Book Now — $89</button>
+      </form>
+      <div id="bookingMessage"></div>
+    </div>
+  </section>
+
+  <section class="services">
+    <h2>What We Fix</h2>
+    <div class="services-grid">
+      <div class="service-card">
+        <div class="icon">🐌</div>
+        <h3>Slow Performance</h3>
+        <p>Speed up your sluggish computer</p>
+      </div>
+      <div class="service-card">
+        <div class="icon">🦠</div>
+        <h3>Virus Removal</h3>
+        <p>Clean malware and spyware</p>
+      </div>
+      <div class="service-card">
+        <div class="icon">💾</div>
+        <h3>Data Recovery</h3>
+        <p>Recover lost files and photos</p>
+      </div>
+      <div class="service-card">
+        <div class="icon">🔌</div>
+        <h3>Hardware Issues</h3>
+        <p>Fix screens, keyboards, ports</p>
+      </div>
+      <div class="service-card">
+        <div class="icon">📶</div>
+        <h3>Network Problems</h3>
+        <p>WiFi and connectivity issues</p>
+      </div>
+      <div class="service-card">
+        <div class="icon">💻</div>
+        <h3>OS Reinstall</h3>
+        <p>Fresh Windows or macOS install</p>
+      </div>
+    </div>
+  </section>
+
+  <section class="track-section">
+    <p>Already have a booking?</p>
+    <a href="/booking">Track your repair status →</a>
+  </section>
+
+  <footer>
+    <p>Part of the <a href="https://noizy.ai">NOIZY.AI</a> Galaxy</p>
+    <p>📍 Montreal, QC | 📧 help@noizy.ai</p>
+    <div class="gorunfree">GORUNFREE</div>
+  </footer>
+
+  <script>
+    const form = document.getElementById('bookingForm');
+    const msg = document.getElementById('bookingMessage');
+    const btn = document.getElementById('submitBtn');
+
+    form.addEventListener('submit', async (e) => {
+      e.preventDefault();
+
+      const data = {
+        name: document.getElementById('name').value,
+        email: document.getElementById('email').value,
+        phone: document.getElementById('phone').value || undefined,
+        deviceType: document.getElementById('deviceType').value || undefined,
+        issueDescription: document.getElementById('issue').value || undefined,
+        preferredDate: document.getElementById('preferredDate').value || undefined
+      };
+
+      btn.disabled = true;
+      btn.textContent = 'Booking...';
+      msg.className = '';
+      msg.textContent = '';
+
+      try {
+        const res = await fetch('/api/book', {
+          method: 'POST',
+          headers: { 'Content-Type': 'application/json' },
+          body: JSON.stringify(data)
+        });
+        const result = await res.json();
+
+        if (result.success) {
+          msg.className = 'success';
+          msg.innerHTML = \`
+            <p>✅ Booking confirmed!</p>
+            <p class="booking-code">\${result.bookingCode}</p>
+            <p>Check your email for confirmation details.</p>
+          \`;
+          form.reset();
+        } else {
+          msg.className = 'error';
+          msg.textContent = result.error || 'Booking failed. Please try again.';
+        }
+      } catch (err) {
+        msg.className = 'error';
+        msg.textContent = 'Error: ' + err.message;
+      }
+
+      btn.disabled = false;
+      btn.textContent = 'Book Now — $89';
+    });
+  </script>
 </body>
 </html>`;
 }
 
-/**
- * NOIZY.AI Main Hub Page
- */
-function renderMainPage() {
-  return `<!DOCTYPE html>
-<html lang="en">
-<head>
-  <meta charset="UTF-8">
-  <meta name="viewport" content="width=device-width, initial-scale=1.0">
-  <title>NOIZY.AI - Everything New, Creative & AI</title>
-  <style>
-    * { margin: 0; padding: 0; box-sizing: border-box; }
-    body {
-      font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif;
-      background: #0a0a0a;
-      color: #fff;
-      min-height: 100vh;
-      display: flex;
-      flex-direction: column;
-      align-items: center;
-      justify-content: center;
-      text-align: center;
-      padding: 2rem;
+function jsonResponse(data, status = 200) {
+  return new Response(JSON.stringify(data, null, 2), {
+    status,
+    headers: {
+      'Content-Type': 'application/json',
+      'X-Powered-By': 'NOIZYLAB by NOIZY.AI'
     }
-    h1 { 
-      font-size: 5rem; 
-      margin-bottom: 1rem; 
-      background: linear-gradient(90deg, #e94560, #00ff88, #4d9fff); 
-      -webkit-background-clip: text; 
-      -webkit-text-fill-color: transparent;
-      animation: gradient 3s ease infinite;
-      background-size: 200% 200%;
-    }
-    @keyframes gradient {
-      0% { background-position: 0% 50%; }
-      50% { background-position: 100% 50%; }
-      100% { background-position: 0% 50%; }
-    }
-    .tagline { font-size: 1.5rem; opacity: 0.8; margin-bottom: 3rem; }
-    .services { display: flex; gap: 2rem; flex-wrap: wrap; justify-content: center; margin: 2rem 0; }
-    .service { 
-      background: rgba(255,255,255,0.05); 
-      padding: 2rem; 
-      border-radius: 20px; 
-      width: 280px;
-      transition: transform 0.3s, background 0.3s;
-      text-decoration: none;
-      color: inherit;
-    }
-    .service:hover { transform: translateY(-10px); background: rgba(255,255,255,0.1); }
-    .service .icon { font-size: 3rem; margin-bottom: 1rem; }
-    .service h2 { font-size: 1.5rem; margin-bottom: 0.5rem; }
-    .service p { opacity: 0.7; }
-    .vox { border: 2px solid #e94560; }
-    .vox:hover { box-shadow: 0 0 30px rgba(233,69,96,0.3); }
-    .lab { border: 2px solid #00ff88; }
-    .lab:hover { box-shadow: 0 0 30px rgba(0,255,136,0.3); }
-    .legacy { margin-top: 3rem; padding: 1.5rem; background: rgba(255,255,255,0.03); border-radius: 10px; }
-    .legacy p { opacity: 0.6; font-size: 0.9rem; }
-    .legacy a { color: #4d9fff; text-decoration: none; }
-  </style>
-</head>
-<body>
-  <h1>NOIZY.AI</h1>
-  <p class="tagline">Everything New, Creative & AI</p>
-  
-  <div class="services">
-    <a href="https://vox.noizy.ai" class="service vox">
-      <div class="icon">🎤</div>
-      <h2>NOIZYVOX</h2>
-      <p>Voice AI Guild<br>Artists First. 75/25 Split.</p>
-    </a>
-    
-    <a href="https://lab.noizy.ai" class="service lab">
-      <div class="icon">💻</div>
-      <h2>NOIZYLAB</h2>
-      <p>CPU Repair Service<br>$89 Flat Rate. Done Right.</p>
-    </a>
-  </div>
-  
-  <div class="legacy">
-    <p>Powered by 40 years of professional audio</p>
-    <p><a href="https://fishmusicinc.com">Fish Music Inc.</a> — Music for Film, Animation & Gaming</p>
-  </div>
-</body>
-</html>`;
+  });
 }

@@ -1,25 +1,27 @@
 /**
  * ═══════════════════════════════════════════════════════════════════
- * 
- *   ██████╗ ██████╗ ██████╗ ███████╗███╗   ███╗ █████╗ ███████╗████████╗███████╗██████╗ 
+ *
+ *   ██████╗ ██████╗ ██████╗ ███████╗███╗   ███╗ █████╗ ███████╗████████╗███████╗██████╗
  *  ██╔════╝██╔═══██╗██╔══██╗██╔════╝████╗ ████║██╔══██╗██╔════╝╚══██╔══╝██╔════╝██╔══██╗
  *  ██║     ██║   ██║██║  ██║█████╗  ██╔████╔██║███████║███████╗   ██║   █████╗  ██████╔╝
  *  ██║     ██║   ██║██║  ██║██╔══╝  ██║╚██╔╝██║██╔══██║╚════██║   ██║   ██╔══╝  ██╔══██╗
  *  ╚██████╗╚██████╔╝██████╔╝███████╗██║ ╚═╝ ██║██║  ██║███████║   ██║   ███████╗██║  ██║
  *   ╚═════╝ ╚═════╝ ╚═════╝ ╚══════╝╚═╝     ╚═╝╚═╝  ╚═╝╚══════╝   ╚═╝   ╚══════╝╚═╝  ╚═╝
- * 
+ *
  *   Voice-First Infrastructure Command Center
  *   "One Command. Total Control. Zero Friction."
- * 
+ *
  *   Built by Rob Plowman — a composer with a C3 spinal injury
  *   who got sick of tools that require hands he can't fully use.
- * 
+ *
  *   GORUNFREE — If Rob can run an empire with his voice, so can you.
- * 
+ *
  *   © 2025 NOIZY.AI — Fish Music Inc.
- * 
+ *
  * ═══════════════════════════════════════════════════════════════════
  */
+
+import { handleSignup, handleEmailVerification } from '../../packages/email/index.js';
 
 // ═══════════════════════════════════════════════════════════════════
 // NATURAL LANGUAGE COMMAND PARSER
@@ -28,38 +30,38 @@ const COMMANDS = {
   speed: {
     triggers: ['speed', 'fast', 'optimize', 'boost', 'turbo', 'accelerate'],
     action: 'speed-boost',
-    response: '🚀 Speed boost activated! 16 optimizations enabled.'
+    response: 'Speed boost activated! 16 optimizations enabled.'
   },
   purge: {
     triggers: ['purge', 'clear', 'flush', 'reset cache', 'fresh'],
     action: 'purge-cache',
-    response: '🧹 Cache purged! Fresh start.'
+    response: 'Cache purged! Fresh start.'
   },
   dns: {
     triggers: ['dns', 'records', 'domains', 'subdomains', 'show dns'],
     action: 'dns-list',
-    response: '📋 Here are your DNS records:'
+    response: 'Here are your DNS records:'
   },
   status: {
     triggers: ['status', 'health', 'check', 'how is', 'what\'s running', 'show me'],
     action: 'status',
-    response: '📊 Current system status:'
+    response: 'Current system status:'
   },
   secure: {
     triggers: ['secure', 'ssl', 'https', 'security', 'protect', 'lock'],
     action: 'secure',
-    response: '🔒 Security maximized!'
+    response: 'Security maximized!'
   },
   help: {
     triggers: ['help', 'commands', 'what can you', 'how do i'],
     action: 'help',
-    response: '💡 Here\'s what I can do:'
+    response: 'Here\'s what I can do:'
   }
 };
 
 function parseCommand(input) {
   const lower = input.toLowerCase();
-  
+
   for (const [name, cmd] of Object.entries(COMMANDS)) {
     for (const trigger of cmd.triggers) {
       if (lower.includes(trigger)) {
@@ -67,7 +69,7 @@ function parseCommand(input) {
       }
     }
   }
-  
+
   return null;
 }
 
@@ -78,7 +80,7 @@ export default {
   async fetch(request, env, ctx) {
     const url = new URL(request.url);
     const path = url.pathname;
-    
+
     // ═══════════════════════════════════════════════════════════════
     // LANDING PAGE
     // ═══════════════════════════════════════════════════════════════
@@ -87,7 +89,7 @@ export default {
         headers: { 'Content-Type': 'text/html' }
       });
     }
-    
+
     // ═══════════════════════════════════════════════════════════════
     // HEALTH CHECK
     // ═══════════════════════════════════════════════════════════════
@@ -99,7 +101,14 @@ export default {
         gorunfree: true
       });
     }
-    
+
+    // ═══════════════════════════════════════════════════════════════
+    // EMAIL CONFIRMATION
+    // ═══════════════════════════════════════════════════════════════
+    if (path === '/confirm') {
+      return handleConfirmPage(request, env, url);
+    }
+
     // ═══════════════════════════════════════════════════════════════
     // COMMAND API - Natural language processing
     // ═══════════════════════════════════════════════════════════════
@@ -107,17 +116,17 @@ export default {
       if (request.method !== 'POST') {
         return jsonResponse({ error: 'POST required' }, 405);
       }
-      
+
       try {
         const body = await request.json();
         const input = body.command || body.text || body.input || '';
-        
+
         if (!input) {
           return jsonResponse({ error: 'No command provided' }, 400);
         }
-        
+
         const parsed = parseCommand(input);
-        
+
         if (!parsed) {
           return jsonResponse({
             understood: false,
@@ -126,7 +135,7 @@ export default {
             suggestions: ['speed boost my site', 'purge the cache', 'show me dns records', 'help']
           });
         }
-        
+
         // For now, return what we WOULD do
         // Later: actually execute against Cloudflare API
         return jsonResponse({
@@ -138,12 +147,12 @@ export default {
           executed: false, // Will be true when we wire up real execution
           note: 'Demo mode - connect your Cloudflare to execute'
         });
-        
+
       } catch (e) {
         return jsonResponse({ error: 'Invalid JSON', details: e.message }, 400);
       }
     }
-    
+
     // ═══════════════════════════════════════════════════════════════
     // DEMO CONSOLE
     // ═══════════════════════════════════════════════════════════════
@@ -152,40 +161,203 @@ export default {
         headers: { 'Content-Type': 'text/html' }
       });
     }
-    
+
     // ═══════════════════════════════════════════════════════════════
-    // WAITLIST SIGNUP
+    // WAITLIST SIGNUP WITH EMAIL CONFIRMATION
     // ═══════════════════════════════════════════════════════════════
     if (path === '/api/waitlist') {
       if (request.method !== 'POST') {
         return jsonResponse({ error: 'POST required' }, 405);
       }
-      
+
       try {
         const body = await request.json();
-        const email = body.email;
-        
+        const { email, useCase, accessibilityNeeds } = body;
+
         if (!email || !email.includes('@')) {
           return jsonResponse({ error: 'Valid email required' }, 400);
         }
-        
-        // TODO: Store in D1 database
-        // For now, just acknowledge
+
+        // Use the email service to handle signup
+        const result = await handleSignup(env.DB_MEMORY, {
+          email,
+          source: 'codemaster',
+          baseUrl: 'https://codemaster.noizy.ai',
+          metadata: { useCase, accessibilityNeeds }
+        });
+
+        if (!result.success) {
+          return jsonResponse({
+            success: false,
+            error: result.error
+          }, 400);
+        }
+
         return jsonResponse({
           success: true,
-          message: "You're on the list! We'll notify you when CODEMASTER launches.",
+          message: result.message || "You're on the list! Check your email to confirm.",
           email
         });
-        
+
       } catch (e) {
-        return jsonResponse({ error: 'Invalid request' }, 400);
+        console.error('Waitlist error:', e);
+        return jsonResponse({ error: 'Invalid request', details: e.message }, 400);
       }
     }
-    
+
     // 404
     return jsonResponse({ error: 'Not found', path }, 404);
   }
 };
+
+// ═══════════════════════════════════════════════════════════════════
+// EMAIL CONFIRMATION HANDLER
+// ═══════════════════════════════════════════════════════════════════
+async function handleConfirmPage(request, env, url) {
+  const token = url.searchParams.get('token');
+
+  if (!token) {
+    return new Response(renderConfirmErrorPage('No confirmation token provided'), {
+      headers: { 'Content-Type': 'text/html' }
+    });
+  }
+
+  try {
+    const result = await handleEmailVerification(env.DB_MEMORY, token, {
+      baseUrl: 'https://codemaster.noizy.ai'
+    });
+
+    if (!result.success) {
+      return new Response(renderConfirmErrorPage(result.error), {
+        headers: { 'Content-Type': 'text/html' }
+      });
+    }
+
+    return new Response(renderConfirmSuccessPage(result.user), {
+      headers: { 'Content-Type': 'text/html' }
+    });
+  } catch (e) {
+    console.error('Confirm error:', e);
+    return new Response(renderConfirmErrorPage('An error occurred. Please try again.'), {
+      headers: { 'Content-Type': 'text/html' }
+    });
+  }
+}
+
+function renderConfirmSuccessPage(user) {
+  return `<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Email Confirmed — CODEMASTER</title>
+  <style>
+    * { margin: 0; padding: 0; box-sizing: border-box; }
+    body {
+      font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif;
+      background: #0a0a0a;
+      color: #ffffff;
+      min-height: 100vh;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      text-align: center;
+      padding: 2rem;
+    }
+    .container { max-width: 500px; }
+    .icon { font-size: 5rem; margin-bottom: 1rem; }
+    h1 { font-size: 2.5rem; color: #00ff88; margin-bottom: 1rem; }
+    p { font-size: 1.2rem; opacity: 0.8; margin-bottom: 1.5rem; line-height: 1.6; }
+    .btn {
+      display: inline-block;
+      background: #00ff88;
+      color: #0a0a0a;
+      padding: 1rem 2.5rem;
+      font-size: 1.1rem;
+      border-radius: 50px;
+      text-decoration: none;
+      font-weight: 600;
+    }
+    .btn:hover { background: #00cc6a; }
+    .email { color: #00ff88; font-weight: 600; }
+    .badge {
+      display: inline-block;
+      background: rgba(0,255,136,0.1);
+      border: 1px solid rgba(0,255,136,0.3);
+      padding: 0.5rem 1rem;
+      border-radius: 20px;
+      margin-top: 2rem;
+      font-size: 0.9rem;
+    }
+  </style>
+</head>
+<body>
+  <div class="container">
+    <div class="icon">✅</div>
+    <h1>You're On the List!</h1>
+    <p>Your email <span class="email">${user.email}</span> has been confirmed.</p>
+    <p>We'll notify you as soon as early access opens. You'll be among the first to command your infrastructure with your voice.</p>
+    <a href="/" class="btn">Back to CODEMASTER</a>
+    <div class="badge">🎤 Voice-first. Accessibility-native. GORUNFREE.</div>
+  </div>
+</body>
+</html>`;
+}
+
+function renderConfirmErrorPage(error) {
+  return `<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Confirmation Error — CODEMASTER</title>
+  <style>
+    * { margin: 0; padding: 0; box-sizing: border-box; }
+    body {
+      font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif;
+      background: #0a0a0a;
+      color: #ffffff;
+      min-height: 100vh;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      text-align: center;
+      padding: 2rem;
+    }
+    .container { max-width: 500px; }
+    .icon { font-size: 5rem; margin-bottom: 1rem; }
+    h1 { font-size: 2rem; color: #ff3366; margin-bottom: 1rem; }
+    p { font-size: 1.1rem; opacity: 0.8; margin-bottom: 2rem; line-height: 1.6; }
+    .btn {
+      display: inline-block;
+      background: #00ff88;
+      color: #0a0a0a;
+      padding: 1rem 2rem;
+      font-size: 1rem;
+      border-radius: 50px;
+      text-decoration: none;
+      font-weight: 600;
+      margin: 0.5rem;
+    }
+    .btn-secondary {
+      background: transparent;
+      color: white;
+      border: 2px solid rgba(255,255,255,0.3);
+    }
+  </style>
+</head>
+<body>
+  <div class="container">
+    <div class="icon">⚠️</div>
+    <h1>Confirmation Failed</h1>
+    <p>${error}</p>
+    <p>The link may have expired or already been used.</p>
+    <a href="/#waitlist" class="btn">Try Again</a>
+    <a href="/" class="btn btn-secondary">Go Home</a>
+  </div>
+</body>
+</html>`;
+}
 
 // ═══════════════════════════════════════════════════════════════════
 // LANDING PAGE
@@ -200,7 +372,7 @@ function renderLandingPage() {
   <meta name="description" content="One command. Total control. Zero friction. The world's first voice-first infrastructure command center.">
   <style>
     * { margin: 0; padding: 0; box-sizing: border-box; }
-    
+
     :root {
       --bg: #0a0a0a;
       --text: #ffffff;
@@ -209,7 +381,7 @@ function renderLandingPage() {
       --gray: #888;
       --card: rgba(255,255,255,0.05);
     }
-    
+
     body {
       font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif;
       background: var(--bg);
@@ -217,7 +389,7 @@ function renderLandingPage() {
       min-height: 100vh;
       line-height: 1.6;
     }
-    
+
     /* HERO */
     .hero {
       min-height: 100vh;
@@ -227,12 +399,12 @@ function renderLandingPage() {
       justify-content: center;
       text-align: center;
       padding: 2rem;
-      background: 
+      background:
         radial-gradient(circle at 20% 50%, rgba(0,255,136,0.1) 0%, transparent 50%),
         radial-gradient(circle at 80% 50%, rgba(255,51,102,0.1) 0%, transparent 50%),
         var(--bg);
     }
-    
+
     .logo {
       font-size: 4rem;
       font-weight: 900;
@@ -242,14 +414,14 @@ function renderLandingPage() {
       -webkit-text-fill-color: transparent;
       margin-bottom: 1rem;
     }
-    
+
     .tagline {
       font-size: 1.5rem;
       color: var(--gray);
       margin-bottom: 2rem;
       max-width: 600px;
     }
-    
+
     .hero-cta {
       display: flex;
       gap: 1rem;
@@ -257,7 +429,7 @@ function renderLandingPage() {
       justify-content: center;
       margin-bottom: 3rem;
     }
-    
+
     .btn {
       padding: 1rem 2rem;
       font-size: 1.1rem;
@@ -268,28 +440,28 @@ function renderLandingPage() {
       transition: all 0.3s;
       text-decoration: none;
     }
-    
+
     .btn-primary {
       background: var(--accent);
       color: var(--bg);
     }
-    
+
     .btn-primary:hover {
       transform: translateY(-2px);
       box-shadow: 0 10px 40px rgba(0,255,136,0.3);
     }
-    
+
     .btn-secondary {
       background: transparent;
       color: var(--text);
       border: 2px solid var(--gray);
     }
-    
+
     .btn-secondary:hover {
       border-color: var(--accent);
       color: var(--accent);
     }
-    
+
     /* DEMO BOX */
     .demo-box {
       background: var(--card);
@@ -300,7 +472,7 @@ function renderLandingPage() {
       width: 100%;
       margin-bottom: 3rem;
     }
-    
+
     .demo-input {
       width: 100%;
       padding: 1rem 1.5rem;
@@ -312,15 +484,15 @@ function renderLandingPage() {
       outline: none;
       transition: border-color 0.3s;
     }
-    
+
     .demo-input:focus {
       border-color: var(--accent);
     }
-    
+
     .demo-input::placeholder {
       color: var(--gray);
     }
-    
+
     .demo-output {
       margin-top: 1rem;
       padding: 1rem;
@@ -330,7 +502,7 @@ function renderLandingPage() {
       min-height: 60px;
       color: var(--accent);
     }
-    
+
     .mic-btn {
       width: 60px;
       height: 60px;
@@ -342,92 +514,92 @@ function renderLandingPage() {
       margin-top: 1rem;
       transition: all 0.3s;
     }
-    
+
     .mic-btn:hover {
       transform: scale(1.1);
       box-shadow: 0 0 30px rgba(255,51,102,0.5);
     }
-    
+
     /* FEATURES */
     .features {
       padding: 5rem 2rem;
       max-width: 1200px;
       margin: 0 auto;
     }
-    
+
     .features h2 {
       text-align: center;
       font-size: 2.5rem;
       margin-bottom: 3rem;
     }
-    
+
     .features-grid {
       display: grid;
       grid-template-columns: repeat(auto-fit, minmax(300px, 1fr));
       gap: 2rem;
     }
-    
+
     .feature-card {
       background: var(--card);
       border-radius: 20px;
       padding: 2rem;
       transition: transform 0.3s;
     }
-    
+
     .feature-card:hover {
       transform: translateY(-5px);
     }
-    
+
     .feature-icon {
       font-size: 3rem;
       margin-bottom: 1rem;
     }
-    
+
     .feature-card h3 {
       font-size: 1.5rem;
       margin-bottom: 0.5rem;
     }
-    
+
     .feature-card p {
       color: var(--gray);
     }
-    
+
     /* COMPARISON */
     .comparison {
       padding: 5rem 2rem;
       background: rgba(255,255,255,0.02);
     }
-    
+
     .comparison h2 {
       text-align: center;
       font-size: 2.5rem;
       margin-bottom: 3rem;
     }
-    
+
     .comparison-table {
       max-width: 900px;
       margin: 0 auto;
       overflow-x: auto;
     }
-    
+
     table {
       width: 100%;
       border-collapse: collapse;
     }
-    
+
     th, td {
       padding: 1rem;
       text-align: left;
       border-bottom: 1px solid rgba(255,255,255,0.1);
     }
-    
+
     th {
       color: var(--accent);
     }
-    
+
     .yes { color: var(--accent); }
     .no { color: var(--accent2); }
-    
+
     /* STORY */
     .story {
       padding: 5rem 2rem;
@@ -435,40 +607,40 @@ function renderLandingPage() {
       margin: 0 auto;
       text-align: center;
     }
-    
+
     .story h2 {
       font-size: 2rem;
       margin-bottom: 1.5rem;
     }
-    
+
     .story p {
       color: var(--gray);
       font-size: 1.2rem;
       margin-bottom: 1rem;
     }
-    
+
     .story .highlight {
       color: var(--text);
       font-weight: 600;
     }
-    
+
     /* WAITLIST */
     .waitlist {
       padding: 5rem 2rem;
       text-align: center;
       background: linear-gradient(180deg, transparent, rgba(0,255,136,0.05));
     }
-    
+
     .waitlist h2 {
       font-size: 2.5rem;
       margin-bottom: 1rem;
     }
-    
-    .waitlist p {
+
+    .waitlist > p {
       color: var(--gray);
       margin-bottom: 2rem;
     }
-    
+
     .waitlist-form {
       display: flex;
       gap: 1rem;
@@ -477,7 +649,7 @@ function renderLandingPage() {
       max-width: 500px;
       margin: 0 auto;
     }
-    
+
     .waitlist-form input {
       flex: 1;
       min-width: 250px;
@@ -489,11 +661,38 @@ function renderLandingPage() {
       color: var(--text);
       outline: none;
     }
-    
+
     .waitlist-form input:focus {
       border-color: var(--accent);
     }
-    
+
+    #waitlistMessage {
+      margin-top: 1rem;
+      font-size: 1.1rem;
+    }
+
+    #waitlistMessage.success { color: #00ff88; }
+    #waitlistMessage.error { color: #ff3366; }
+
+    .email-notice {
+      background: rgba(0,255,136,0.1);
+      border: 1px solid rgba(0,255,136,0.3);
+      border-radius: 15px;
+      padding: 1rem 2rem;
+      margin-top: 2rem;
+      max-width: 500px;
+      margin-left: auto;
+      margin-right: auto;
+      display: none;
+    }
+
+    .email-notice.show { display: block; }
+
+    .email-notice p {
+      color: #00ff88;
+      font-size: 0.95rem;
+    }
+
     /* FOOTER */
     footer {
       padding: 3rem 2rem;
@@ -501,12 +700,12 @@ function renderLandingPage() {
       color: var(--gray);
       border-top: 1px solid rgba(255,255,255,0.1);
     }
-    
+
     footer a {
       color: var(--accent);
       text-decoration: none;
     }
-    
+
     .gorunfree {
       font-size: 1.5rem;
       font-weight: 900;
@@ -515,12 +714,12 @@ function renderLandingPage() {
       -webkit-text-fill-color: transparent;
       margin-top: 1rem;
     }
-    
+
     /* ACCESSIBILITY */
     @media (prefers-reduced-motion: reduce) {
       * { transition: none !important; }
     }
-    
+
     /* MOBILE */
     @media (max-width: 600px) {
       .logo { font-size: 2.5rem; }
@@ -534,19 +733,19 @@ function renderLandingPage() {
   <section class="hero">
     <h1 class="logo">CODEMASTER</h1>
     <p class="tagline">One command. Total control. Zero friction.<br>The world's first voice-first infrastructure command center.</p>
-    
+
     <div class="demo-box">
       <input type="text" class="demo-input" id="commandInput" placeholder="Try: 'speed boost my site'" autofocus>
       <div class="demo-output" id="output">Waiting for your command...</div>
       <button class="mic-btn" id="micBtn" title="Voice input">🎤</button>
     </div>
-    
+
     <div class="hero-cta">
       <a href="#waitlist" class="btn btn-primary">Join Waitlist</a>
       <a href="/console" class="btn btn-secondary">Try Demo</a>
     </div>
   </section>
-  
+
   <!-- FEATURES -->
   <section class="features">
     <h2>What Makes CODEMASTER Different</h2>
@@ -583,7 +782,7 @@ function renderLandingPage() {
       </div>
     </div>
   </section>
-  
+
   <!-- COMPARISON -->
   <section class="comparison">
     <h2>CODEMASTER vs. Everything Else</h2>
@@ -634,7 +833,7 @@ function renderLandingPage() {
       </table>
     </div>
   </section>
-  
+
   <!-- STORY -->
   <section class="story">
     <h2>Why I Built This</h2>
@@ -645,7 +844,7 @@ function renderLandingPage() {
     <p>If I can run an infrastructure empire with my voice, so can you.</p>
     <p class="gorunfree">GORUNFREE</p>
   </section>
-  
+
   <!-- WAITLIST -->
   <section class="waitlist" id="waitlist">
     <h2>Get Early Access</h2>
@@ -654,28 +853,31 @@ function renderLandingPage() {
       <input type="email" placeholder="your@email.com" required id="emailInput">
       <button type="submit" class="btn btn-primary">Join Waitlist</button>
     </form>
-    <p id="waitlistMessage" style="margin-top: 1rem;"></p>
+    <p id="waitlistMessage"></p>
+    <div class="email-notice" id="emailNotice">
+      <p>📧 Check your email! We've sent you a confirmation link to secure your spot on the waitlist.</p>
+    </div>
   </section>
-  
+
   <!-- FOOTER -->
   <footer>
     <p>Built with 🔥 by <a href="https://noizy.ai">NOIZY.AI</a></p>
     <p>Powered by 40 years of <a href="https://fishmusicinc.com">Fish Music Inc.</a></p>
     <p class="gorunfree">GORUNFREE</p>
   </footer>
-  
+
   <script>
     // Demo command input
     const input = document.getElementById('commandInput');
     const output = document.getElementById('output');
-    
+
     input.addEventListener('keypress', async (e) => {
       if (e.key === 'Enter') {
         const command = input.value.trim();
         if (!command) return;
-        
+
         output.textContent = '⏳ Processing...';
-        
+
         try {
           const res = await fetch('/api/command', {
             method: 'POST',
@@ -689,26 +891,26 @@ function renderLandingPage() {
         }
       }
     });
-    
+
     // Voice input (Web Speech API)
     const micBtn = document.getElementById('micBtn');
-    
+
     if ('webkitSpeechRecognition' in window || 'SpeechRecognition' in window) {
       const SpeechRecognition = window.SpeechRecognition || window.webkitSpeechRecognition;
       const recognition = new SpeechRecognition();
       recognition.continuous = false;
       recognition.interimResults = false;
-      
+
       recognition.onresult = (event) => {
         const transcript = event.results[0][0].transcript;
         input.value = transcript;
         input.dispatchEvent(new KeyboardEvent('keypress', { key: 'Enter' }));
       };
-      
+
       recognition.onerror = (event) => {
         output.textContent = '❌ Voice error: ' + event.error;
       };
-      
+
       micBtn.addEventListener('click', () => {
         output.textContent = '🎤 Listening...';
         recognition.start();
@@ -716,15 +918,23 @@ function renderLandingPage() {
     } else {
       micBtn.style.display = 'none';
     }
-    
-    // Waitlist form
+
+    // Waitlist form with email confirmation
     const form = document.getElementById('waitlistForm');
     const msg = document.getElementById('waitlistMessage');
-    
+    const notice = document.getElementById('emailNotice');
+
     form.addEventListener('submit', async (e) => {
       e.preventDefault();
       const email = document.getElementById('emailInput').value;
-      
+      const btn = e.target.querySelector('button');
+
+      btn.disabled = true;
+      btn.textContent = 'Joining...';
+      msg.textContent = '';
+      msg.className = '';
+      notice.classList.remove('show');
+
       try {
         const res = await fetch('/api/waitlist', {
           method: 'POST',
@@ -732,12 +942,23 @@ function renderLandingPage() {
           body: JSON.stringify({ email })
         });
         const data = await res.json();
-        msg.textContent = data.message;
-        msg.style.color = data.success ? '#00ff88' : '#ff3366';
+
+        if (data.success) {
+          msg.textContent = data.message;
+          msg.className = 'success';
+          notice.classList.add('show');
+          document.getElementById('emailInput').value = '';
+        } else {
+          msg.textContent = data.error || 'Something went wrong';
+          msg.className = 'error';
+        }
       } catch (err) {
         msg.textContent = '❌ Error: ' + err.message;
-        msg.style.color = '#ff3366';
+        msg.className = 'error';
       }
+
+      btn.disabled = false;
+      btn.textContent = 'Join Waitlist';
     });
   </script>
 </body>
@@ -862,7 +1083,7 @@ function renderConsole() {
       <h1>CODEMASTER CONSOLE</h1>
       <p style="color: #888;">Voice-First Infrastructure Control</p>
     </div>
-    
+
     <div class="terminal">
       <div class="history" id="history">
         <div class="history-item">
@@ -875,7 +1096,7 @@ function renderConsole() {
         <button class="mic-btn" id="micBtn">🎤</button>
       </div>
     </div>
-    
+
     <div class="commands-list">
       <h3>Available Commands</h3>
       <ul>
@@ -887,12 +1108,12 @@ function renderConsole() {
       </ul>
     </div>
   </div>
-  
+
   <script>
     const input = document.getElementById('cmdInput');
     const history = document.getElementById('history');
     const micBtn = document.getElementById('micBtn');
-    
+
     async function runCommand(cmd) {
       // Add command to history
       const cmdEl = document.createElement('div');
@@ -900,7 +1121,7 @@ function renderConsole() {
       cmdEl.innerHTML = '<div class="cmd">' + cmd + '</div><div class="result">⏳ Processing...</div>';
       history.appendChild(cmdEl);
       history.scrollTop = history.scrollHeight;
-      
+
       try {
         const res = await fetch('/api/command', {
           method: 'POST',
@@ -912,27 +1133,27 @@ function renderConsole() {
       } catch (err) {
         cmdEl.querySelector('.result').textContent = '❌ Error: ' + err.message;
       }
-      
+
       history.scrollTop = history.scrollHeight;
     }
-    
+
     input.addEventListener('keypress', (e) => {
       if (e.key === 'Enter' && input.value.trim()) {
         runCommand(input.value.trim());
         input.value = '';
       }
     });
-    
+
     // Voice
     if ('webkitSpeechRecognition' in window || 'SpeechRecognition' in window) {
       const SpeechRecognition = window.SpeechRecognition || window.webkitSpeechRecognition;
       const recognition = new SpeechRecognition();
-      
+
       recognition.onresult = (event) => {
         const transcript = event.results[0][0].transcript;
         runCommand(transcript);
       };
-      
+
       micBtn.addEventListener('click', () => {
         recognition.start();
       });

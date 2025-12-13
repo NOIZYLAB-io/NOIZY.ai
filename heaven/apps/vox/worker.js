@@ -1,22 +1,24 @@
 /**
  * ═══════════════════════════════════════════════════════════════════
- * 
+ *
  *   NOIZYVOX — The Voice AI Guild
  *   "Your Voice. Your Rules. Your Future."
- *   
+ *
  *   75/25 Revenue Split — Artists First
- *   
+ *
  *   Part of HEAVEN — The NOIZY.AI Galaxy
  *   GORUNFREE - Rob Plowman + Claude - December 2025
- * 
+ *
  * ═══════════════════════════════════════════════════════════════════
  */
+
+import { handleSignup, handleEmailVerification } from '../../packages/email/index.js';
 
 export default {
   async fetch(request, env, ctx) {
     const url = new URL(request.url);
     const path = url.pathname;
-    
+
     // Health check
     if (path === '/health') {
       return jsonResponse({
@@ -27,12 +29,17 @@ export default {
         timestamp: new Date().toISOString()
       });
     }
-    
+
     // API Routes
     if (path.startsWith('/api/')) {
       return handleAPI(request, env, path);
     }
-    
+
+    // Email confirmation page
+    if (path === '/confirm') {
+      return handleConfirmPage(request, env, url);
+    }
+
     // Main landing page
     return new Response(renderVoxPage(), {
       headers: { 'Content-Type': 'text/html' }
@@ -42,44 +49,227 @@ export default {
 
 async function handleAPI(request, env, path) {
   const route = path.replace('/api/', '');
-  
+
   switch (route) {
     case 'artists':
-      return jsonResponse({ 
+      return jsonResponse({
         message: 'Artist catalog',
         artists: [],
         note: 'Connect D1 for live data'
       });
-    
+
     case 'join':
       if (request.method === 'POST') {
         try {
           const body = await request.json();
-          // TODO: Save to D1 vox_artists table
+          const { email, name } = body;
+
+          if (!email || !email.includes('@')) {
+            return jsonResponse({ error: 'Valid email required' }, 400);
+          }
+
+          // Use the email service to handle signup
+          const result = await handleSignup(env.DB_MEMORY, {
+            email,
+            name: name || null,
+            source: 'vox',
+            baseUrl: 'https://vox.noizy.ai'
+          });
+
+          if (!result.success) {
+            return jsonResponse({
+              success: false,
+              error: result.error
+            }, 400);
+          }
+
           return jsonResponse({
             success: true,
-            message: 'Welcome to the guild!',
-            email: body.email
+            message: result.message || 'Welcome to the guild! Check your email to confirm.',
+            email: email
           });
         } catch (e) {
-          return jsonResponse({ error: 'Invalid request' }, 400);
+          console.error('Join error:', e);
+          return jsonResponse({ error: 'Invalid request', details: e.message }, 400);
         }
       }
       return jsonResponse({ error: 'POST required' }, 405);
-    
+
     case 'voices':
       return jsonResponse({
         voices: [],
         categories: ['narration', 'character', 'commercial', 'audiobook'],
         note: 'Voice catalog coming soon'
       });
-    
+
     case 'status':
       return jsonResponse({ service: 'NOIZYVOX', status: 'operational' });
-    
+
+    case 'resend':
+      if (request.method === 'POST') {
+        try {
+          const body = await request.json();
+          const { email } = body;
+
+          if (!email || !email.includes('@')) {
+            return jsonResponse({ error: 'Valid email required' }, 400);
+          }
+
+          const result = await handleSignup(env.DB_MEMORY, {
+            email,
+            source: 'vox',
+            baseUrl: 'https://vox.noizy.ai'
+          });
+
+          return jsonResponse({
+            success: true,
+            message: 'If this email exists, a new confirmation link has been sent.'
+          });
+        } catch (e) {
+          return jsonResponse({ error: 'Invalid request' }, 400);
+        }
+      }
+      return jsonResponse({ error: 'POST required' }, 405);
+
     default:
       return jsonResponse({ error: 'Not found' }, 404);
   }
+}
+
+async function handleConfirmPage(request, env, url) {
+  const token = url.searchParams.get('token');
+
+  if (!token) {
+    return new Response(renderConfirmErrorPage('No confirmation token provided'), {
+      headers: { 'Content-Type': 'text/html' }
+    });
+  }
+
+  try {
+    const result = await handleEmailVerification(env.DB_MEMORY, token, {
+      baseUrl: 'https://vox.noizy.ai'
+    });
+
+    if (!result.success) {
+      return new Response(renderConfirmErrorPage(result.error), {
+        headers: { 'Content-Type': 'text/html' }
+      });
+    }
+
+    return new Response(renderConfirmSuccessPage(result.user), {
+      headers: { 'Content-Type': 'text/html' }
+    });
+  } catch (e) {
+    console.error('Confirm error:', e);
+    return new Response(renderConfirmErrorPage('An error occurred. Please try again.'), {
+      headers: { 'Content-Type': 'text/html' }
+    });
+  }
+}
+
+function renderConfirmSuccessPage(user) {
+  return `<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Email Confirmed — NOIZYVOX</title>
+  <style>
+    * { margin: 0; padding: 0; box-sizing: border-box; }
+    body {
+      font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif;
+      background: #0a0a12;
+      color: #ffffff;
+      min-height: 100vh;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      text-align: center;
+      padding: 2rem;
+    }
+    .container { max-width: 500px; }
+    .icon { font-size: 5rem; margin-bottom: 1rem; }
+    h1 { font-size: 2.5rem; color: #00ff88; margin-bottom: 1rem; }
+    p { font-size: 1.2rem; opacity: 0.8; margin-bottom: 2rem; line-height: 1.6; }
+    .btn {
+      display: inline-block;
+      background: #ff3366;
+      color: white;
+      padding: 1rem 2.5rem;
+      font-size: 1.1rem;
+      border-radius: 50px;
+      text-decoration: none;
+      font-weight: 600;
+    }
+    .btn:hover { background: #ff4477; }
+    .email { color: #ff3366; font-weight: 600; }
+  </style>
+</head>
+<body>
+  <div class="container">
+    <div class="icon">✅</div>
+    <h1>You're In!</h1>
+    <p>Welcome to the Voice AI Guild${user.name ? `, ${user.name}` : ''}!</p>
+    <p>Your email <span class="email">${user.email}</span> has been confirmed.</p>
+    <p>You're now part of the world's first artist-owned voice AI guild. 75/25 revenue split — artists first!</p>
+    <a href="/" class="btn">Go to NOIZYVOX</a>
+  </div>
+</body>
+</html>`;
+}
+
+function renderConfirmErrorPage(error) {
+  return `<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Confirmation Error — NOIZYVOX</title>
+  <style>
+    * { margin: 0; padding: 0; box-sizing: border-box; }
+    body {
+      font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif;
+      background: #0a0a12;
+      color: #ffffff;
+      min-height: 100vh;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      text-align: center;
+      padding: 2rem;
+    }
+    .container { max-width: 500px; }
+    .icon { font-size: 5rem; margin-bottom: 1rem; }
+    h1 { font-size: 2rem; color: #ff3366; margin-bottom: 1rem; }
+    p { font-size: 1.1rem; opacity: 0.8; margin-bottom: 2rem; line-height: 1.6; }
+    .btn {
+      display: inline-block;
+      background: #ff3366;
+      color: white;
+      padding: 1rem 2rem;
+      font-size: 1rem;
+      border-radius: 50px;
+      text-decoration: none;
+      font-weight: 600;
+      margin: 0.5rem;
+    }
+    .btn-secondary {
+      background: transparent;
+      border: 2px solid rgba(255,255,255,0.3);
+    }
+  </style>
+</head>
+<body>
+  <div class="container">
+    <div class="icon">⚠️</div>
+    <h1>Confirmation Failed</h1>
+    <p>${error}</p>
+    <p>The link may have expired or already been used.</p>
+    <a href="/#join" class="btn">Try Again</a>
+    <a href="/" class="btn btn-secondary">Go Home</a>
+  </div>
+</body>
+</html>`;
 }
 
 function renderVoxPage() {
@@ -92,7 +282,7 @@ function renderVoxPage() {
   <meta name="description" content="The world's first artist-owned voice AI guild. 75/25 revenue split. Your voice, your rules, your future.">
   <style>
     * { margin: 0; padding: 0; box-sizing: border-box; }
-    
+
     :root {
       --bg: #0a0a12;
       --text: #ffffff;
@@ -100,7 +290,7 @@ function renderVoxPage() {
       --accent2: #ff6b6b;
       --gold: #ffd700;
     }
-    
+
     body {
       font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif;
       background: var(--bg);
@@ -108,7 +298,7 @@ function renderVoxPage() {
       min-height: 100vh;
       overflow-x: hidden;
     }
-    
+
     /* Animated background */
     .bg-animation {
       position: fixed;
@@ -117,11 +307,11 @@ function renderVoxPage() {
       width: 100%;
       height: 100%;
       pointer-events: none;
-      background: 
+      background:
         radial-gradient(circle at 20% 30%, rgba(255,51,102,0.15) 0%, transparent 50%),
         radial-gradient(circle at 80% 70%, rgba(255,107,107,0.1) 0%, transparent 50%);
     }
-    
+
     /* Sound waves animation */
     .sound-waves {
       position: fixed;
@@ -133,24 +323,24 @@ function renderVoxPage() {
       pointer-events: none;
       opacity: 0.1;
     }
-    
+
     .wave {
       position: absolute;
       border: 2px solid var(--accent);
       border-radius: 50%;
       animation: wave 3s ease-out infinite;
     }
-    
+
     .wave:nth-child(1) { width: 200px; height: 200px; top: 200px; left: 200px; animation-delay: 0s; }
     .wave:nth-child(2) { width: 300px; height: 300px; top: 150px; left: 150px; animation-delay: 0.5s; }
     .wave:nth-child(3) { width: 400px; height: 400px; top: 100px; left: 100px; animation-delay: 1s; }
     .wave:nth-child(4) { width: 500px; height: 500px; top: 50px; left: 50px; animation-delay: 1.5s; }
-    
+
     @keyframes wave {
       0% { opacity: 1; transform: scale(1); }
       100% { opacity: 0; transform: scale(1.5); }
     }
-    
+
     .container {
       position: relative;
       z-index: 1;
@@ -158,7 +348,7 @@ function renderVoxPage() {
       margin: 0 auto;
       padding: 2rem;
     }
-    
+
     /* Hero */
     .hero {
       min-height: 100vh;
@@ -168,7 +358,7 @@ function renderVoxPage() {
       justify-content: center;
       text-align: center;
     }
-    
+
     .logo {
       font-size: 5rem;
       font-weight: 900;
@@ -178,13 +368,13 @@ function renderVoxPage() {
       -webkit-text-fill-color: transparent;
       margin-bottom: 1rem;
     }
-    
+
     .tagline {
       font-size: 1.8rem;
       opacity: 0.9;
       margin-bottom: 2rem;
     }
-    
+
     .split-badge {
       display: inline-block;
       background: linear-gradient(135deg, var(--gold), #ffaa00);
@@ -195,21 +385,21 @@ function renderVoxPage() {
       font-weight: 900;
       margin-bottom: 2rem;
     }
-    
+
     .subtitle {
       font-size: 1.2rem;
       opacity: 0.7;
       max-width: 600px;
       margin-bottom: 3rem;
     }
-    
+
     .cta-buttons {
       display: flex;
       gap: 1rem;
       flex-wrap: wrap;
       justify-content: center;
     }
-    
+
     .btn {
       padding: 1rem 2.5rem;
       font-size: 1.1rem;
@@ -220,45 +410,45 @@ function renderVoxPage() {
       text-decoration: none;
       transition: all 0.3s;
     }
-    
+
     .btn-primary {
       background: var(--accent);
       color: white;
     }
-    
+
     .btn-primary:hover {
       transform: translateY(-3px);
       box-shadow: 0 10px 40px rgba(255,51,102,0.4);
     }
-    
+
     .btn-secondary {
       background: transparent;
       color: white;
       border: 2px solid rgba(255,255,255,0.3);
     }
-    
+
     .btn-secondary:hover {
       border-color: var(--accent);
       color: var(--accent);
     }
-    
+
     /* Features */
     .features {
       padding: 5rem 0;
     }
-    
+
     .features h2 {
       text-align: center;
       font-size: 2.5rem;
       margin-bottom: 3rem;
     }
-    
+
     .features-grid {
       display: grid;
       grid-template-columns: repeat(auto-fit, minmax(280px, 1fr));
       gap: 2rem;
     }
-    
+
     .feature {
       background: rgba(255,255,255,0.03);
       border-radius: 20px;
@@ -266,86 +456,86 @@ function renderVoxPage() {
       text-align: center;
       border: 1px solid rgba(255,255,255,0.05);
     }
-    
+
     .feature-icon {
       font-size: 3rem;
       margin-bottom: 1rem;
     }
-    
+
     .feature h3 {
       font-size: 1.3rem;
       margin-bottom: 0.5rem;
       color: var(--accent);
     }
-    
+
     .feature p {
       opacity: 0.7;
     }
-    
+
     /* How it works */
     .how-it-works {
       padding: 5rem 0;
       text-align: center;
     }
-    
+
     .how-it-works h2 {
       font-size: 2.5rem;
       margin-bottom: 3rem;
     }
-    
+
     .steps {
       display: flex;
       justify-content: center;
       gap: 2rem;
       flex-wrap: wrap;
     }
-    
+
     .step {
       background: rgba(255,51,102,0.1);
       border-radius: 20px;
       padding: 2rem;
       width: 250px;
     }
-    
+
     .step-number {
       font-size: 3rem;
       font-weight: 900;
       color: var(--accent);
       margin-bottom: 1rem;
     }
-    
+
     .step h3 {
       margin-bottom: 0.5rem;
     }
-    
+
     /* Join form */
     .join {
       padding: 5rem 0;
       text-align: center;
     }
-    
+
     .join h2 {
       font-size: 2.5rem;
       margin-bottom: 1rem;
     }
-    
-    .join p {
+
+    .join > p {
       opacity: 0.7;
       margin-bottom: 2rem;
     }
-    
+
     .join-form {
       display: flex;
       gap: 1rem;
       justify-content: center;
       flex-wrap: wrap;
-      max-width: 500px;
+      max-width: 600px;
       margin: 0 auto;
     }
-    
+
     .join-form input {
       flex: 1;
-      min-width: 250px;
+      min-width: 200px;
       padding: 1rem 1.5rem;
       border-radius: 50px;
       border: 2px solid rgba(255,255,255,0.1);
@@ -353,29 +543,58 @@ function renderVoxPage() {
       color: white;
       font-size: 1rem;
     }
-    
+
     .join-form input:focus {
       outline: none;
       border-color: var(--accent);
     }
-    
+
+    .join-form input::placeholder {
+      color: rgba(255,255,255,0.5);
+    }
+
+    #joinMessage {
+      margin-top: 1rem;
+      font-size: 1.1rem;
+    }
+
+    #joinMessage.success { color: #00ff88; }
+    #joinMessage.error { color: #ff3366; }
+
+    /* Email confirmation notice */
+    .email-notice {
+      background: rgba(0,255,136,0.1);
+      border: 1px solid rgba(0,255,136,0.3);
+      border-radius: 15px;
+      padding: 1rem 2rem;
+      margin-top: 2rem;
+      display: none;
+    }
+
+    .email-notice.show { display: block; }
+
+    .email-notice p {
+      color: #00ff88;
+      font-size: 0.95rem;
+    }
+
     /* Footer */
     footer {
       padding: 3rem 2rem;
       text-align: center;
       border-top: 1px solid rgba(255,255,255,0.1);
     }
-    
+
     footer p {
       opacity: 0.5;
       margin-bottom: 0.5rem;
     }
-    
+
     footer a {
       color: var(--accent);
       text-decoration: none;
     }
-    
+
     .gorunfree {
       font-size: 1.5rem;
       font-weight: 900;
@@ -384,7 +603,7 @@ function renderVoxPage() {
       -webkit-text-fill-color: transparent;
       margin-top: 1rem;
     }
-    
+
     @media (max-width: 600px) {
       .logo { font-size: 3rem; }
       .tagline { font-size: 1.3rem; }
@@ -394,14 +613,14 @@ function renderVoxPage() {
 </head>
 <body>
   <div class="bg-animation"></div>
-  
+
   <div class="sound-waves">
     <div class="wave"></div>
     <div class="wave"></div>
     <div class="wave"></div>
     <div class="wave"></div>
   </div>
-  
+
   <div class="container">
     <!-- Hero -->
     <section class="hero">
@@ -414,7 +633,7 @@ function renderVoxPage() {
         <a href="#how" class="btn btn-secondary">How It Works</a>
       </div>
     </section>
-    
+
     <!-- Features -->
     <section class="features">
       <h2>Why NOIZYVOX?</h2>
@@ -451,7 +670,7 @@ function renderVoxPage() {
         </div>
       </div>
     </section>
-    
+
     <!-- How it works -->
     <section class="how-it-works" id="how">
       <h2>How It Works</h2>
@@ -459,32 +678,41 @@ function renderVoxPage() {
         <div class="step">
           <div class="step-number">1</div>
           <h3>Join</h3>
-          <p>Sign up and record your voice samples</p>
+          <p>Sign up and confirm your email</p>
         </div>
         <div class="step">
           <div class="step-number">2</div>
+          <h3>Record</h3>
+          <p>Submit your voice samples for AI training</p>
+        </div>
+        <div class="step">
+          <div class="step-number">3</div>
           <h3>Approve</h3>
           <p>Review and approve your AI voice model</p>
         </div>
         <div class="step">
-          <div class="step-number">3</div>
+          <div class="step-number">4</div>
           <h3>Earn</h3>
           <p>Get paid 75% every time your voice is used</p>
         </div>
       </div>
     </section>
-    
+
     <!-- Join -->
     <section class="join" id="join">
       <h2>Join the Guild</h2>
       <p>Be part of the voice AI revolution — on your terms.</p>
       <form class="join-form" id="joinForm">
+        <input type="text" placeholder="Your name (optional)" id="nameInput">
         <input type="email" placeholder="your@email.com" required id="emailInput">
         <button type="submit" class="btn btn-primary">Join Waitlist</button>
       </form>
-      <p id="joinMessage" style="margin-top: 1rem;"></p>
+      <p id="joinMessage"></p>
+      <div class="email-notice" id="emailNotice">
+        <p>📧 Check your email! We've sent you a confirmation link. Click it to complete your registration.</p>
+      </div>
     </section>
-    
+
     <!-- Footer -->
     <footer>
       <p>Part of the <a href="https://noizy.ai">NOIZY.AI</a> Galaxy</p>
@@ -492,26 +720,47 @@ function renderVoxPage() {
       <div class="gorunfree">GORUNFREE</div>
     </footer>
   </div>
-  
+
   <script>
     document.getElementById('joinForm').addEventListener('submit', async (e) => {
       e.preventDefault();
       const email = document.getElementById('emailInput').value;
+      const name = document.getElementById('nameInput').value;
       const msg = document.getElementById('joinMessage');
-      
+      const notice = document.getElementById('emailNotice');
+      const btn = e.target.querySelector('button');
+
+      btn.disabled = true;
+      btn.textContent = 'Joining...';
+      msg.textContent = '';
+      msg.className = '';
+      notice.classList.remove('show');
+
       try {
         const res = await fetch('/api/join', {
           method: 'POST',
           headers: { 'Content-Type': 'application/json' },
-          body: JSON.stringify({ email })
+          body: JSON.stringify({ email, name: name || undefined })
         });
         const data = await res.json();
-        msg.textContent = data.message || 'Welcome to the guild!';
-        msg.style.color = '#00ff88';
+
+        if (data.success) {
+          msg.textContent = data.message;
+          msg.className = 'success';
+          notice.classList.add('show');
+          document.getElementById('emailInput').value = '';
+          document.getElementById('nameInput').value = '';
+        } else {
+          msg.textContent = data.error || 'Something went wrong';
+          msg.className = 'error';
+        }
       } catch (err) {
         msg.textContent = 'Error: ' + err.message;
-        msg.style.color = '#ff3366';
+        msg.className = 'error';
       }
+
+      btn.disabled = false;
+      btn.textContent = 'Join Waitlist';
     });
   </script>
 </body>
