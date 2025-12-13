@@ -1,0 +1,432 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Track Your Repair - NOIZYLAB</title>
+  <meta name="description" content="Track the status of your NOIZYLAB repair.">
+  <meta name="robots" content="noindex">
+  <script src="https://cdn.tailwindcss.com"></script>
+  <script>
+    tailwind.config = {
+      theme: {
+        extend: {
+          colors: {
+            brand: '#10b981',
+            dark: '#0a0a14',
+          }
+        }
+      }
+    }
+  </script>
+  <style>
+    :root { --brand: #10b981; }
+    .brand-bg { background-color: var(--brand); }
+    .brand-text { color: var(--brand); }
+    *:focus { outline: 3px solid var(--brand); outline-offset: 2px; }
+    /* Timeline styles */
+    .timeline-line { background: linear-gradient(to bottom, var(--brand) 0%, #374151 100%); }
+    .timeline-dot { box-shadow: 0 0 0 4px rgba(16, 185, 129, 0.2); }
+    /* Loading animation */
+    .skeleton { background: linear-gradient(90deg, #1f2937 25%, #374151 50%, #1f2937 75%); background-size: 200% 100%; animation: skeleton 1.5s ease-in-out infinite; }
+    @keyframes skeleton { 0% { background-position: 200% 0; } 100% { background-position: -200% 0; } }
+    /* Pulse animation for active status */
+    @keyframes pulse { 0%, 100% { opacity: 1; } 50% { opacity: 0.5; } }
+    .pulse { animation: pulse 2s ease-in-out infinite; }
+  </style>
+</head>
+<body class="bg-gray-900 text-white min-h-screen">
+  <nav class="p-4 flex justify-between items-center max-w-4xl mx-auto">
+    <a href="/" class="text-2xl font-bold brand-text flex items-center gap-2">
+      <span class="text-3xl">💻</span>
+      NOIZYLAB
+    </a>
+    <a href="/book" class="brand-bg text-white font-bold py-2 px-4 rounded-lg hover:opacity-90 transition">Book New Repair</a>
+  </nav>
+
+  <main class="max-w-2xl mx-auto px-4 py-8">
+    <h1 class="text-4xl font-bold mb-2">Track Your Repair</h1>
+    <p class="text-gray-400 mb-8">Enter your repair ID or email address below.</p>
+
+    <!-- Lookup Form -->
+    <form id="lookup-form" class="mb-8">
+      <label for="lookup" class="block text-sm font-medium mb-2">Repair ID or Email</label>
+      <div class="flex gap-2">
+        <input type="text" id="lookup" name="lookup" required
+          class="flex-1 p-4 rounded-lg bg-gray-800 border border-gray-700 focus:border-emerald-500 transition text-lg"
+          placeholder="REP-123456 or your@email.com"
+          autocomplete="off">
+        <button type="submit" class="brand-bg px-6 rounded-lg font-bold hover:opacity-90 transition flex items-center gap-2">
+          <span id="search-icon">🔍</span>
+          <span class="hidden sm:inline">Find</span>
+        </button>
+      </div>
+      <p class="text-gray-500 text-sm mt-2">Check your confirmation email for your repair ID.</p>
+    </form>
+
+    <!-- Loading State -->
+    <div id="loading-state" class="hidden">
+      <div class="bg-gray-800 rounded-xl p-6 mb-6">
+        <div class="flex justify-between items-start mb-4">
+          <div class="flex-1">
+            <div class="skeleton h-8 w-48 rounded mb-2"></div>
+            <div class="skeleton h-4 w-32 rounded"></div>
+          </div>
+          <div class="skeleton h-8 w-24 rounded-full"></div>
+        </div>
+        <div class="skeleton h-4 w-full rounded mt-4"></div>
+      </div>
+    </div>
+
+    <!-- Status Display -->
+    <div id="status-display" class="hidden">
+      <!-- Main Status Card -->
+      <div class="bg-gray-800 rounded-xl p-6 mb-6">
+        <div class="flex flex-col sm:flex-row sm:justify-between sm:items-start gap-4 mb-6">
+          <div>
+            <h2 class="text-2xl font-bold" id="status-device">MacBook Pro</h2>
+            <p class="text-gray-400 font-mono" id="status-id">REP-123456</p>
+          </div>
+          <div>
+            <span id="status-badge" class="inline-block px-4 py-2 rounded-full text-sm font-bold bg-yellow-500/20 text-yellow-400">
+              In Progress
+            </span>
+          </div>
+        </div>
+
+        <!-- Issue -->
+        <div class="mb-6">
+          <div class="text-sm text-gray-400 mb-1">Issue Description</div>
+          <p class="text-gray-200" id="status-issue">Won't turn on after power surge</p>
+        </div>
+
+        <!-- Key Details -->
+        <div class="grid grid-cols-2 sm:grid-cols-4 gap-4">
+          <div class="bg-gray-900/50 p-3 rounded-lg">
+            <div class="text-xs text-gray-500">Submitted</div>
+            <div class="font-medium" id="status-date">Dec 10, 2025</div>
+          </div>
+          <div class="bg-gray-900/50 p-3 rounded-lg">
+            <div class="text-xs text-gray-500">Service</div>
+            <div class="font-medium" id="status-service">Standard</div>
+          </div>
+          <div class="bg-gray-900/50 p-3 rounded-lg">
+            <div class="text-xs text-gray-500">Price</div>
+            <div class="font-medium brand-text" id="status-price">$89</div>
+          </div>
+          <div class="bg-gray-900/50 p-3 rounded-lg">
+            <div class="text-xs text-gray-500">Payment</div>
+            <div class="font-medium" id="status-payment">Pending</div>
+          </div>
+        </div>
+      </div>
+
+      <!-- Progress Steps -->
+      <div class="bg-gray-800 rounded-xl p-6 mb-6">
+        <h3 class="font-bold mb-6">Repair Progress</h3>
+        <div class="flex justify-between items-center relative">
+          <!-- Progress line background -->
+          <div class="absolute top-4 left-0 right-0 h-1 bg-gray-700 -z-10"></div>
+          <!-- Progress line fill -->
+          <div id="progress-fill" class="absolute top-4 left-0 h-1 brand-bg transition-all duration-500 -z-10" style="width: 0%"></div>
+
+          <div class="flex flex-col items-center" data-step="received">
+            <div class="w-8 h-8 rounded-full bg-gray-700 flex items-center justify-center text-sm font-bold mb-2 transition" id="step-received">1</div>
+            <span class="text-xs text-gray-400">Received</span>
+          </div>
+          <div class="flex flex-col items-center" data-step="diagnosed">
+            <div class="w-8 h-8 rounded-full bg-gray-700 flex items-center justify-center text-sm font-bold mb-2 transition" id="step-diagnosed">2</div>
+            <span class="text-xs text-gray-400">Diagnosed</span>
+          </div>
+          <div class="flex flex-col items-center" data-step="in_progress">
+            <div class="w-8 h-8 rounded-full bg-gray-700 flex items-center justify-center text-sm font-bold mb-2 transition" id="step-in_progress">3</div>
+            <span class="text-xs text-gray-400">Repairing</span>
+          </div>
+          <div class="flex flex-col items-center" data-step="complete">
+            <div class="w-8 h-8 rounded-full bg-gray-700 flex items-center justify-center text-sm font-bold mb-2 transition" id="step-complete">4</div>
+            <span class="text-xs text-gray-400">Complete</span>
+          </div>
+          <div class="flex flex-col items-center" data-step="delivered">
+            <div class="w-8 h-8 rounded-full bg-gray-700 flex items-center justify-center text-sm font-bold mb-2 transition" id="step-delivered">5</div>
+            <span class="text-xs text-gray-400">Delivered</span>
+          </div>
+        </div>
+      </div>
+
+      <!-- Timeline -->
+      <div class="bg-gray-800 rounded-xl p-6 mb-6">
+        <h3 class="font-bold mb-6">Activity Timeline</h3>
+        <div class="space-y-6" id="status-timeline">
+          <!-- Populated by JS -->
+        </div>
+      </div>
+
+      <!-- Actions -->
+      <div class="bg-gray-800 rounded-xl p-6">
+        <h3 class="font-bold mb-4">Need Help?</h3>
+        <div class="flex flex-col sm:flex-row gap-3">
+          <a href="mailto:help@noizylab.ca" class="flex-1 text-center bg-gray-700 py-3 rounded-lg hover:bg-gray-600 transition">
+            📧 Email Us
+          </a>
+          <a href="tel:+16135551234" class="flex-1 text-center bg-gray-700 py-3 rounded-lg hover:bg-gray-600 transition">
+            📞 Call Us
+          </a>
+          <button onclick="refreshStatus()" class="flex-1 text-center bg-gray-700 py-3 rounded-lg hover:bg-gray-600 transition">
+            🔄 Refresh Status
+          </button>
+        </div>
+      </div>
+    </div>
+
+    <!-- Multiple Repairs Found -->
+    <div id="multiple-repairs" class="hidden">
+      <div class="bg-gray-800 rounded-xl p-6 mb-6">
+        <h2 class="text-xl font-bold mb-4">Multiple Repairs Found</h2>
+        <p class="text-gray-400 mb-6">Select a repair to view its status:</p>
+        <div id="repairs-list" class="space-y-3">
+          <!-- Populated by JS -->
+        </div>
+      </div>
+    </div>
+
+    <!-- Not Found -->
+    <div id="not-found" class="hidden text-center py-12">
+      <div class="text-7xl mb-6">🔍</div>
+      <h2 class="text-2xl font-bold mb-4">Repair Not Found</h2>
+      <p class="text-gray-400 mb-6 max-w-md mx-auto">
+        We couldn't find a repair with that ID or email. Double-check your information or contact us for help.
+      </p>
+      <div class="flex flex-col sm:flex-row gap-4 justify-center">
+        <a href="/book" class="brand-bg text-white font-bold py-3 px-6 rounded-lg hover:opacity-90 transition">
+          Book a Repair
+        </a>
+        <a href="tel:+16135551234" class="bg-gray-700 text-white font-bold py-3 px-6 rounded-lg hover:bg-gray-600 transition">
+          📞 Call Us
+        </a>
+      </div>
+    </div>
+  </main>
+
+  <script>
+    const statusColors = {
+      'new': { bg: 'bg-blue-500/20', text: 'text-blue-400', label: 'Received' },
+      'diagnosed': { bg: 'bg-purple-500/20', text: 'text-purple-400', label: 'Diagnosed' },
+      'quoted': { bg: 'bg-indigo-500/20', text: 'text-indigo-400', label: 'Quote Sent' },
+      'approved': { bg: 'bg-cyan-500/20', text: 'text-cyan-400', label: 'Approved' },
+      'in_progress': { bg: 'bg-yellow-500/20', text: 'text-yellow-400', label: 'In Progress' },
+      'waiting_parts': { bg: 'bg-orange-500/20', text: 'text-orange-400', label: 'Waiting for Parts' },
+      'testing': { bg: 'bg-pink-500/20', text: 'text-pink-400', label: 'Testing' },
+      'complete': { bg: 'bg-green-500/20', text: 'text-green-400', label: 'Complete' },
+      'delivered': { bg: 'bg-emerald-500/20', text: 'text-emerald-400', label: 'Delivered' },
+      'cancelled': { bg: 'bg-red-500/20', text: 'text-red-400', label: 'Cancelled' }
+    };
+
+    const statusOrder = ['new', 'diagnosed', 'in_progress', 'complete', 'delivered'];
+
+    let currentLookup = '';
+
+    document.getElementById('lookup-form').addEventListener('submit', async (e) => {
+      e.preventDefault();
+      const lookup = document.getElementById('lookup').value.trim();
+      currentLookup = lookup;
+      await fetchRepairStatus(lookup);
+    });
+
+    async function fetchRepairStatus(lookup) {
+      // Show loading
+      hideAll();
+      document.getElementById('loading-state').classList.remove('hidden');
+
+      try {
+        const response = await fetch(`/api/repairs/lookup?q=${encodeURIComponent(lookup)}`);
+        const result = await response.json();
+
+        document.getElementById('loading-state').classList.add('hidden');
+
+        if (result.success) {
+          if (result.repairs && result.repairs.length > 1) {
+            // Multiple repairs found (email lookup)
+            showMultipleRepairs(result.repairs);
+          } else if (result.repair) {
+            showRepair(result.repair);
+          } else if (result.repairs && result.repairs.length === 1) {
+            showRepair(result.repairs[0]);
+          } else {
+            showNotFound();
+          }
+        } else {
+          showNotFound();
+        }
+      } catch (error) {
+        console.error('Error:', error);
+        document.getElementById('loading-state').classList.add('hidden');
+        showNotFound();
+      }
+    }
+
+    function hideAll() {
+      document.getElementById('status-display').classList.add('hidden');
+      document.getElementById('not-found').classList.add('hidden');
+      document.getElementById('multiple-repairs').classList.add('hidden');
+      document.getElementById('loading-state').classList.add('hidden');
+    }
+
+    function showNotFound() {
+      hideAll();
+      document.getElementById('not-found').classList.remove('hidden');
+    }
+
+    function showMultipleRepairs(repairs) {
+      hideAll();
+      const list = document.getElementById('repairs-list');
+      list.innerHTML = repairs.map(repair => {
+        const status = statusColors[repair.status] || statusColors['new'];
+        const date = new Date(repair.created_at).toLocaleDateString('en-US', { month: 'short', day: 'numeric', year: 'numeric' });
+        return `
+          <button onclick="selectRepair('${repair.id}')" class="w-full text-left bg-gray-900/50 p-4 rounded-lg hover:bg-gray-700 transition">
+            <div class="flex justify-between items-center">
+              <div>
+                <div class="font-bold">${repair.device_type}</div>
+                <div class="text-sm text-gray-400">${repair.id} • ${date}</div>
+              </div>
+              <span class="px-3 py-1 rounded-full text-xs font-bold ${status.bg} ${status.text}">${status.label}</span>
+            </div>
+          </button>
+        `;
+      }).join('');
+      document.getElementById('multiple-repairs').classList.remove('hidden');
+    }
+
+    function selectRepair(repairId) {
+      fetchRepairStatus(repairId);
+    }
+
+    function showRepair(repair) {
+      hideAll();
+      document.getElementById('status-display').classList.remove('hidden');
+
+      // Update basic info
+      document.getElementById('status-device').textContent = repair.device_type;
+      document.getElementById('status-id').textContent = repair.id;
+      document.getElementById('status-issue').textContent = repair.issue.split('\n')[0]; // First line only
+
+      // Update status badge
+      const status = statusColors[repair.status] || statusColors['new'];
+      const badge = document.getElementById('status-badge');
+      badge.textContent = status.label;
+      badge.className = `inline-block px-4 py-2 rounded-full text-sm font-bold ${status.bg} ${status.text}`;
+
+      // Add pulse animation if in progress
+      if (['in_progress', 'diagnosed', 'testing'].includes(repair.status)) {
+        badge.classList.add('pulse');
+      }
+
+      // Update details
+      const date = new Date(repair.created_at);
+      document.getElementById('status-date').textContent = date.toLocaleDateString('en-US', { month: 'short', day: 'numeric', year: 'numeric' });
+      document.getElementById('status-service').textContent = repair.urgency === 'rush' ? 'Rush' : 'Standard';
+      document.getElementById('status-price').textContent = `$${repair.price || 89}`;
+      document.getElementById('status-payment').textContent = repair.payment_status || 'Pending';
+
+      // Update progress steps
+      updateProgressSteps(repair.status);
+
+      // Build timeline
+      buildTimeline(repair.timeline || []);
+
+      // Update URL without reload
+      const url = new URL(window.location);
+      url.searchParams.set('id', repair.id);
+      window.history.pushState({}, '', url);
+    }
+
+    function updateProgressSteps(currentStatus) {
+      const steps = ['new', 'diagnosed', 'in_progress', 'complete', 'delivered'];
+      const stepIds = ['received', 'diagnosed', 'in_progress', 'complete', 'delivered'];
+      const currentIndex = steps.indexOf(currentStatus);
+
+      // Handle special statuses that map to existing steps
+      let effectiveIndex = currentIndex;
+      if (currentStatus === 'quoted' || currentStatus === 'approved') effectiveIndex = 1;
+      if (currentStatus === 'waiting_parts' || currentStatus === 'testing') effectiveIndex = 2;
+
+      stepIds.forEach((stepId, index) => {
+        const stepEl = document.getElementById(`step-${stepId}`);
+        if (index <= effectiveIndex) {
+          stepEl.classList.add('brand-bg');
+          stepEl.classList.add('timeline-dot');
+          stepEl.classList.remove('bg-gray-700');
+        } else {
+          stepEl.classList.remove('brand-bg');
+          stepEl.classList.remove('timeline-dot');
+          stepEl.classList.add('bg-gray-700');
+        }
+      });
+
+      // Update progress fill
+      const progressPercent = Math.min((effectiveIndex / (steps.length - 1)) * 100, 100);
+      document.getElementById('progress-fill').style.width = `${progressPercent}%`;
+    }
+
+    function buildTimeline(events) {
+      const timeline = document.getElementById('status-timeline');
+
+      if (!events || events.length === 0) {
+        timeline.innerHTML = '<p class="text-gray-500">No activity yet.</p>';
+        return;
+      }
+
+      timeline.innerHTML = events.map((event, i) => {
+        const date = new Date(event.created_at || event.date);
+        const formattedDate = date.toLocaleDateString('en-US', {
+          month: 'short',
+          day: 'numeric',
+          year: 'numeric',
+          hour: 'numeric',
+          minute: '2-digit'
+        });
+
+        const isFirst = i === 0;
+
+        return `
+          <div class="flex gap-4">
+            <div class="flex flex-col items-center">
+              <div class="w-3 h-3 rounded-full ${isFirst ? 'brand-bg timeline-dot' : 'bg-gray-600'}"></div>
+              ${i < events.length - 1 ? '<div class="w-0.5 flex-1 bg-gray-700 my-1"></div>' : ''}
+            </div>
+            <div class="pb-4 flex-1">
+              <div class="flex justify-between items-start">
+                <p class="font-bold ${isFirst ? 'brand-text' : ''}">${event.title}</p>
+                <span class="text-xs text-gray-500">${formattedDate}</span>
+              </div>
+              ${event.note ? `<p class="text-gray-400 text-sm mt-1">${event.note}</p>` : ''}
+            </div>
+          </div>
+        `;
+      }).join('');
+    }
+
+    function refreshStatus() {
+      if (currentLookup) {
+        fetchRepairStatus(currentLookup);
+      }
+    }
+
+    // Check URL for pre-filled ID
+    const urlParams = new URLSearchParams(window.location.search);
+    const repairId = urlParams.get('id');
+    if (repairId) {
+      document.getElementById('lookup').value = repairId;
+      currentLookup = repairId;
+      fetchRepairStatus(repairId);
+    }
+
+    // Auto-refresh every 60 seconds if viewing a repair
+    setInterval(() => {
+      if (currentLookup && !document.getElementById('status-display').classList.contains('hidden')) {
+        fetchRepairStatus(currentLookup);
+      }
+    }, 60000);
+  </script>
+</body>
+</html>

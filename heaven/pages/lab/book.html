@@ -1,0 +1,487 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Book a Repair - NOIZYLAB</title>
+  <meta name="description" content="Book your $89 flat-rate computer repair. Mac & PC. Same week turnaround.">
+  <meta name="robots" content="noindex">
+  <script src="https://cdn.tailwindcss.com"></script>
+  <script>
+    tailwind.config = {
+      theme: {
+        extend: {
+          colors: {
+            brand: '#10b981',
+            dark: '#0a0a14',
+          }
+        }
+      }
+    }
+  </script>
+  <style>
+    :root { --brand: #10b981; }
+    .brand-bg { background-color: var(--brand); }
+    .brand-text { color: var(--brand); }
+    .brand-border { border-color: var(--brand); }
+    *:focus { outline: 3px solid var(--brand); outline-offset: 2px; }
+    *:focus:not(:focus-visible) { outline: none; }
+    *:focus-visible { outline: 3px solid var(--brand); outline-offset: 2px; }
+    .skip-link { position: absolute; top: -40px; left: 0; background: #000; color: #fff; padding: 8px 16px; z-index: 100; }
+    .skip-link:focus { top: 0; }
+    /* Form validation styles */
+    input:invalid:not(:placeholder-shown), textarea:invalid:not(:placeholder-shown), select:invalid:not(:placeholder-shown) {
+      border-color: #ef4444;
+    }
+    input:valid:not(:placeholder-shown), textarea:valid:not(:placeholder-shown), select:valid:not(:placeholder-shown) {
+      border-color: var(--brand);
+    }
+    /* Loading spinner */
+    .spinner { border: 3px solid #374151; border-top: 3px solid var(--brand); border-radius: 50%; width: 24px; height: 24px; animation: spin 1s linear infinite; }
+    @keyframes spin { 0% { transform: rotate(0deg); } 100% { transform: rotate(360deg); } }
+    /* Progress bar */
+    .progress-step { transition: all 0.3s ease; }
+    .progress-step.active { background-color: var(--brand); }
+    .progress-step.completed { background-color: var(--brand); }
+  </style>
+</head>
+<body class="bg-gray-900 text-white min-h-screen">
+  <a href="#main" class="skip-link">Skip to main content</a>
+
+  <nav class="p-4 flex justify-between items-center max-w-4xl mx-auto">
+    <a href="/" class="text-2xl font-bold brand-text flex items-center gap-2">
+      <span class="text-3xl">💻</span>
+      NOIZYLAB
+    </a>
+    <a href="/status" class="hover:text-emerald-400 transition">Track Existing Repair</a>
+  </nav>
+
+  <main id="main" class="max-w-2xl mx-auto px-4 py-8">
+    <!-- Progress Indicator -->
+    <div class="flex items-center justify-center mb-8" role="progressbar" aria-valuenow="1" aria-valuemin="1" aria-valuemax="3">
+      <div class="flex items-center">
+        <div class="progress-step active w-10 h-10 rounded-full flex items-center justify-center font-bold" id="step1-indicator">1</div>
+        <div class="w-16 h-1 bg-gray-700" id="progress-line-1"></div>
+        <div class="progress-step w-10 h-10 rounded-full bg-gray-700 flex items-center justify-center font-bold" id="step2-indicator">2</div>
+        <div class="w-16 h-1 bg-gray-700" id="progress-line-2"></div>
+        <div class="progress-step w-10 h-10 rounded-full bg-gray-700 flex items-center justify-center font-bold" id="step3-indicator">3</div>
+      </div>
+    </div>
+
+    <h1 class="text-4xl font-bold mb-2">Book Your Repair</h1>
+    <p class="text-gray-400 mb-8">$89 flat rate. No surprises. Fill out the form below.</p>
+
+    <!-- STEP 1: Device & Issue -->
+    <form id="repair-form" class="space-y-6" aria-label="Repair booking form" novalidate>
+      <div id="step1" class="step-content">
+        <h2 class="text-xl font-bold mb-4 flex items-center gap-2">
+          <span class="w-8 h-8 brand-bg rounded-full flex items-center justify-center text-sm">1</span>
+          Tell us about your device
+        </h2>
+
+        <!-- Device Type -->
+        <div class="mb-6">
+          <label for="device" class="block text-sm font-medium mb-2">Device Type <span class="text-red-500">*</span></label>
+          <select id="device" name="device" required
+            class="w-full p-4 rounded-lg bg-gray-800 border border-gray-700 focus:border-emerald-500 transition text-lg">
+            <option value="">Select your device...</option>
+            <optgroup label="Apple">
+              <option value="macbook-air">MacBook Air</option>
+              <option value="macbook-pro">MacBook Pro</option>
+              <option value="imac">iMac</option>
+              <option value="mac-mini">Mac Mini</option>
+              <option value="mac-studio">Mac Studio</option>
+              <option value="mac-pro">Mac Pro</option>
+            </optgroup>
+            <optgroup label="Windows">
+              <option value="desktop">Desktop PC</option>
+              <option value="laptop">Laptop</option>
+              <option value="gaming-pc">Gaming PC</option>
+            </optgroup>
+            <optgroup label="Other">
+              <option value="chromebook">Chromebook</option>
+              <option value="linux">Linux Machine</option>
+              <option value="other">Other</option>
+            </optgroup>
+          </select>
+        </div>
+
+        <!-- Issue Description -->
+        <div class="mb-6">
+          <label for="issue" class="block text-sm font-medium mb-2">What's wrong? <span class="text-red-500">*</span></label>
+          <textarea id="issue" name="issue" required rows="4"
+            class="w-full p-4 rounded-lg bg-gray-800 border border-gray-700 focus:border-emerald-500 transition"
+            placeholder="Describe the issue... (won't turn on, running slow, blue screen, virus, etc.)"
+            minlength="10"></textarea>
+          <p class="text-gray-500 text-sm mt-1">The more detail, the better we can help.</p>
+        </div>
+
+        <!-- Urgency -->
+        <div class="mb-6">
+          <label class="block text-sm font-medium mb-4">How urgent? <span class="text-red-500">*</span></label>
+          <div class="grid grid-cols-1 md:grid-cols-2 gap-4">
+            <label class="cursor-pointer">
+              <input type="radio" name="urgency" value="normal" class="sr-only peer" checked>
+              <div class="p-4 rounded-lg bg-gray-800 border-2 border-gray-700 peer-checked:border-emerald-500 peer-checked:bg-gray-800/80 transition">
+                <div class="font-bold text-lg">Standard — $89</div>
+                <div class="text-gray-400 text-sm">Within a week</div>
+              </div>
+            </label>
+            <label class="cursor-pointer">
+              <input type="radio" name="urgency" value="rush" class="sr-only peer">
+              <div class="p-4 rounded-lg bg-gray-800 border-2 border-gray-700 peer-checked:border-emerald-500 peer-checked:bg-gray-800/80 transition relative">
+                <div class="absolute -top-2 -right-2 brand-bg text-white text-xs font-bold px-2 py-1 rounded-full">FAST</div>
+                <div class="font-bold text-lg">Rush — $119</div>
+                <div class="text-gray-400 text-sm">24-48 hours</div>
+              </div>
+            </label>
+          </div>
+        </div>
+
+        <button type="button" onclick="nextStep(2)"
+          class="w-full brand-bg text-white text-xl font-bold py-4 rounded-lg hover:opacity-90 transition">
+          Continue →
+        </button>
+      </div>
+
+      <!-- STEP 2: Contact Info -->
+      <div id="step2" class="step-content hidden">
+        <h2 class="text-xl font-bold mb-4 flex items-center gap-2">
+          <span class="w-8 h-8 brand-bg rounded-full flex items-center justify-center text-sm">2</span>
+          Your contact info
+        </h2>
+
+        <!-- Name -->
+        <div class="mb-6">
+          <label for="name" class="block text-sm font-medium mb-2">Your Name <span class="text-red-500">*</span></label>
+          <input type="text" id="name" name="name" required
+            class="w-full p-4 rounded-lg bg-gray-800 border border-gray-700 focus:border-emerald-500 transition"
+            placeholder="Jane Smith"
+            autocomplete="name">
+        </div>
+
+        <!-- Email -->
+        <div class="mb-6">
+          <label for="email" class="block text-sm font-medium mb-2">Email <span class="text-red-500">*</span></label>
+          <input type="email" id="email" name="email" required
+            class="w-full p-4 rounded-lg bg-gray-800 border border-gray-700 focus:border-emerald-500 transition"
+            placeholder="jane@example.com"
+            autocomplete="email">
+          <p class="text-gray-500 text-sm mt-1">We'll send your repair updates here.</p>
+        </div>
+
+        <!-- Phone -->
+        <div class="mb-6">
+          <label for="phone" class="block text-sm font-medium mb-2">Phone <span class="text-red-500">*</span></label>
+          <input type="tel" id="phone" name="phone" required
+            class="w-full p-4 rounded-lg bg-gray-800 border border-gray-700 focus:border-emerald-500 transition"
+            placeholder="(613) 555-1234"
+            autocomplete="tel">
+        </div>
+
+        <!-- Preferred Contact -->
+        <div class="mb-6">
+          <label class="block text-sm font-medium mb-2">Preferred contact method</label>
+          <div class="flex gap-4">
+            <label class="flex items-center gap-2 cursor-pointer">
+              <input type="radio" name="contact_pref" value="email" checked class="w-4 h-4 accent-emerald-500">
+              <span>Email</span>
+            </label>
+            <label class="flex items-center gap-2 cursor-pointer">
+              <input type="radio" name="contact_pref" value="phone" class="w-4 h-4 accent-emerald-500">
+              <span>Phone</span>
+            </label>
+            <label class="flex items-center gap-2 cursor-pointer">
+              <input type="radio" name="contact_pref" value="text" class="w-4 h-4 accent-emerald-500">
+              <span>Text</span>
+            </label>
+          </div>
+        </div>
+
+        <div class="flex gap-4">
+          <button type="button" onclick="prevStep(1)"
+            class="flex-1 bg-gray-700 text-white text-lg font-bold py-4 rounded-lg hover:bg-gray-600 transition">
+            ← Back
+          </button>
+          <button type="button" onclick="nextStep(3)"
+            class="flex-1 brand-bg text-white text-lg font-bold py-4 rounded-lg hover:opacity-90 transition">
+            Continue →
+          </button>
+        </div>
+      </div>
+
+      <!-- STEP 3: Review & Submit -->
+      <div id="step3" class="step-content hidden">
+        <h2 class="text-xl font-bold mb-4 flex items-center gap-2">
+          <span class="w-8 h-8 brand-bg rounded-full flex items-center justify-center text-sm">3</span>
+          Review & submit
+        </h2>
+
+        <!-- Summary Card -->
+        <div class="bg-gray-800 rounded-xl p-6 mb-6">
+          <h3 class="font-bold mb-4">Your Repair Request</h3>
+          <div class="space-y-3 text-sm">
+            <div class="flex justify-between">
+              <span class="text-gray-400">Device:</span>
+              <span id="summary-device" class="font-medium">-</span>
+            </div>
+            <div class="flex justify-between">
+              <span class="text-gray-400">Service:</span>
+              <span id="summary-urgency" class="font-medium">-</span>
+            </div>
+            <hr class="border-gray-700">
+            <div class="flex justify-between">
+              <span class="text-gray-400">Name:</span>
+              <span id="summary-name" class="font-medium">-</span>
+            </div>
+            <div class="flex justify-between">
+              <span class="text-gray-400">Email:</span>
+              <span id="summary-email" class="font-medium">-</span>
+            </div>
+            <div class="flex justify-between">
+              <span class="text-gray-400">Phone:</span>
+              <span id="summary-phone" class="font-medium">-</span>
+            </div>
+            <hr class="border-gray-700">
+            <div class="flex justify-between text-lg">
+              <span class="font-bold">Total:</span>
+              <span id="summary-price" class="font-bold brand-text">$89</span>
+            </div>
+          </div>
+        </div>
+
+        <!-- Additional Notes -->
+        <div class="mb-6">
+          <label for="notes" class="block text-sm font-medium mb-2">Additional notes (optional)</label>
+          <textarea id="notes" name="notes" rows="2"
+            class="w-full p-4 rounded-lg bg-gray-800 border border-gray-700 focus:border-emerald-500 transition"
+            placeholder="Anything else we should know? (passwords, special requests, etc.)"></textarea>
+        </div>
+
+        <!-- Terms -->
+        <div class="mb-6">
+          <label class="flex items-start gap-3 cursor-pointer">
+            <input type="checkbox" id="terms" name="terms" required class="w-5 h-5 mt-0.5 accent-emerald-500">
+            <span class="text-sm text-gray-400">
+              I understand the $89 flat rate covers diagnosis and labor. Parts (if needed) are extra at cost.
+              <span class="text-red-500">*</span>
+            </span>
+          </label>
+        </div>
+
+        <div class="flex gap-4">
+          <button type="button" onclick="prevStep(2)"
+            class="flex-1 bg-gray-700 text-white text-lg font-bold py-4 rounded-lg hover:bg-gray-600 transition">
+            ← Back
+          </button>
+          <button type="submit" id="submit-btn"
+            class="flex-1 brand-bg text-white text-lg font-bold py-4 rounded-lg hover:opacity-90 transition flex items-center justify-center gap-2">
+            <span>Submit Request</span>
+          </button>
+        </div>
+
+        <p class="text-gray-500 text-sm mt-4 text-center">
+          We'll review your request and contact you within 24 hours.
+        </p>
+      </div>
+    </form>
+
+    <!-- Success Message -->
+    <div id="success-message" class="hidden text-center py-12">
+      <div class="text-7xl mb-6">✅</div>
+      <h2 class="text-3xl font-bold mb-4">Repair Request Submitted!</h2>
+      <p class="text-gray-400 mb-6 max-w-md mx-auto">
+        We've received your request and will contact you within 24 hours to confirm details.
+      </p>
+
+      <div class="bg-gray-800 rounded-xl p-6 mb-8 max-w-md mx-auto">
+        <div class="text-sm text-gray-400 mb-2">Your Repair ID</div>
+        <div id="repair-id" class="text-2xl font-mono brand-text font-bold">REP-XXXXXX</div>
+        <p class="text-gray-500 text-sm mt-2">Save this to track your repair status.</p>
+      </div>
+
+      <div class="space-y-4">
+        <a href="/status" class="inline-block brand-bg text-white font-bold py-3 px-6 rounded-lg hover:opacity-90 transition">
+          Track Your Repair →
+        </a>
+        <p class="text-gray-500">
+          or <a href="/" class="brand-text hover:underline">return to homepage</a>
+        </p>
+      </div>
+    </div>
+
+    <!-- Error Message -->
+    <div id="error-message" class="hidden bg-red-500/10 border border-red-500 rounded-xl p-6 mt-6">
+      <div class="flex items-center gap-3 mb-2">
+        <span class="text-2xl">⚠️</span>
+        <span class="font-bold text-red-400">Something went wrong</span>
+      </div>
+      <p id="error-text" class="text-gray-400">Please try again or call us at (613) 555-1234.</p>
+    </div>
+  </main>
+
+  <script>
+    let currentStep = 1;
+
+    // Check URL for pre-filled urgency
+    const urlParams = new URLSearchParams(window.location.search);
+    if (urlParams.get('urgency') === 'rush') {
+      document.querySelector('input[name="urgency"][value="rush"]').checked = true;
+    }
+
+    function validateStep(step) {
+      const stepEl = document.getElementById(`step${step}`);
+      const inputs = stepEl.querySelectorAll('input[required], select[required], textarea[required]');
+      let valid = true;
+
+      inputs.forEach(input => {
+        if (!input.checkValidity()) {
+          input.classList.add('border-red-500');
+          valid = false;
+        } else {
+          input.classList.remove('border-red-500');
+        }
+      });
+
+      if (!valid) {
+        // Focus first invalid field
+        const firstInvalid = stepEl.querySelector(':invalid');
+        if (firstInvalid) {
+          firstInvalid.focus();
+          firstInvalid.reportValidity();
+        }
+      }
+
+      return valid;
+    }
+
+    function nextStep(step) {
+      if (!validateStep(currentStep)) return;
+
+      document.getElementById(`step${currentStep}`).classList.add('hidden');
+      document.getElementById(`step${step}`).classList.remove('hidden');
+
+      // Update progress indicators
+      document.getElementById(`step${currentStep}-indicator`).classList.add('completed');
+      document.getElementById(`step${step}-indicator`).classList.add('active');
+
+      if (currentStep < step) {
+        document.getElementById(`progress-line-${currentStep}`).classList.add('bg-emerald-500');
+      }
+
+      currentStep = step;
+
+      // Update summary on step 3
+      if (step === 3) {
+        updateSummary();
+      }
+
+      // Scroll to top
+      window.scrollTo({ top: 0, behavior: 'smooth' });
+    }
+
+    function prevStep(step) {
+      document.getElementById(`step${currentStep}`).classList.add('hidden');
+      document.getElementById(`step${step}`).classList.remove('hidden');
+
+      document.getElementById(`step${currentStep}-indicator`).classList.remove('active');
+
+      currentStep = step;
+      window.scrollTo({ top: 0, behavior: 'smooth' });
+    }
+
+    function updateSummary() {
+      const form = document.getElementById('repair-form');
+      const deviceSelect = form.device;
+      const deviceText = deviceSelect.options[deviceSelect.selectedIndex].text;
+
+      document.getElementById('summary-device').textContent = deviceText;
+      document.getElementById('summary-name').textContent = form.name.value;
+      document.getElementById('summary-email').textContent = form.email.value;
+      document.getElementById('summary-phone').textContent = form.phone.value;
+
+      const isRush = form.urgency.value === 'rush';
+      document.getElementById('summary-urgency').textContent = isRush ? 'Rush (24-48h)' : 'Standard (within a week)';
+      document.getElementById('summary-price').textContent = isRush ? '$119' : '$89';
+    }
+
+    document.getElementById('repair-form').addEventListener('submit', async (e) => {
+      e.preventDefault();
+
+      // Validate terms
+      if (!document.getElementById('terms').checked) {
+        alert('Please accept the terms to continue.');
+        return;
+      }
+
+      const form = e.target;
+      const button = document.getElementById('submit-btn');
+      const originalText = button.innerHTML;
+
+      button.disabled = true;
+      button.innerHTML = '<div class="spinner"></div><span>Processing...</span>';
+
+      const deviceSelect = form.device;
+      const data = {
+        customer_name: form.name.value,
+        customer_email: form.email.value,
+        customer_phone: form.phone.value,
+        device_type: deviceSelect.options[deviceSelect.selectedIndex].text,
+        device_value: form.device.value,
+        issue: form.issue.value,
+        urgency: form.urgency.value,
+        contact_preference: form.contact_pref.value,
+        notes: form.notes.value,
+        price: form.urgency.value === 'rush' ? 119 : 89
+      };
+
+      try {
+        const response = await fetch('/api/repairs', {
+          method: 'POST',
+          headers: { 'Content-Type': 'application/json' },
+          body: JSON.stringify(data)
+        });
+
+        const result = await response.json();
+
+        if (result.success) {
+          if (result.checkout_url) {
+            // Redirect to Stripe checkout
+            window.location.href = result.checkout_url;
+          } else {
+            // Show success
+            document.getElementById('repair-id').textContent = result.repair_id;
+            form.classList.add('hidden');
+            document.getElementById('success-message').classList.remove('hidden');
+
+            // Hide progress
+            document.querySelector('[role="progressbar"]').classList.add('hidden');
+          }
+        } else {
+          throw new Error(result.error || 'Something went wrong');
+        }
+      } catch (error) {
+        console.error('Error:', error);
+        document.getElementById('error-text').textContent = error.message;
+        document.getElementById('error-message').classList.remove('hidden');
+
+        button.disabled = false;
+        button.innerHTML = originalText;
+      }
+    });
+
+    // Live validation feedback
+    document.querySelectorAll('input, select, textarea').forEach(el => {
+      el.addEventListener('blur', function() {
+        if (this.value && this.checkValidity()) {
+          this.classList.add('border-emerald-500');
+          this.classList.remove('border-red-500');
+        } else if (this.value) {
+          this.classList.add('border-red-500');
+          this.classList.remove('border-emerald-500');
+        }
+      });
+    });
+  </script>
+</body>
+</html>
