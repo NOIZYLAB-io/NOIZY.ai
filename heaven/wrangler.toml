@@ -74,6 +74,14 @@ binding = "KV_SUBMISSIONS"
 id = "6e888a017ebe4ba78ed7497c4929439b"
 
 # ═══════════════════════════════════════════════════════════════════════════════
+# KV NAMESPACE - NETWORK CONFIGURATION
+# ═══════════════════════════════════════════════════════════════════════════════
+
+[[kv_namespaces]]
+binding = "KV_NETWORK"
+id = "network-config-placeholder"
+
+# ═══════════════════════════════════════════════════════════════════════════════
 # ENVIRONMENT VARIABLES
 # ═══════════════════════════════════════════════════════════════════════════════
 
@@ -81,6 +89,12 @@ id = "6e888a017ebe4ba78ed7497c4929439b"
 ENVIRONMENT = "production"
 GALAXY = "NOIZY.AI"
 GORUNFREE = "true"
+
+# DGS-1210-10 Network Configuration
+SWITCH_MODEL = "DGS-1210-10"
+SWITCH_IP = "192.168.1.1"
+JUMBO_MTU = "9000"
+STANDARD_MTU = "1500"
 
 # ═══════════════════════════════════════════════════════════════════════════════
 # ENVIRONMENT CONFIGS

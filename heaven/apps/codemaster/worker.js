@@ -25,6 +25,7 @@
 // NATURAL LANGUAGE COMMAND PARSER
 // ═══════════════════════════════════════════════════════════════════
 const COMMANDS = {
+  // Cloudflare Commands
   speed: {
     triggers: ['speed', 'fast', 'optimize', 'boost', 'turbo', 'accelerate'],
     action: 'speed-boost',
@@ -50,6 +51,45 @@ const COMMANDS = {
     action: 'secure',
     response: '🔒 Security maximized!'
   },
+
+  // Network Commands (DGS-1210-10)
+  network: {
+    triggers: ['network', 'switch', 'infrastructure', 'lan', 'ethernet'],
+    action: 'network-status',
+    response: '🔌 Network status: DGS-1210-10 online, all ports active.'
+  },
+  jumbo: {
+    triggers: ['jumbo', 'mtu', 'frame size', 'jumbo frames', 'large packets'],
+    action: 'jumbo-status',
+    response: '📦 Jumbo frames enabled! MTU 9000 on ports 3-10.'
+  },
+  jumboEnable: {
+    triggers: ['enable jumbo', 'turn on jumbo', 'activate jumbo', 'jumbo on', 'max mtu'],
+    action: 'jumbo-enable',
+    response: '📦 Jumbo frames enabled! MTU 9000 for maximum throughput.'
+  },
+  jumboDisable: {
+    triggers: ['disable jumbo', 'turn off jumbo', 'deactivate jumbo', 'jumbo off', 'standard mtu'],
+    action: 'jumbo-disable',
+    response: '📦 Jumbo frames disabled. All ports reset to standard 1500 MTU.'
+  },
+  ports: {
+    triggers: ['ports', 'port status', 'connections', 'links', 'interfaces'],
+    action: 'ports-status',
+    response: '🔌 All 10 ports active: 8 Gigabit + 2 SFP.'
+  },
+  topology: {
+    triggers: ['topology', 'network map', 'devices', 'what\'s connected', 'show network'],
+    action: 'topology',
+    response: '🗺️ Network topology: 7 devices connected to DGS-1210-10.'
+  },
+  aquarium: {
+    triggers: ['aquarium', 'nas', 'storage', 'media server', 'file server'],
+    action: 'aquarium-status',
+    response: '🐟 THE AQUARIUM NAS online at 192.168.1.20 (Jumbo MTU 9000).'
+  },
+
+  // Help
   help: {
     triggers: ['help', 'commands', 'what can you', 'how do i'],
     action: 'help',
@@ -877,12 +917,25 @@ function renderConsole() {
     </div>
     
     <div class="commands-list">
-      <h3>Available Commands</h3>
+      <h3>Cloudflare Commands</h3>
       <ul>
         <li><code>speed boost</code> — Enable all speed optimizations</li>
         <li><code>purge cache</code> — Clear entire cache</li>
         <li><code>show dns</code> — List DNS records</li>
         <li><code>status</code> — Check system health</li>
+      </ul>
+      <h3 style="margin-top: 1rem; color: #00aaff;">Network Commands (DGS-1210-10)</h3>
+      <ul>
+        <li><code>network status</code> — Show switch status</li>
+        <li><code>jumbo frames</code> — Check jumbo frame status</li>
+        <li><code>enable jumbo</code> — Enable 9000 MTU</li>
+        <li><code>disable jumbo</code> — Reset to 1500 MTU</li>
+        <li><code>port status</code> — Show all ports</li>
+        <li><code>topology</code> — Show network map</li>
+        <li><code>aquarium</code> — Check NAS status</li>
+      </ul>
+      <h3 style="margin-top: 1rem;">General</h3>
+      <ul>
         <li><code>help</code> — Show all commands</li>
       </ul>
     </div>

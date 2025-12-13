@@ -26,6 +26,7 @@ The master repository for the entire NOIZY.AI empire. One repo. All products. To
 | **CODEMASTER** | codemaster.noizy.ai | Voice-first infrastructure control |
 | **FISHYBOOKS** | books.noizy.ai | Audiobooks for munchkins |
 | **NOIZYLAB** | lab.noizy.ai | $89 CPU repair service |
+| **Network** | network.noizy.ai | DGS-1210-10 switch management & jumbo frames |
 | **Admin** | admin.noizy.ai | Command center API |
 
 ---
@@ -48,12 +49,16 @@ heaven/
 │   │   └── worker.js
 │   ├── lab/                  # lab.noizy.ai - NOIZYLAB
 │   │   └── worker.js
+│   ├── network/              # network.noizy.ai - Network Management
+│   │   └── worker.js
 │   └── admin/                # admin.noizy.ai - Command Center
 │       └── worker.js
 │
 ├── packages/                 # Shared libraries
 │   ├── sonic/                # Universal sound system
 │   │   └── index.js
+│   ├── network/              # DGS-1210-10 switch management
+│   │   └── index.js          # Jumbo frames, VLANs, QoS
 │   ├── ui/                   # Shared UI components
 │   │   └── index.js
 │   └── db/                   # Database utilities
@@ -67,9 +72,13 @@ heaven/
 │   │   └── voice/
 │   └── images/
 │
+├── docs/                     # Documentation
+│   └── NETWORK.md            # Network infrastructure guide
+│
 └── scripts/                  # Automation
-    ├── deploy.sh
-    └── speed-boost.sh
+    ├── deploy.sh             # Deployment automation
+    ├── speed-boost.sh        # Cloudflare + network optimization
+    └── network-config.sh     # DGS-1210-10 configuration generator
 ```
 
 ---
@@ -106,6 +115,25 @@ npm run deploy
 - `noizylab-submissions`, `session-cache`
 - `gorunfree-execution-state`, `voice-command-buffer`
 - + 13 more...
+
+### Network Infrastructure
+- **Switch:** DGS-1210-10 (10-Port Gigabit Smart Managed)
+- **Jumbo Frames:** 9000 MTU on ports 3-10
+- **Storage:** THE AQUARIUM NAS (192.168.1.20)
+- **Documentation:** [docs/NETWORK.md](docs/NETWORK.md)
+
+---
+
+## 🔌 Network Commands (CODEMASTER Voice)
+
+```
+"network status"    → Show DGS-1210-10 switch status
+"enable jumbo"      → Enable 9000 MTU for max throughput
+"disable jumbo"     → Reset to standard 1500 MTU
+"port status"       → Show all 10 ports
+"topology"          → Show network map
+"aquarium"          → Check THE AQUARIUM NAS status
+```
 
 ---
 
