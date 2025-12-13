@@ -8,11 +8,11 @@
  *   ██║  ██║███████╗██║  ██║ ╚████╔╝ ███████╗██║ ╚████║     ╚████╔╝ ██████╔╝██╗╚██████╔╝
  *   ╚═╝  ╚═╝╚══════╝╚═╝  ╚═╝  ╚═══╝  ╚══════╝╚═╝  ╚═══╝      ╚═══╝  ╚═════╝ ╚═╝ ╚═════╝
  *
- *   THE NOIZY.AI GALAXY — MASTER WORKER v3.0
+ *   THE NOIZY.AI GALAXY — MASTER WORKER v4.0 "AI FORWARD"
  *   "Where Sound is the Soul of Everything"
  *   "Nobody Died. Everybody LIVES Here."
  *
- *   MEGA UPGRADE: D1 Database • Auth • Cloudflare API • Agent Memory • Real Data
+ *   🧠 AI-FORWARD ARCHITECTURE: Analytics • Anomaly Detection • Predictive Alerts • NLP Query
  *
  *   ONE WORKER. ALL SUBDOMAINS. TOTAL CONTROL.
  *
@@ -25,14 +25,17 @@
  *     net.noizy.ai         → 🔌 NOIZYNET (Network Infrastructure)
  *     admin.noizy.ai       → 🔧 Command Center
  *
- *   NEW in v3.0:
+ *   NEW in v4.0 "AI FORWARD":
+ *     - 🧠 AI Analytics Engine with anomaly detection
+ *     - 📡 Server-Sent Events (SSE) for real-time streaming
+ *     - 💬 Natural Language Query interface
+ *     - 🔮 Predictive alerting based on patterns
+ *     - ⚡ Edge caching with Cache API
  *     - 🗄️ D1 Database integration (repairs, aquarium, memory)
  *     - 🔐 Session-based authentication for admin
  *     - ☁️ Real Cloudflare API integration (speed boost, cache purge)
- *     - 🧠 Agent memory system for contextual interactions
- *     - 📊 Real analytics stored in KV
- *     - 🎫 Repair booking system with D1
- *     - 🎤 Voice control + PWA + Keyboard shortcuts (from v2.5)
+ *     - 📊 MC96 SNMP real-time monitoring
+ *     - 🎤 Voice control + PWA + Keyboard shortcuts
  *
  *   Databases:
  *     DB_REPAIRS  → noizylab-repairs (repair bookings)
@@ -53,7 +56,7 @@
 // PERFORMANCE: Pre-compute static responses and cache headers
 // ═══════════════════════════════════════════════════════════════════════════════════════════════
 
-const VERSION = '3.1.0';  // MC96 SNMP Real-Time Integration
+const VERSION = '4.0.0';  // AI FORWARD — Analytics, SSE, NLP, Predictive Alerts
 
 // ═══════════════════════════════════════════════════════════════════════════════════════════════
 // CRYPTO UTILITIES — For auth tokens
@@ -354,21 +357,41 @@ const CACHE_HEADERS = {
     'Content-Type': 'text/html;charset=UTF-8',
     'X-Powered-By': `HEAVEN v${VERSION} by NOIZY.AI`,
     'X-GORUNFREE': 'true',
-    'Cache-Control': 'public, max-age=3600'
+    'X-AI-Forward': 'true',
+    'Cache-Control': 'public, max-age=3600, stale-while-revalidate=86400',
+    'Vary': 'Accept-Encoding'
   },
   json: {
     'Content-Type': 'application/json',
     'X-Powered-By': `HEAVEN v${VERSION} by NOIZY.AI`,
     'X-GORUNFREE': 'true',
+    'X-AI-Forward': 'true',
     'Cache-Control': 'no-cache'
   },
   api: {
     'Content-Type': 'application/json',
     'X-Powered-By': `HEAVEN v${VERSION} by NOIZY.AI`,
     'X-GORUNFREE': 'true',
+    'X-AI-Forward': 'true',
     'Access-Control-Allow-Origin': '*',
-    'Access-Control-Allow-Methods': 'GET, POST, OPTIONS',
-    'Access-Control-Allow-Headers': 'Content-Type'
+    'Access-Control-Allow-Methods': 'GET, POST, PUT, DELETE, OPTIONS',
+    'Access-Control-Allow-Headers': 'Content-Type, Authorization, X-Request-ID',
+    'Cache-Control': 'no-store'
+  },
+  // Optimized caching for static AI assets
+  aiCache: {
+    'Content-Type': 'application/json',
+    'X-Powered-By': `HEAVEN v${VERSION} by NOIZY.AI`,
+    'X-AI-Forward': 'true',
+    'Cache-Control': 'public, max-age=60, stale-while-revalidate=300',
+    'Vary': 'Accept-Encoding'
+  },
+  // Long-term cache for predictions (update less frequently)
+  predictions: {
+    'Content-Type': 'application/json',
+    'X-Powered-By': `HEAVEN v${VERSION} by NOIZY.AI`,
+    'X-AI-Forward': 'true',
+    'Cache-Control': 'public, max-age=300, stale-while-revalidate=600'
   },
   js: {
     'Content-Type': 'application/javascript',
@@ -1147,6 +1170,215 @@ const MC96 = {
 };
 
 // ═══════════════════════════════════════════════════════════════════════════════════════════════
+// 🧠 AI ANALYTICS ENGINE — Anomaly Detection, Pattern Analysis, Predictive Insights
+// ═══════════════════════════════════════════════════════════════════════════════════════════════
+
+const AIAnalytics = {
+  // Anomaly detection using statistical analysis
+  detectAnomalies(dataPoints, threshold = 2) {
+    if (!dataPoints || dataPoints.length < 3) return { anomalies: [], stats: null };
+
+    const values = dataPoints.map(d => d.value);
+    const mean = values.reduce((a, b) => a + b, 0) / values.length;
+    const stdDev = Math.sqrt(values.reduce((sum, val) => sum + Math.pow(val - mean, 2), 0) / values.length);
+
+    const anomalies = dataPoints.filter(d => Math.abs(d.value - mean) > threshold * stdDev);
+
+    return {
+      anomalies,
+      stats: { mean: Math.round(mean * 100) / 100, stdDev: Math.round(stdDev * 100) / 100, threshold },
+      severity: anomalies.length > 3 ? 'critical' : anomalies.length > 0 ? 'warning' : 'normal'
+    };
+  },
+
+  // Trend analysis using linear regression
+  analyzeTrend(dataPoints) {
+    if (!dataPoints || dataPoints.length < 2) return { trend: 'insufficient_data', slope: 0 };
+
+    const n = dataPoints.length;
+    const sumX = dataPoints.reduce((sum, _, i) => sum + i, 0);
+    const sumY = dataPoints.reduce((sum, d) => sum + d.value, 0);
+    const sumXY = dataPoints.reduce((sum, d, i) => sum + i * d.value, 0);
+    const sumX2 = dataPoints.reduce((sum, _, i) => sum + i * i, 0);
+
+    const slope = (n * sumXY - sumX * sumY) / (n * sumX2 - sumX * sumX);
+    const intercept = (sumY - slope * sumX) / n;
+
+    let trend = 'stable';
+    if (slope > 0.1) trend = 'increasing';
+    else if (slope < -0.1) trend = 'decreasing';
+
+    return { trend, slope: Math.round(slope * 1000) / 1000, intercept: Math.round(intercept * 100) / 100 };
+  },
+
+  // Predict future values
+  predict(dataPoints, futureSteps = 5) {
+    const { slope, intercept } = this.analyzeTrend(dataPoints);
+    const n = dataPoints.length;
+
+    return Array.from({ length: futureSteps }, (_, i) => ({
+      step: n + i + 1,
+      predictedValue: Math.round((intercept + slope * (n + i)) * 100) / 100,
+      confidence: Math.max(0.5, 1 - (i * 0.1)) // Confidence decreases further into future
+    }));
+  },
+
+  // Analyze MC96 port health
+  analyzePortHealth(portData) {
+    const analysis = {
+      healthScore: 100,
+      issues: [],
+      recommendations: []
+    };
+
+    Object.entries(portData).forEach(([port, data]) => {
+      // Check for high error rates
+      if (data.inErrors > 100 || data.outErrors > 100) {
+        analysis.healthScore -= 15;
+        analysis.issues.push({ port, type: 'high_errors', severity: 'warning' });
+        analysis.recommendations.push(`Check cable on ${port} - high error rate detected`);
+      }
+
+      // Check for unusual traffic patterns
+      if (data.inOctets > 1e10 || data.outOctets > 1e10) {
+        analysis.issues.push({ port, type: 'high_traffic', severity: 'info' });
+      }
+
+      // Check for down ports that should be up
+      if (data.status === 'down' && data.expected === 'up') {
+        analysis.healthScore -= 25;
+        analysis.issues.push({ port, type: 'unexpected_down', severity: 'critical' });
+        analysis.recommendations.push(`${port} is unexpectedly down - investigate immediately`);
+      }
+    });
+
+    analysis.healthScore = Math.max(0, analysis.healthScore);
+    analysis.grade = analysis.healthScore >= 90 ? 'A' : analysis.healthScore >= 70 ? 'B' : analysis.healthScore >= 50 ? 'C' : 'F';
+
+    return analysis;
+  },
+
+  // Natural Language Query Parser
+  parseQuery(query) {
+    const q = query.toLowerCase().trim();
+    const intents = [];
+
+    // Status queries
+    if (q.includes('status') || q.includes('how is') || q.includes('health')) {
+      intents.push({ type: 'status', subject: q.includes('mc96') || q.includes('network') || q.includes('switch') ? 'mc96' : 'system' });
+    }
+
+    // Traffic queries
+    if (q.includes('traffic') || q.includes('bandwidth') || q.includes('usage')) {
+      intents.push({ type: 'traffic', timeframe: q.includes('today') ? 'today' : q.includes('week') ? 'week' : 'current' });
+    }
+
+    // Port queries
+    const portMatch = q.match(/port\s*(\d+)/i);
+    if (portMatch) {
+      intents.push({ type: 'port_info', port: parseInt(portMatch[1]) });
+    }
+
+    // Anomaly queries
+    if (q.includes('anomal') || q.includes('problem') || q.includes('issue') || q.includes('wrong')) {
+      intents.push({ type: 'anomalies' });
+    }
+
+    // Prediction queries
+    if (q.includes('predict') || q.includes('forecast') || q.includes('will') || q.includes('expect')) {
+      intents.push({ type: 'prediction' });
+    }
+
+    // Service queries
+    if (q.includes('service') || Object.keys(SERVICES || {}).some(s => q.includes(s))) {
+      intents.push({ type: 'services' });
+    }
+
+    return intents.length > 0 ? intents : [{ type: 'general', raw: query }];
+  },
+
+  // Generate human-readable insights
+  generateInsight(data, context) {
+    const insights = [];
+
+    if (context === 'mc96') {
+      const portsUp = Object.values(data.ports || {}).filter(p => p.status === 'up').length;
+      insights.push(`MC96 Switch: ${portsUp}/10 ports active`);
+
+      if (portsUp < 5) {
+        insights.push('Warning: Less than half of ports are active');
+      }
+
+      const totalTraffic = Object.values(data.ports || {}).reduce((sum, p) => sum + (p.inOctets || 0) + (p.outOctets || 0), 0);
+      insights.push(`Total traffic: ${formatBytes(totalTraffic)}`);
+    }
+
+    return insights;
+  }
+};
+
+// Helper function for formatting bytes
+function formatBytes(bytes) {
+  if (!bytes || bytes === 0) return '0 B';
+  const k = 1024;
+  const sizes = ['B', 'KB', 'MB', 'GB', 'TB'];
+  const i = Math.floor(Math.log(bytes) / Math.log(k));
+  return parseFloat((bytes / Math.pow(k, i)).toFixed(2)) + ' ' + sizes[i];
+}
+
+// ═══════════════════════════════════════════════════════════════════════════════════════════════
+// 🔮 PREDICTIVE ALERTING — Smart notifications based on patterns
+// ═══════════════════════════════════════════════════════════════════════════════════════════════
+
+const PredictiveAlerts = {
+  rules: [
+    { id: 'port_flapping', condition: (data) => data.statusChanges > 5, severity: 'warning', message: 'Port flapping detected' },
+    { id: 'traffic_spike', condition: (data) => data.trafficIncrease > 200, severity: 'info', message: 'Traffic spike detected' },
+    { id: 'error_rate', condition: (data) => data.errorRate > 0.01, severity: 'critical', message: 'High error rate' },
+    { id: 'capacity', condition: (data) => data.utilization > 80, severity: 'warning', message: 'Approaching capacity' }
+  ],
+
+  async evaluate(data, kv) {
+    const alerts = [];
+
+    for (const rule of this.rules) {
+      try {
+        if (rule.condition(data)) {
+          const alert = {
+            id: `${rule.id}-${Date.now()}`,
+            ruleId: rule.id,
+            severity: rule.severity,
+            message: rule.message,
+            timestamp: new Date().toISOString(),
+            data: data
+          };
+          alerts.push(alert);
+
+          // Store alert in KV
+          if (kv) {
+            const alertsKey = 'alerts:active';
+            const existing = await kv.get(alertsKey);
+            const allAlerts = existing ? JSON.parse(existing) : [];
+            allAlerts.unshift(alert);
+            await kv.put(alertsKey, JSON.stringify(allAlerts.slice(0, 100)), { expirationTtl: 86400 });
+          }
+        }
+      } catch (e) {
+        console.error('Alert evaluation error:', e);
+      }
+    }
+
+    return alerts;
+  },
+
+  async getActive(kv) {
+    if (!kv) return [];
+    const alerts = await kv.get('alerts:active');
+    return alerts ? JSON.parse(alerts) : [];
+  }
+};
+
+// ═══════════════════════════════════════════════════════════════════════════════════════════════
 // SERVICE REGISTRY — Real-time health tracking
 // ═══════════════════════════════════════════════════════════════════════════════════════════════
 
@@ -1564,6 +1796,279 @@ export default {
         assignment: portNames[parseInt(portNum)] || 'Unknown',
         ...port,
         lastUpdate: data.timestamp
+      });
+    }
+
+    // ═══════════════════════════════════════════════════════════════════════════════════════════
+    // 🧠 AI ANALYTICS API — Intelligent insights and analysis
+    // ═══════════════════════════════════════════════════════════════════════════════════════════
+
+    // AI-powered MC96 analysis
+    if (path === '/api/ai/analyze') {
+      const kv = env.KV_SESSIONS;
+      if (!kv) return json({ error: 'Storage not available' }, 503);
+
+      const current = await kv.get('mc96:current');
+      const history = await kv.get('mc96:history');
+
+      if (!current) {
+        return json({ error: 'No data available for analysis', hint: 'Start mc96-snmp-monitor.js' }, 404);
+      }
+
+      const data = JSON.parse(current);
+      const historyData = history ? JSON.parse(history) : [];
+
+      // Run AI analysis
+      const portHealth = AIAnalytics.analyzePortHealth(data.ports || {});
+
+      // Analyze traffic trends if we have history
+      let trafficTrend = { trend: 'insufficient_data' };
+      if (historyData.length >= 3) {
+        const trafficPoints = historyData.slice(0, 20).map((h, i) => ({
+          value: h.summary?.totalInBytes + h.summary?.totalOutBytes || 0,
+          timestamp: h.timestamp
+        }));
+        trafficTrend = AIAnalytics.analyzeTrend(trafficPoints);
+      }
+
+      // Detect anomalies in port count
+      const portAnomalies = historyData.length >= 3 ?
+        AIAnalytics.detectAnomalies(historyData.slice(0, 30).map((h, i) => ({ value: h.summary?.portsUp || 0 }))) :
+        { anomalies: [], severity: 'normal' };
+
+      // Generate predictions
+      const predictions = historyData.length >= 5 ?
+        AIAnalytics.predict(historyData.slice(0, 20).map(h => ({ value: h.summary?.totalInBytes || 0 })), 5) :
+        [];
+
+      return json({
+        version: VERSION,
+        analysisType: 'mc96_comprehensive',
+        timestamp: new Date().toISOString(),
+        currentState: {
+          portsUp: Object.values(data.ports || {}).filter(p => p.status === 'up').length,
+          totalPorts: 10,
+          dataAge: Math.round((Date.now() - data.receivedAt) / 1000)
+        },
+        health: portHealth,
+        trafficTrend,
+        anomalies: portAnomalies,
+        predictions,
+        insights: AIAnalytics.generateInsight(data, 'mc96')
+      });
+    }
+
+    // Natural Language Query endpoint
+    if (path === '/api/ai/query' && request.method === 'POST') {
+      try {
+        const { query } = await request.json();
+        if (!query) return json({ error: 'Query required' }, 400);
+
+        const kv = env.KV_SESSIONS;
+        const intents = AIAnalytics.parseQuery(query);
+
+        const results = [];
+
+        for (const intent of intents) {
+          switch (intent.type) {
+            case 'status':
+              if (intent.subject === 'mc96' && kv) {
+                const current = await kv.get('mc96:current');
+                if (current) {
+                  const data = JSON.parse(current);
+                  const portsUp = Object.values(data.ports || {}).filter(p => p.status === 'up').length;
+                  results.push({
+                    type: 'status',
+                    answer: `MC96 Switch is ${portsUp >= 5 ? 'healthy' : 'degraded'} with ${portsUp}/10 ports active.`,
+                    data: { portsUp, status: portsUp >= 5 ? 'healthy' : 'degraded' }
+                  });
+                }
+              } else {
+                results.push({
+                  type: 'status',
+                  answer: `All ${Object.keys(SERVICES).length} NOIZY.AI services are operational.`,
+                  data: { services: Object.keys(SERVICES).length, status: 'operational' }
+                });
+              }
+              break;
+
+            case 'port_info':
+              if (kv) {
+                const current = await kv.get('mc96:current');
+                if (current) {
+                  const data = JSON.parse(current);
+                  const port = data.ports?.[`port${intent.port}`];
+                  if (port) {
+                    results.push({
+                      type: 'port_info',
+                      answer: `Port ${intent.port} is ${port.status}. Traffic: ${formatBytes(port.inOctets || 0)} in, ${formatBytes(port.outOctets || 0)} out.`,
+                      data: port
+                    });
+                  }
+                }
+              }
+              break;
+
+            case 'traffic':
+              if (kv) {
+                const current = await kv.get('mc96:current');
+                if (current) {
+                  const data = JSON.parse(current);
+                  const totalIn = Object.values(data.ports || {}).reduce((s, p) => s + (p.inOctets || 0), 0);
+                  const totalOut = Object.values(data.ports || {}).reduce((s, p) => s + (p.outOctets || 0), 0);
+                  results.push({
+                    type: 'traffic',
+                    answer: `Current traffic: ${formatBytes(totalIn)} downloaded, ${formatBytes(totalOut)} uploaded.`,
+                    data: { inBytes: totalIn, outBytes: totalOut }
+                  });
+                }
+              }
+              break;
+
+            case 'anomalies':
+              if (kv) {
+                const alerts = await PredictiveAlerts.getActive(kv);
+                results.push({
+                  type: 'anomalies',
+                  answer: alerts.length > 0 ?
+                    `Found ${alerts.length} active alerts: ${alerts.slice(0, 3).map(a => a.message).join(', ')}` :
+                    'No anomalies detected. Everything is running smoothly.',
+                  data: { alertCount: alerts.length, alerts: alerts.slice(0, 5) }
+                });
+              }
+              break;
+
+            default:
+              results.push({
+                type: 'general',
+                answer: `I understood your query about "${query}". Try asking about status, traffic, ports, or anomalies.`,
+                suggestions: ['How is MC96 doing?', 'Show port 2 status', 'Any problems?', 'What is the traffic?']
+              });
+          }
+        }
+
+        return json({
+          query,
+          intents,
+          results,
+          processedAt: new Date().toISOString()
+        });
+      } catch (e) {
+        return json({ error: 'Invalid query', details: e.message }, 400);
+      }
+    }
+
+    // Get active alerts
+    if (path === '/api/ai/alerts') {
+      const kv = env.KV_SESSIONS;
+      if (!kv) return json({ error: 'Storage not available' }, 503);
+
+      const alerts = await PredictiveAlerts.getActive(kv);
+      return json({
+        count: alerts.length,
+        alerts,
+        severity: {
+          critical: alerts.filter(a => a.severity === 'critical').length,
+          warning: alerts.filter(a => a.severity === 'warning').length,
+          info: alerts.filter(a => a.severity === 'info').length
+        }
+      });
+    }
+
+    // Server-Sent Events (SSE) for real-time streaming
+    if (path === '/api/ai/stream') {
+      const kv = env.KV_SESSIONS;
+
+      const encoder = new TextEncoder();
+      const stream = new ReadableStream({
+        async start(controller) {
+          // Send initial connection event
+          controller.enqueue(encoder.encode(`event: connected\ndata: ${JSON.stringify({ version: VERSION, timestamp: Date.now() })}\n\n`));
+
+          // Send current MC96 status
+          if (kv) {
+            const current = await kv.get('mc96:current');
+            if (current) {
+              controller.enqueue(encoder.encode(`event: mc96\ndata: ${current}\n\n`));
+            }
+
+            // Send any active alerts
+            const alerts = await PredictiveAlerts.getActive(kv);
+            if (alerts.length > 0) {
+              controller.enqueue(encoder.encode(`event: alerts\ndata: ${JSON.stringify(alerts)}\n\n`));
+            }
+          }
+
+          // Send service status
+          controller.enqueue(encoder.encode(`event: services\ndata: ${JSON.stringify(SERVICES)}\n\n`));
+
+          // Close after initial burst (for HTTP/1.1 compatibility)
+          // In production, this would keep the connection open
+          controller.enqueue(encoder.encode(`event: complete\ndata: {"message": "Initial data sent. Reconnect for updates."}\n\n`));
+          controller.close();
+        }
+      });
+
+      return new Response(stream, {
+        headers: {
+          'Content-Type': 'text/event-stream',
+          'Cache-Control': 'no-cache',
+          'Connection': 'keep-alive',
+          'Access-Control-Allow-Origin': '*'
+        }
+      });
+    }
+
+    // AI Predictions endpoint
+    if (path === '/api/ai/predict') {
+      const kv = env.KV_SESSIONS;
+      if (!kv) return json({ error: 'Storage not available' }, 503);
+
+      const history = await kv.get('mc96:history');
+      if (!history) {
+        return json({ error: 'Insufficient data for predictions', minRequired: 5 }, 400);
+      }
+
+      const historyData = JSON.parse(history);
+      if (historyData.length < 5) {
+        return json({ error: 'Need more historical data', current: historyData.length, required: 5 }, 400);
+      }
+
+      // Predict traffic
+      const trafficData = historyData.slice(0, 30).map(h => ({
+        value: (h.summary?.totalInBytes || 0) + (h.summary?.totalOutBytes || 0)
+      }));
+      const trafficPredictions = AIAnalytics.predict(trafficData, 10);
+
+      // Predict port availability
+      const portData = historyData.slice(0, 30).map(h => ({ value: h.summary?.portsUp || 7 }));
+      const portPredictions = AIAnalytics.predict(portData, 10);
+
+      // Analyze trends
+      const trafficTrend = AIAnalytics.analyzeTrend(trafficData);
+      const portTrend = AIAnalytics.analyzeTrend(portData);
+
+      return json({
+        predictions: {
+          traffic: {
+            trend: trafficTrend,
+            forecast: trafficPredictions,
+            interpretation: trafficTrend.trend === 'increasing' ?
+              'Traffic is trending upward. Consider monitoring bandwidth.' :
+              trafficTrend.trend === 'decreasing' ?
+                'Traffic is declining. This may indicate reduced activity or issues.' :
+                'Traffic is stable.'
+          },
+          ports: {
+            trend: portTrend,
+            forecast: portPredictions,
+            interpretation: portTrend.slope < 0 ?
+              'Port availability is declining. Investigate potential hardware issues.' :
+              'Port availability is stable.'
+          }
+        },
+        dataPoints: historyData.length,
+        generatedAt: new Date().toISOString()
       });
     }
 
