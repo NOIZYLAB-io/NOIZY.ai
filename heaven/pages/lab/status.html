@@ -1,0 +1,336 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Track Repair - NOIZYLAB</title>
+  <meta name="description" content="Track the status of your NOIZYLAB repair.">
+  <script src="https://cdn.tailwindcss.com"></script>
+  <style>
+    :root { --brand: #10b981; }
+    .brand-bg { background-color: var(--brand); }
+    .brand-text { color: var(--brand); }
+    *:focus { outline: 3px solid var(--brand); outline-offset: 2px; }
+    .skip-link { position: absolute; top: -40px; left: 0; background: #000; color: #fff; padding: 8px; z-index: 100; text-decoration: none; }
+    .skip-link:focus { top: 0; }
+    /* Loading animation */
+    .loading {
+      animation: pulse 2s cubic-bezier(0.4, 0, 0.6, 1) infinite;
+    }
+    @keyframes pulse {
+      0%, 100% { opacity: 1; }
+      50% { opacity: .5; }
+    }
+    /* Timeline line */
+    .timeline-line {
+      width: 2px;
+      background: linear-gradient(to bottom, var(--brand) 0%, #374151 100%);
+    }
+  </style>
+</head>
+<body class="bg-gray-900 text-white min-h-screen">
+  <a href="#main" class="skip-link">Skip to main content</a>
+
+  <nav class="p-4 flex justify-between items-center max-w-4xl mx-auto">
+    <a href="/" class="text-2xl font-bold brand-text">NOIZYLAB</a>
+    <a href="/book" class="hover:underline">Book New Repair</a>
+  </nav>
+
+  <main id="main" class="max-w-2xl mx-auto px-4 py-8">
+    <h1 class="text-4xl font-bold mb-8">Track Your Repair</h1>
+
+    <!-- Lookup Form -->
+    <form id="lookup-form" class="mb-8" aria-label="Repair lookup form">
+      <label for="lookup" class="block text-sm font-medium mb-2">Repair ID or Email</label>
+      <div class="flex gap-2">
+        <input type="text" id="lookup" name="lookup" required
+          class="flex-1 p-3 rounded-lg bg-gray-800 border border-gray-700 focus:border-green-500 transition"
+          placeholder="REP-XXXXXX or your@email.com"
+          aria-describedby="lookup-help">
+        <button type="submit" id="lookup-btn" class="brand-bg px-6 rounded-lg font-bold hover:opacity-90 transition">
+          Find
+        </button>
+      </div>
+      <p id="lookup-help" class="text-gray-500 text-sm mt-2">Enter your repair ID (from confirmation email) or the email address you used to book.</p>
+    </form>
+
+    <!-- Loading State -->
+    <div id="loading-state" class="hidden text-center py-12">
+      <div class="text-4xl loading">...</div>
+      <p class="text-gray-400 mt-4">Looking up your repair...</p>
+    </div>
+
+    <!-- Status Display -->
+    <div id="status-display" class="hidden">
+      <div class="bg-gray-800 rounded-lg p-6 mb-6">
+        <div class="flex justify-between items-start mb-4">
+          <div>
+            <h2 class="text-2xl font-bold" id="status-device">Device</h2>
+            <p class="text-gray-400 font-mono" id="status-id">REP-XXXXXX</p>
+          </div>
+          <span id="status-badge" class="px-3 py-1 rounded-full text-sm font-bold">
+            Status
+          </span>
+        </div>
+        <div class="border-t border-gray-700 pt-4 mt-4">
+          <h3 class="text-sm text-gray-500 mb-2">Issue Description:</h3>
+          <p class="text-gray-300" id="status-issue"></p>
+        </div>
+      </div>
+
+      <!-- Progress Bar -->
+      <div class="mb-8">
+        <div class="flex justify-between text-xs text-gray-500 mb-2">
+          <span>Received</span>
+          <span>Diagnosed</span>
+          <span>In Progress</span>
+          <span>Complete</span>
+        </div>
+        <div class="h-2 bg-gray-700 rounded-full overflow-hidden">
+          <div id="progress-bar" class="h-full brand-bg transition-all duration-500" style="width: 0%"></div>
+        </div>
+      </div>
+
+      <!-- Timeline -->
+      <h3 class="text-lg font-bold mb-4">Repair Timeline</h3>
+      <div class="space-y-0" id="status-timeline" role="list" aria-label="Repair timeline">
+        <!-- Populated by JS -->
+      </div>
+
+      <!-- Actions -->
+      <div class="mt-8 p-4 bg-gray-800 rounded-lg">
+        <h3 class="font-bold mb-2">Need Help?</h3>
+        <p class="text-gray-400 text-sm mb-4">Have questions about your repair? Contact us:</p>
+        <div class="flex flex-wrap gap-4">
+          <a href="mailto:help@noizylab.ca" class="brand-text hover:underline">help@noizylab.ca</a>
+          <a href="tel:+16135551234" class="brand-text hover:underline">(613) 555-1234</a>
+        </div>
+      </div>
+    </div>
+
+    <!-- Not Found -->
+    <div id="not-found" class="hidden text-center py-12">
+      <div class="text-6xl mb-4" aria-hidden="true">?</div>
+      <h2 class="text-2xl font-bold mb-2">Repair Not Found</h2>
+      <p class="text-gray-400 mb-6">We couldn't find a repair with that ID or email.</p>
+      <ul class="text-gray-500 text-sm text-left max-w-sm mx-auto space-y-2">
+        <li>• Double-check your repair ID (format: REP-XXXXXX)</li>
+        <li>• Make sure you're using the same email you booked with</li>
+        <li>• Repairs might take a few minutes to show up after booking</li>
+      </ul>
+      <p class="mt-6">
+        <a href="/book" class="brand-text hover:underline">Book a new repair</a> or
+        <a href="mailto:help@noizylab.ca" class="brand-text hover:underline">contact us</a>
+      </p>
+    </div>
+
+    <!-- Multiple Results -->
+    <div id="multiple-results" class="hidden">
+      <h2 class="text-xl font-bold mb-4">Multiple Repairs Found</h2>
+      <p class="text-gray-400 mb-4">Select the repair you want to track:</p>
+      <div id="repairs-list" class="space-y-2">
+        <!-- Populated by JS -->
+      </div>
+    </div>
+  </main>
+
+  <footer class="max-w-4xl mx-auto px-4 py-8 text-center text-gray-500">
+    <p>Part of <a href="https://noizy.ai" class="brand-text hover:underline">NOIZY.AI</a></p>
+  </footer>
+
+  <script>
+    const statusColors = {
+      'new': 'bg-blue-500/20 text-blue-400',
+      'diagnosed': 'bg-purple-500/20 text-purple-400',
+      'in_progress': 'bg-yellow-500/20 text-yellow-400',
+      'waiting_parts': 'bg-orange-500/20 text-orange-400',
+      'complete': 'bg-green-500/20 text-green-400',
+      'delivered': 'bg-green-500/20 text-green-400',
+      'cancelled': 'bg-red-500/20 text-red-400'
+    };
+
+    const statusLabels = {
+      'new': 'Received',
+      'diagnosed': 'Diagnosed',
+      'in_progress': 'In Progress',
+      'waiting_parts': 'Waiting for Parts',
+      'complete': 'Ready for Pickup',
+      'delivered': 'Delivered',
+      'cancelled': 'Cancelled'
+    };
+
+    const statusProgress = {
+      'new': 10,
+      'diagnosed': 35,
+      'in_progress': 60,
+      'waiting_parts': 50,
+      'complete': 90,
+      'delivered': 100,
+      'cancelled': 0
+    };
+
+    const form = document.getElementById('lookup-form');
+    const lookupBtn = document.getElementById('lookup-btn');
+    const loadingState = document.getElementById('loading-state');
+    const statusDisplay = document.getElementById('status-display');
+    const notFound = document.getElementById('not-found');
+    const multipleResults = document.getElementById('multiple-results');
+
+    function hideAllStates() {
+      loadingState.classList.add('hidden');
+      statusDisplay.classList.add('hidden');
+      notFound.classList.add('hidden');
+      multipleResults.classList.add('hidden');
+    }
+
+    form.addEventListener('submit', async (e) => {
+      e.preventDefault();
+      const lookup = document.getElementById('lookup').value.trim();
+
+      if (!lookup) return;
+
+      hideAllStates();
+      loadingState.classList.remove('hidden');
+      lookupBtn.disabled = true;
+      lookupBtn.textContent = '...';
+
+      try {
+        const response = await fetch(`/api/repairs/lookup?q=${encodeURIComponent(lookup)}`);
+        const result = await response.json();
+
+        hideAllStates();
+
+        if (result.success && result.repair) {
+          showRepair(result.repair);
+        } else if (result.success && result.repairs && result.repairs.length > 0) {
+          showMultipleRepairs(result.repairs);
+        } else {
+          notFound.classList.remove('hidden');
+        }
+      } catch (error) {
+        hideAllStates();
+        notFound.classList.remove('hidden');
+        console.error('Lookup error:', error);
+      } finally {
+        lookupBtn.disabled = false;
+        lookupBtn.textContent = 'Find';
+      }
+    });
+
+    function showRepair(repair) {
+      statusDisplay.classList.remove('hidden');
+
+      document.getElementById('status-device').textContent = formatDeviceType(repair.device_type);
+      document.getElementById('status-id').textContent = repair.id;
+      document.getElementById('status-issue').textContent = repair.issue;
+
+      const badge = document.getElementById('status-badge');
+      badge.textContent = statusLabels[repair.status] || repair.status;
+      badge.className = `px-3 py-1 rounded-full text-sm font-bold ${statusColors[repair.status] || 'bg-gray-500/20 text-gray-400'}`;
+
+      // Update progress bar
+      const progress = statusProgress[repair.status] || 0;
+      document.getElementById('progress-bar').style.width = `${progress}%`;
+
+      // Build timeline
+      const timeline = document.getElementById('status-timeline');
+      if (repair.timeline && repair.timeline.length > 0) {
+        timeline.innerHTML = repair.timeline.map((event, i) => `
+          <div class="flex gap-4" role="listitem">
+            <div class="flex flex-col items-center">
+              <div class="w-4 h-4 rounded-full ${i === 0 ? 'brand-bg' : 'bg-gray-600'} flex-shrink-0"></div>
+              ${i < repair.timeline.length - 1 ? '<div class="w-0.5 flex-1 bg-gray-700 min-h-[40px]"></div>' : ''}
+            </div>
+            <div class="pb-6 flex-1">
+              <p class="font-bold">${escapeHtml(event.title)}</p>
+              <p class="text-gray-500 text-sm">${escapeHtml(event.date)}</p>
+              ${event.note ? `<p class="text-gray-400 mt-1 text-sm">${escapeHtml(event.note)}</p>` : ''}
+            </div>
+          </div>
+        `).join('');
+      } else {
+        timeline.innerHTML = `
+          <div class="flex gap-4" role="listitem">
+            <div class="flex flex-col items-center">
+              <div class="w-4 h-4 rounded-full brand-bg flex-shrink-0"></div>
+            </div>
+            <div class="pb-6">
+              <p class="font-bold">Repair Received</p>
+              <p class="text-gray-500 text-sm">${new Date(repair.created_at).toLocaleDateString()}</p>
+            </div>
+          </div>
+        `;
+      }
+
+      // Update URL with repair ID
+      if (repair.id) {
+        history.replaceState(null, '', `/status?id=${repair.id}`);
+      }
+    }
+
+    function showMultipleRepairs(repairs) {
+      multipleResults.classList.remove('hidden');
+
+      const list = document.getElementById('repairs-list');
+      list.innerHTML = repairs.map(repair => `
+        <button onclick="selectRepair('${repair.id}')"
+          class="w-full text-left p-4 bg-gray-800 rounded-lg hover:bg-gray-750 transition">
+          <div class="flex justify-between items-center">
+            <div>
+              <span class="font-mono text-gray-400">${repair.id}</span>
+              <span class="mx-2">-</span>
+              <span>${formatDeviceType(repair.device_type)}</span>
+            </div>
+            <span class="px-2 py-1 rounded text-xs ${statusColors[repair.status] || 'bg-gray-500/20 text-gray-400'}">
+              ${statusLabels[repair.status] || repair.status}
+            </span>
+          </div>
+          <p class="text-gray-500 text-sm mt-1">${new Date(repair.created_at).toLocaleDateString()}</p>
+        </button>
+      `).join('');
+    }
+
+    async function selectRepair(id) {
+      document.getElementById('lookup').value = id;
+      form.dispatchEvent(new Event('submit'));
+    }
+
+    function formatDeviceType(type) {
+      const types = {
+        'desktop': 'Desktop PC',
+        'laptop': 'Laptop',
+        'macbook': 'MacBook',
+        'imac': 'iMac',
+        'mac-mini': 'Mac Mini',
+        'mac-studio': 'Mac Studio',
+        'mac-pro': 'Mac Pro',
+        'other': 'Other Device'
+      };
+      return types[type] || type || 'Device';
+    }
+
+    function escapeHtml(text) {
+      if (!text) return '';
+      const div = document.createElement('div');
+      div.textContent = text;
+      return div.innerHTML;
+    }
+
+    // Check URL for pre-filled ID
+    const urlParams = new URLSearchParams(window.location.search);
+    const repairId = urlParams.get('id');
+    if (repairId) {
+      document.getElementById('lookup').value = repairId;
+      form.dispatchEvent(new Event('submit'));
+    }
+
+    // Show success message if just paid
+    if (urlParams.get('paid') === 'true') {
+      const successBanner = document.createElement('div');
+      successBanner.className = 'bg-green-900/50 border border-green-500 text-green-200 p-4 rounded-lg mb-6';
+      successBanner.innerHTML = '<p class="font-bold">Payment successful!</p><p class="text-sm">Your repair is now in the queue.</p>';
+      document.querySelector('main').insertBefore(successBanner, document.querySelector('main').firstChild.nextSibling);
+    }
+  </script>
+</body>
+</html>
