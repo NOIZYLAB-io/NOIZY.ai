@@ -1,23 +1,54 @@
 {
   "name": "heaven",
-  "version": "1.0.0",
-  "description": "NOIZY.AI Galaxy — Where Sound is the Soul of Everything",
+  "version": "2.0.0",
+  "description": "NOIZY.AI Galaxy — Where Sound is the Soul of Everything. Voice-first platform powered by 40 years of Fish Music Inc.",
   "main": "worker.js",
+  "type": "module",
   "scripts": {
-    "deploy": "wrangler deploy",
     "dev": "wrangler dev",
-    "tail": "wrangler tail"
+    "deploy": "wrangler deploy",
+    "deploy:staging": "wrangler deploy --env staging",
+    "deploy:production": "wrangler deploy --env production",
+    "tail": "wrangler tail",
+    "tail:staging": "wrangler tail --env staging",
+    "lint": "eslint .",
+    "lint:fix": "eslint . --fix",
+    "test": "echo 'Tests coming soon - GORUNFREE' && exit 0",
+    "db:migrate": "wrangler d1 execute DB_REPAIRS --file=./migrations/001_initial.sql",
+    "db:migrate:all": "npm run db:migrate:repairs && npm run db:migrate:aquarium && npm run db:migrate:memory",
+    "db:migrate:repairs": "wrangler d1 execute DB_REPAIRS --file=./migrations/001_repairs.sql",
+    "db:migrate:aquarium": "wrangler d1 execute DB_AQUARIUM --file=./migrations/002_aquarium.sql",
+    "db:migrate:memory": "wrangler d1 execute DB_MEMORY --file=./migrations/003_memory.sql",
+    "health": "curl -s https://noizy.ai/health | jq",
+    "health:all": "echo 'Portal:' && curl -s https://noizy.ai/health | jq '.status' && echo 'VOX:' && curl -s https://vox.noizy.ai/health | jq '.status' && echo 'Lab:' && curl -s https://lab.noizy.ai/health | jq '.status'"
   },
   "keywords": [
     "noizy",
+    "noizy-ai",
     "cloudflare",
-    "workers",
+    "cloudflare-workers",
     "voice-ai",
+    "tts",
+    "audiobooks",
+    "fish-music",
     "gorunfree"
   ],
   "author": "Rob Plowman <rp@fishmusicinc.com>",
   "license": "UNLICENSED",
+  "private": true,
+  "engines": {
+    "node": ">=18.0.0"
+  },
   "devDependencies": {
-    "wrangler": "^3.0.0"
-  }
+    "wrangler": "^3.0.0",
+    "eslint": "^8.56.0"
+  },
+  "repository": {
+    "type": "git",
+    "url": "https://github.com/NOIZYLAB-io/NOIZY.ai.git"
+  },
+  "bugs": {
+    "url": "https://github.com/NOIZYLAB-io/NOIZY.ai/issues"
+  },
+  "homepage": "https://noizy.ai"
 }
